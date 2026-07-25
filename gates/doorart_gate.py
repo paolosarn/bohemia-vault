@@ -50,7 +50,7 @@ check('utf-8 charset declared', '<meta charset="utf-8">' in page)
 check('door art embedded (DOOR_B64)', 'var DOOR_B64=' in page)
 check('draw path uses it (doorPick + drawImage)', 'doorPick(gx,gy)' in page and 'ctx.drawImage(_di' in page)
 check('flat-color fallback stays under the art (never a blank cell)',
-      "col='#f0cd78'; isDoor=true;" in page and "ic.g==='door'" in page)
+      "col='#f0cd78'" in page and "ctx.fillRect(X,Y,S,S)" in page and "ic.g==='door'" in page)
 check('smoothing disabled every frame (resize clears it)',
       'ctx.imageSmoothingEnabled=false' in page and page.count('imageSmoothingEnabled=false') >= 1)
 

@@ -80,6 +80,15 @@ for i, idx in enumerate([0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165]):
         DOOR_TILES.append(_door_tile(idx, _BASES[i % 3]))
 assert len(DOOR_TILES) >= 6, 'warm-tone filter left too few doors: %d' % len(DOOR_TILES)
 
+# ---- DRESS TO FINISHED (Paolo 7/24, "walk this game"): the block was a flat
+# colored grid. Dress every tile with CANON approved house-skin art (Paolo's
+# all-30-UP verdict 7/21): dead-dirt YARDS, shingle ROOFS on the houses, window
+# strips. REUSE-first: nothing new cooked, straight from the approved bank.
+ROOF_TILES = [t['b64'] for t in _house['tiles'] if t.get('cls') == 'roof']
+YARD_TILES = [t['b64'] for t in _house['tiles'] if t.get('cls') == 'yard']
+WALL_TILES = [t['b64'] for t in _house['tiles'] if t.get('cls') == 'wall']
+assert ROOF_TILES and YARD_TILES, 'missing canon roof/yard tiles'
+
 GAME = r"""
 // ===== SUBURB WALK — the approved block, walkable + enterable =====
 var SEED=7;
@@ -117,6 +126,14 @@ var DOOR_B64=__DOOR_TILES__;
 var DOOR_IMG=DOOR_B64.map(function(b){var im=new Image();im.onload=function(){draw();};im.src='data:image/png;base64,'+b;return im;});
 function doorPick(gx,gy){var h=((gx*73856093)^(gy*19349663))>>>0;return DOOR_IMG[h%DOOR_IMG.length];}
 
+// ---- DRESS TO FINISHED: canon roof / yard / wall tiles per cell ----
+function _mk(arr){return arr.map(function(b){var im=new Image();im.onload=function(){draw();};im.src='data:image/png;base64,'+b;return im;});}
+var ROOF_IMG=_mk(__ROOF_TILES__), YARD_IMG=_mk(__YARD_TILES__), WALL_IMG=_mk(__WALL_TILES__);
+function hpick(arr,gx,gy){var h=((gx*73856093)^(gy*19349663))>>>0;return arr[h%arr.length];}
+function tile(arr,gx,gy,X,Y,S){var im=hpick(arr,gx,gy);if(im&&im.complete&&im.naturalWidth){ctx.drawImage(im,X,Y,S,S);return true;}return false;}
+// a dead lamp post on the street at a regular cadence (LIGHT=TERRITORY: dark here)
+function lampAt(gx,gy){return (gx%6===0)&&(gy%5===0);}
+
 var mode='ext', px=spawn?spawn[0]:(W>>1), py=spawn?spawn[1]:(H-4);
 var fp=null, fpDoor=null, backAt=null, curHouse=-1;
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
@@ -136,19 +153,44 @@ function enter(i){ curHouse=i; var f=feet[i];
 function draw(){
   ctx.imageSmoothingEnabled=false;      // canvas resize resets this - set every frame
   var gw=mode==='ext'?W:fp.W, gh=mode==='ext'?H:fp.H;
-  var CELL=Math.max(6,Math.floor(Math.min(cv.width/28, cv.height/28)));
+  var CELL=Math.max(16,Math.floor(Math.min(cv.width/11, cv.height/11)));   // person-scale: a WALK, close-up, not a whole-block overview
   var halfW=Math.floor(cv.width/CELL/2), halfH=Math.floor(cv.height/CELL/2);
   ctx.fillStyle='#12140f'; ctx.fillRect(0,0,cv.width,cv.height);
   for(var sy=-halfH;sy<=halfH;sy++)for(var sx=-halfW;sx<=halfW;sx++){
     var gx=px+sx, gy=py+sy; if(gx<0||gy<0||gx>=gw||gy>=gh)continue;
-    var col, isDoor=false;
-    if(mode==='ext'){ var c=G[gy][gx]; col=(c===0)?gcol(gx,gy):(EXTCOL[c]||'#463f30');
-      if(doorOf[gx+','+gy]!=null){col='#f0cd78'; isDoor=true;} }
-    else { var ic=fp.grid[gy][gx]; col= ic.g==='wall'?'#2c2824' : ic.g==='door'?'#f0cd78' : (INT_ROLE[ic.role]||'#96917d');
-      if(ic.g==='door') isDoor=true; }
-    var X=(sx+halfW)*CELL, Y=(sy+halfH)*CELL;
-    ctx.fillStyle=col; ctx.fillRect(X,Y,CELL-1,CELL-1);
-    if(isDoor){ var _di=doorPick(gx,gy); if(_di.complete&&_di.naturalWidth)ctx.drawImage(_di,X,Y,CELL-1,CELL-1); }
+    var X=(sx+halfW)*CELL, Y=(sy+halfH)*CELL, S=CELL-1;
+    if(mode==='ext'){
+      var c=G[gy][gx], isDoor=doorOf[gx+','+gy]!=null;
+      // DRESS TO FINISHED: canon art per cell, no bald tiles
+      if(isDoor){ var col='#f0cd78'; ctx.fillStyle=col; ctx.fillRect(X,Y,S,S); var _di=doorPick(gx,gy); if(_di.complete&&_di.naturalWidth)ctx.drawImage(_di,X,Y,S,S); }   // flat-door fallback under the art (never blank)
+      else if(c===2||c===9||c===6){
+        if(!tile(ROOF_IMG,gx,gy,X,Y,S)){ctx.fillStyle=EXTCOL[c];ctx.fillRect(X,Y,S,S);}
+        if(c===9){ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(X,Y,S,S);}   // upper floor reads darker/taller
+        // OUTLINE the house footprint: a dark edge wherever the neighbor isn't house, so buildings pop
+        function _h(a,b){var cc=(a>=0&&b>=0&&a<W&&b<H)?G[b][a]:-1;return cc===2||cc===9||cc===6;}
+        ctx.fillStyle='#1a1712';
+        if(!_h(gx,gy-1))ctx.fillRect(X,Y,S,2); if(!_h(gx,gy+1))ctx.fillRect(X,Y+S-2,S,2);
+        if(!_h(gx-1,gy))ctx.fillRect(X,Y,2,S); if(!_h(gx+1,gy))ctx.fillRect(X+S-2,Y,2,S);
+      }
+      else if(c===0){ if(!tile(YARD_IMG,gx,gy,X,Y,S)){ctx.fillStyle=gcol(gx,gy);ctx.fillRect(X,Y,S,S);} ctx.fillStyle='rgba(28,24,16,0.34)';ctx.fillRect(X,Y,S,S);
+        var yh=((gx*2246822519)^(gy*3266489917))>>>0;
+        if(yh%7===0){ ctx.fillStyle='#3a3a2a'; ctx.beginPath(); ctx.arc(X+S*0.5,Y+S*0.5,S*0.22,0,7); ctx.fill(); ctx.fillStyle='#2c2c20'; ctx.beginPath(); ctx.arc(X+S*0.4,Y+S*0.45,S*0.13,0,7); ctx.fill(); }   // a dead bush/shrub
+        else if(yh%13===0){ ctx.fillStyle='#4a463c'; ctx.fillRect(X+S*0.4,Y+S*0.35,S*0.2,S*0.3); }   // a bin / dead prop
+      }
+      else if(c===4){ ctx.fillStyle='#4a4030'; ctx.fillRect(X,Y,S,S); ctx.fillStyle='#5a4c38'; ctx.fillRect(X,Y+S*0.35,S,S*0.3); }  // perimeter wall
+      else if(c===1){ var hh=((gx*2654435761)^(gy*40503))>>>0; ctx.fillStyle=['#33333c','#37373f','#303038'][hh%3]; ctx.fillRect(X,Y,S,S); if(gx%2===0){ctx.fillStyle='#5a5340';ctx.fillRect(X+S*0.46,Y,S*0.08,S*0.5);} }  // asphalt road + faded centerline
+      else if(c===3){ ctx.fillStyle='#5a5a62'; ctx.fillRect(X,Y,S,S);
+        var dh=((gx*668265263)^(gy*374761393))>>>0;
+        if(dh%3===0){ var cc=['#6a5040','#4a5560','#55555f'][dh%3]; ctx.fillStyle=cc; ctx.fillRect(X+S*0.12,Y+S*0.16,S*0.76,S*0.68); ctx.fillStyle='rgba(0,0,0,0.35)'; ctx.fillRect(X+S*0.22,Y+S*0.26,S*0.56,S*0.2); } }   // driveway + a dead car
+
+      else { ctx.fillStyle=EXTCOL[c]||'#463f30'; ctx.fillRect(X,Y,S,S); }
+      // dead lamp posts along the street cadence (dark world: no glow)
+      if(c===1&&lampAt(gx,gy)){ ctx.fillStyle='#2a2a30'; ctx.fillRect(X+S*0.42,Y+S*0.1,S*0.16,S*0.8); ctx.fillStyle='#3a3a42'; ctx.fillRect(X+S*0.3,Y,S*0.4,S*0.18); }
+    } else {
+      var ic=fp.grid[gy][gx], col= ic.g==='wall'?'#2c2824' : ic.g==='door'?'#f0cd78' : (INT_ROLE[ic.role]||'#96917d');
+      ctx.fillStyle=col; ctx.fillRect(X,Y,S,S);
+      if(ic.g==='door'){ var _dii=doorPick(gx,gy); if(_dii.complete&&_dii.naturalWidth)ctx.drawImage(_dii,X,Y,S,S); }
+    }
   }
   var pxs=halfW*CELL, pys=halfH*CELL;
   ctx.fillStyle='#ff5a3c'; ctx.beginPath(); ctx.arc(pxs+CELL/2,pys+CELL/2,CELL*0.38,0,7); ctx.fill();
@@ -197,6 +239,9 @@ __GAME__
 </script>
 """
 GAME = GAME.replace('__DOOR_TILES__', json.dumps(DOOR_TILES))
+GAME = (GAME.replace('__ROOF_TILES__', json.dumps(ROOF_TILES))
+            .replace('__YARD_TILES__', json.dumps(YARD_TILES))
+            .replace('__WALL_TILES__', json.dumps(WALL_TILES)))
 HTML = HTML.replace('__ENGINE__', engine).replace('__GAME__', GAME)
 open(OUT, 'w', encoding='utf8').write(HTML)
 print('suburb walk -> %s (%d KB)' % (OUT, len(HTML) // 1024))
