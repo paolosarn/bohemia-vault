@@ -24,6 +24,15 @@ Paolo judges via tools/BOHEMIA_MARKING_PICKER_7_17_26.html, thumbs + export)
 
 Run from repo root: python3 tools/bohemia_turn_arrow_factory.py
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK:
 used BOHEMIA_TURN_MARKING_CANDIDATES_7_14_26.txt (the certified asphalt
 base is inpainted from this bank's own candidates, byte-faithful outside
