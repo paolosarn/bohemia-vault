@@ -25,13 +25,24 @@ tapped CITY, got the isometric view, and could not find where to build. That is
 the confusion this ruling resolves: the top-down builder needs a top-down HOME,
 and it must never be jammed into the isometric view.
 
-## THE STANDING JOB THIS CREATES (mechanism, not yet placed)
+## DONE THE SAME DAY: THE CITY TAB NOW LOADS THE TOP-DOWN BUILDER
 The top-down city-builder (BOHEMIA_CITY_CURRENT.html: BUILD / DEMOLISH / BUILD
-BIG 2x2, the delta over the generator) must become REACHABLE as a top-down
-surface. It shares the family of top-down map surfaces (the MAP tab's
-BOHEMIA_MAP_CURRENT.html) — so wiring it is a cross-surface step that must be
-coordinated (one-system-one-session) rather than jammed in blind. Recorded in
-the handoff as the next city step; the isometric CITY view is left intact.
+BIG 2x2, the delta over the generator) is now what the alpha's CITY tab opens.
+The tab's dynamic loader was repointed (fr.src='BOHEMIA_CITY_CURRENT.html') so
+tapping CITY drops you straight into the top-down builder: tap a plot to
+DEMOLISH to desert, BUILD a district, or BUILD BIG. The isometric roam app
+(CITY_B64) is retired from the tab but kept in-file (not graveyarded).
+
+## THIS SUPERSEDES THE 7/19 HIJACK LOCK (newest-date-wins)
+The 7/19 post-mortem locked the alpha so the CITY tab ALWAYS booted the
+isometric streaming city (CITY_B64) and the flat aerial builder stayed "wired
+nowhere" — because back then a stray STATIC cityFrame made the flat map load by
+mistake when Paolo wanted the iso city. Paolo's 7/25 ruling reverses which one
+the CITY tab should show: the flat top-down builder is now the intended target.
+gates/city_tab_gate.js section 4 was flipped to match (it now REQUIRES
+fr.src='BOHEMIA_CITY_CURRENT.html' in the alpha), while keeping the real
+anti-hijack lesson: the boot stays DYNAMIC (loader guard intact, no pre-planted
+static iframe) so a fresh tab-open always builds the frame itself.
 
 ## SUPERSEDES / RELATES
 - Does not supersede any prior law; it is the first explicit ruling on

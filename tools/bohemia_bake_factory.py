@@ -16,6 +16,15 @@ WHAT v1 BAKES: street blocks — ground, lines, crosswalks, native markings,
 dark lamps. Wrecks, fire barrels, and plot/building strips are the named
 NEXT (their art pipelines exist; scope is scope).
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK:
 used BOHEMIA_STREET_POOLS_HARMONIZED_7_14_26.txt (ground/line/crosswalk tiles).
 used BOHEMIA_MARKING_BANK_7_17_26.txt (native cell markings).

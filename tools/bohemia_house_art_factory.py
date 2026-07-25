@@ -21,6 +21,15 @@ Output: banks/BOHEMIA_HOUSE_SKIN_CANDIDATES_7_21_26.txt (b64 tiles + meta).
 
   python3 tools/bohemia_house_art_factory.py
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK: added retroactively 7/22 (laws/BOHEMIA_ADDENDUM_REUSE_FIRST_
 LOCKED_7_22_26). This cook checked NOTHING against the corpus before
 generating - the reuse-first law didn't exist yet the night this ran.

@@ -196,6 +196,8 @@ GATES = [
      'real doors in the live SLICE tab: canon door + warm-filtered trim, crisp scaling, purity', False),
     ('REUSE FIRST',    ['python3', 'gates/reusefirst_gate.py'],
      'every art-cooking tool documents a REUSE CHECK, claimed bank reuse must actually open the bank', False),
+    ('TASTE',          ['python3', 'gates/taste_gate.py'],
+     'the Paolo taste canon: every NEVER cites a source, factories document a TASTE CHECK, the pre-judge kill-filter works', False),
     ('QUESTBOOK',      ['python3', 'gates/questbook_gate.py'],
      'v2 files are implementable, numbers audited', False),
     ('ART 45',         ['python3', 'gates/art_45_gate.py'],

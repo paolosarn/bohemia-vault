@@ -21,6 +21,15 @@ OWN district engine's landmarks + palette:
 Baked from 3D (tools/bohemia_iso3d.py): real lighting + on-plane windows. DEAD
 world (broken/boarded panes, dead lawn, dry fountain), zero purple, deterministic.
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK: the colors are pulled LIVE from each district's OWN canon PALETTE
 (engine/bohemia_<district>.js, via tools/bohemia_district_grid_dump.js ->
 district_grids.json, opened + read here in _load_pal) so the hero and the walkable

@@ -16,6 +16,15 @@ STATUS: UNJUDGED candidates. The intersection proof is the judging surface;
 Paolo's eye on the proof rules them up or down. Never mixed into the approved
 bank until then.
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK:
 used BOHEMIA_TURN_MARKING_CANDIDATES_7_14_26.txt (the erased-base source
 crops this cook re-strokes bolder; not a fresh ground-up cook - fixing the
