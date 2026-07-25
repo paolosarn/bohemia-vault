@@ -37,7 +37,7 @@ from PIL import Image
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) or '.'
 os.chdir(REPO)
 OUT = 'slices/BOHEMIA_SUBURB_WALK_7_18_26.html'
-MODULES = ['engine/bohemia_suburb.js', 'engine/bohemia_floorplan.js']
+MODULES = ['engine/bohemia_suburb.js', 'engine/bohemia_floorplan.js', 'engine/bohemia_agents.js']
 engine = '\n'.join('/* ==== %s ==== */\n%s' % (m, open(m, encoding='utf8').read()) for m in MODULES)
 
 # ---- real doors: canon door base + a warm-filtered DOOR_EW_BANK edge strip ----
@@ -114,6 +114,21 @@ for(var y=0;y<H&&!spawn;y++)for(var x=0;x<W;x++){ if(G[y][x]===5){
     if(sx>=0&&sy>=0&&sx<W&&sy<H&&(G[sy][sx]===1||G[sy][sx]===3)){spawn=[sx,sy];break;}}
   if(spawn)break;}}
 if(!spawn){ for(var yy=H-2;yy>0&&!spawn;yy--)for(var xx=0;xx<W;xx++)if(G[yy][xx]===1){spawn=[xx,yy];break;} }
+
+// ---- NEIGHBORS on the block: homed + scheduled (REUSE bohemia_agents.js, no
+// new brain code, no loop.js). makeSim materializes bodies + steps them per the
+// day schedule with occupancy (incl. the player). I-MOVE-YOU-MOVE: one sim.step
+// per player move (1 world-minute). Warm-stepped to ~07:30 so the street lives.
+var _fpc={};
+function fpOf(i){ if(_fpc[i]!==undefined)return _fpc[i]; var f=feet[i];
+  _fpc[i]= f? BOH_FLOORPLAN.generate((SEED^((i+1)*0x9E3779B1))>>>0, f.w, f.h, {zone:'residential',entrance:'S'}) : null; return _fpc[i]; }
+var SIM=null;
+try{
+  var _agents=BohemiaAgents.agentsForBlock(SEED, feet, [], fpOf);
+  SIM=BohemiaAgents.makeSim(res, feet, _agents, {fpOf:fpOf, doorOf:doorOf, startTurn:0});
+  SIM.playerAt=spawn;
+  for(var _w=0;_w<450;_w++)SIM.step();
+}catch(e){ SIM=null; }
 
 // ---- dead-world palette (matches the approved judge look) ----
 function gcol(x,y){var h=((x*73856093)^(y*19349663))>>>0,v=h%3;return ['#463f30','#3d382a','#4e4838'][v];}
@@ -192,6 +207,19 @@ function draw(){
       if(ic.g==='door'){ var _dii=doorPick(gx,gy); if(_dii.complete&&_dii.naturalWidth)ctx.drawImage(_dii,X,Y,S,S); }
     }
   }
+  // NEIGHBORS: draw the homed+scheduled bodies currently out on the block
+  if(mode==='ext'&&SIM){ var outs=SIM.outAgents();
+    for(var ai=0;ai<outs.length;ai++){ var a=outs[ai];
+      var nsx=a.loc.x-px, nsy=a.loc.y-py; if(Math.abs(nsx)>halfW||Math.abs(nsy)>halfH)continue;
+      var NX=(nsx+halfW)*CELL, NY=(nsy+halfH)*CELL;
+      var hc=((a.seed>>>0)%5); var body=['#8f7a56','#5f7486','#9a8452','#7a5a4a','#6a7a6a'][hc];
+      var cxp=NX+CELL/2;
+      ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(cxp,NY+CELL*0.86,CELL*0.24,CELL*0.09,0,0,7); ctx.fill();   // ground shadow
+      ctx.fillStyle=body; ctx.fillRect(cxp-CELL*0.16,NY+CELL*0.42,CELL*0.32,CELL*0.4);                                        // torso
+      ctx.fillStyle='#c7a884'; ctx.beginPath(); ctx.arc(cxp,NY+CELL*0.34,CELL*0.15,0,7); ctx.fill();                          // head
+      ctx.strokeStyle='#1a1712'; ctx.lineWidth=Math.max(1,CELL*0.04); ctx.strokeRect(cxp-CELL*0.16,NY+CELL*0.42,CELL*0.32,CELL*0.4); // read against ground
+    }
+  }
   var pxs=halfW*CELL, pys=halfH*CELL;
   ctx.fillStyle='#ff5a3c'; ctx.beginPath(); ctx.arc(pxs+CELL/2,pys+CELL/2,CELL*0.38,0,7); ctx.fill();
   ctx.strokeStyle='#12140f'; ctx.lineWidth=2; ctx.stroke();
@@ -208,6 +236,7 @@ function move(dx,dy){ var nx=px+dx, ny=py+dy;
     if(nx===fpDoor[0]&&ny===fpDoor[1]){ mode='ext'; if(backAt){px=backAt[0];py=backAt[1];} refreshHUD(); draw(); return; }
     if(!passInt(nx,ny))return; px=nx; py=ny;
   }
+  if(SIM){ SIM.playerAt=(mode==='ext')?[px,py]:null; SIM.step(); }   // I-MOVE-YOU-MOVE: the block lives one minute per step
   draw();
 }
 document.addEventListener('keydown',function(e){var k=e.key;
