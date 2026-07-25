@@ -4409,6 +4409,47 @@ def patch61(demo):
         "G.grenade=null; G._grenadeBlast=null; G._grenadeThrown=false;   /* V59: clear the dead too. V60: no live grenade carries in. V61: one per encounter */",
         'v61-reset-enc')
 
+def patch62(demo):
+    """v62 BIG SWING (Paolo's own idea, "maybe the weapons play a role in how
+    many killshots you get per turn... a sniper only has 1 but the dial is
+    better, a smg has two but the accuracy is harder"): WEAPON IDENTITIES.
+    Each weapon now sets its own killshots-per-turn CEILING and dial WIDTH,
+    so the choice is a real trade, not a stat swap:
+      RIFLE  = 1 shot/turn, WIDE easy dial  (the one perfect shot / sniper)
+      SMG    = up to 2, NARROW mean dial     (spray, rewards rhythm)
+      SHOTGUN= up to 2, wide dial, close     (brutal, already forced-lethal)
+      PISTOL = up to your skill, even dial   (the all-rounder)
+    The chain cap is min(your skill, the weapon's cap); the dial zones scale
+    by the weapon's width. Picking a weapon reads out its identity."""
+    if 'V62 WEAPON IDENTITY' in demo:
+        print('v62 already applied, skipping')
+        return demo
+
+    demo = sub1(demo,
+        "const WEAPON_LETHAL={pistol:0.20,smg:0.35,rifle:0.55,shotgun:1.0};   /* V33 (Paolo, research retune): general handgun GSW fatality runs 10-22%% even unaimed — 0%% was never honest; the rest scaled up with it */",
+        "const WEAPON_LETHAL={pistol:0.20,smg:0.35,rifle:0.55,shotgun:1.0};   /* V33 (Paolo, research retune): general handgun GSW fatality runs 10-22%% even unaimed — 0%% was never honest; the rest scaled up with it */\nconst WEAPON_CAP={pistol:8,smg:2,rifle:1,shotgun:2};   /* V62 WEAPON IDENTITY: killshots/turn ceiling per weapon, min'd with your skill */\nconst WEAPON_WIDTH={pistol:1.0,smg:0.80,rifle:1.30,shotgun:1.20};   /* V62: dial width -- rifle/shotgun forgiving, smg mean */\nconst WEAPON_ID={pistol:'balanced — up to your skill in shots, an even dial',smg:'two shots a turn, but the dial is tight and mean',rifle:'one shot a turn — but the dial is wide and easy (the sniper)',shotgun:'brutal up close, wide dial, one big hit'};\nfunction wpnCap(){ return Math.max(1,Math.min(G.chainSkill||2, WEAPON_CAP[WEAPON]||8)); }   /* V62 */",
+        'v62-weapon-consts')
+
+    demo = sub1(demo,
+        "    if(G._chainN>(G.chainSkill||2)){ setRead('CHAIN SPENT','skill caps you at '+(G.chainSkill||2)+' this turn','#8a7d66'); return endTurnReturn(); } }   /* V53: default 2 */",
+        "    if(G._chainN>wpnCap()){ setRead('CHAIN SPENT','the '+WEAPON+' caps you at '+wpnCap()+' this turn','#8a7d66'); return endTurnReturn(); } }   /* V53/V62: weapon-gated chain */",
+        'v62-chain-cap')
+
+    demo = sub1(demo,
+        "  const hz=z.hZ*ARC_MULT*fg*KILL_GRACE*(G.inFU?1.18:1)*(G.execWindow?1.35:1), vz=z.vZ*ARC_MULT*fg*KILL_GRACE*(G.inFU?1.18:1), hitz=z.hitZ*ARC_MULT*fg*(G.inFU?1.18:1);\n  const tgt=G.e[G.fireTarget]; if(!tgt){ return; }",
+        "  const _ww=WEAPON_WIDTH[WEAPON]||1;   /* V62 WEAPON IDENTITY: the weapon widens or tightens the dial */\n  const hz=z.hZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1)*(G.execWindow?1.35:1), vz=z.vZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1), hitz=z.hitZ*ARC_MULT*fg*_ww*(G.inFU?1.18:1);\n  const tgt=G.e[G.fireTarget]; if(!tgt){ return; }",
+        'v62-dial-width')
+
+    demo = sub1(demo,
+        "SHOT '+(G._chainN||1)+'/'+(G.chainSkill||2)+'</b>'; }   /* V17: you always know what the chain allows -- V53 default 2 */",
+        "SHOT '+(G._chainN||1)+'/'+wpnCap()+'</b>'; }   /* V17: you always know what the chain allows -- V62 weapon-gated */",
+        'v62-shot-readout')
+
+    demo = sub1(demo,
+        "  document.querySelectorAll('[data-w]').forEach(x=>x.classList.remove('on'));b.classList.add('on');WEAPON=b.dataset.w;}));",
+        "  document.querySelectorAll('[data-w]').forEach(x=>x.classList.remove('on'));b.classList.add('on');WEAPON=b.dataset.w;\n  try{setRead('WEAPON: '+WEAPON.toUpperCase(),WEAPON_ID[WEAPON]||'','#8fb0e8');}catch(_e){} }));   /* V62 WEAPON IDENTITY: read out what you picked */",
+        'v62-weapon-read')
+
     return demo
 
 
@@ -4418,7 +4459,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch62(patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')

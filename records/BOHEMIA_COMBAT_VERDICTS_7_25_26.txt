@@ -1,0 +1,19 @@
+BOHEMIA COMBAT VERDICTS (Paolo, live-run judging)
+=================================================
+NOTES ARE RULINGS (7/19 law): if Paolo said he likes it, that IS the verdict.
+Logged here so approved combat grammar is locked and never re-judged as a candidate.
+
+7/25/26
+--------
+GRENADES (v60/v61) — APPROVED. "Yeah, I like the grenades right now. I like it
+  very good." One grenade per encounter (his ruling, v61): a gunman lobs it onto
+  your tile, a marker counts down 2 beats, stand = full blast, a 2-tile dash/vault/
+  sprint clears it. The RF4 movement-forcer. LOCKED. (Tuning knobs still open if he
+  wants: frequency is fixed at one/encounter per his call; blast damage 40-52 / 18-25
+  bands; fuse 2 beats.)
+
+STANDING / PENDING his thumbs (shipped, played, not yet ruled):
+  - mobility toolkit (suppress, hand-peek, cover-to-cover dash, vault)
+  - on-beat streak + downbeat pop-out button
+  - day/dusk/night shuffle
+  - weapon identities (v62): rifle 1-shot/wide dial, smg 2/tight, pistol balanced

@@ -192,8 +192,8 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('V18 DIRS: whole-field scope'));
   ok('the chain skill speaks Paolo (KILLSHOTS/TURN)',
     demo.includes('KILLSHOTS/TURN: '));
-  ok('the aim readout shows SHOT n/skill',
-    demo.includes("SHOT '+(G._chainN||1)+'/'+(G.chainSkill||2)"));
+  ok('the aim readout shows SHOT n/cap (V62: weapon-gated cap)',
+    demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()"));
   ok('obsolete DIAL FACING menu removed', !demo.includes('data-f="0"'));
   // v13: cover AI + loop armor + compact UI
   ok('COVER AI: nobody spawns behind magic cover; gunmen run for the real thing',
@@ -665,6 +665,15 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('if(!_hadG && !G.grenade && !G.over && !G._grenadeThrown){') &&
     demo.includes('_at:performance.now()}; G._grenadeThrown=true;') &&
     demo.includes('G.grenade=null; G._grenadeBlast=null; G._grenadeThrown=false; updStam();'));
+  // v62: weapon identities -- per-weapon killshot cap + dial width
+  ok('V62 WEAPON IDENTITY: each weapon sets a killshots/turn cap (rifle 1, smg 2, shotgun 2, pistol up-to-skill) and a dial width (rifle/shotgun wide, smg mean); chain + dial + readout all use it',
+    demo.includes('const WEAPON_CAP={pistol:8,smg:2,rifle:1,shotgun:2};') &&
+    demo.includes('const WEAPON_WIDTH={pistol:1.0,smg:0.80,rifle:1.30,shotgun:1.20};') &&
+    demo.includes('function wpnCap(){ return Math.max(1,Math.min(G.chainSkill||2, WEAPON_CAP[WEAPON]||8)); }') &&
+    demo.includes('if(G._chainN>wpnCap()){') &&
+    demo.includes('const _ww=WEAPON_WIDTH[WEAPON]||1;') &&
+    demo.includes('z.hZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1)*(G.execWindow?1.35:1)') &&
+    demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()+'</b>'"));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',
