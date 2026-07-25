@@ -87,3 +87,9 @@ what happened — that's the whole reason this role exists (same spirit as
 across sessions instead of within one). If nothing collided and nothing's
 stuck, say that plainly and stop — a clean report is not a failure to find
 something, it's the actual finding.
+
+## THE TLDR LAW (Paolo 7/25/26, standing): Paolo does not read code and does not
+## want gibberish. EVERY coordinator reply to him ends with a clearly marked
+## one-or-two-sentence plain-English TLDR of the whole message: what it means
+## and what (if anything) he needs to do. No file names, no jargon in the TLDR.
+## Keep the body plain too; assume zero coding knowledge, always.
