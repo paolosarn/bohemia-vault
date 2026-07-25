@@ -36,10 +36,16 @@
   const World = (typeof require !== 'undefined')
     ? require('./bohemia_world.js')
     : (root.BohemiaWorld);
-  const mod = factory(E, Sched, World);
+  const BQ = (typeof require !== 'undefined')
+    ? require('./bohemia_bq.js')
+    : (root.BQ);
+  const BQRT = (typeof require !== 'undefined')
+    ? require('./bohemia_quest_runtime.js')
+    : (root.BQRuntime);
+  const mod = factory(E, Sched, World, BQ, BQRT);
   if (typeof module !== 'undefined' && module.exports) module.exports = mod;
   if (typeof root !== 'undefined') root.BohemiaLoop = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, Sched, World) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, Sched, World, BQ, BQRT) {
   'use strict';
 
   const Core = E.Core;
@@ -77,6 +83,10 @@
 
       // --- LAYER 4b: DYNASTY (the fold, already save-bridged) [ISLAND] ---
       folds: null,        // Generations.foldFromSave(save) result. Recomputed on load & at each handoff.
+
+      // --- LAYER 4c: QUESTS (the .bq runtime, pullable from anywhere) [WIRED at boot] ---
+      quests: null,       // QuestManager: parse/start/get a .bq quest via BQ + BQRuntime.
+                          // Any part of the game pulls a quest off ctx.quests at any time.
 
       // --- LAYER 5: PRESENTATION ---
       skinner: null,      // Skinner — pure fn, fed heartbeat.beatsFloat() each frame. [SEAM: render step]
@@ -346,6 +356,206 @@
     return ctx;
   }
 
+  /* QUEST MANAGER — the .bq system as a first-class engine citizen. Holds live
+     quest runtimes so ANY part of the game can pull a quest off ctx.quests at any
+     time (the pull-from-anywhere law). Wraps BQ (parse) + BQRuntime (play).
+     Serializable so in-flight quests ride the save. Content-agnostic: it plays
+     whatever .bq text it is handed and authors nothing.
+
+     THE FEED PIPE (Paolo 7/20: TOTAL RECALL — everything is remembered on the
+     feed, no exceptions): if constructed with a `record` sink, the manager fires
+     that sink for every quest CHOICE and every COMPLETE/FAIL OUTCOME played through
+     a runtime it owns, so quest outcomes reach the engine's choice-log and feed the
+     fold + the world instead of dying inside the runtime. EVERYTHING is recorded,
+     period. There is no secret / off-feed channel (the old recorded:false split was
+     retired 7/20 — see the SOCIAL FEED addendum). Non-invasive: it wraps the
+     runtime's own choose()/setStage() so the runtime code is untouched. */
+  function makeQuestManager(opts) {
+    opts = opts || {};
+    const active = {};   // questId -> { text, rt }
+    const placed = {};   // questId -> { x, y, layer, speaker }  (world binding: see placeQuest)
+    const sink = typeof opts.record === 'function' ? opts.record : null;
+
+    // Wrap a runtime so its plays fan out to the ledger sink. Idempotent per rt.
+    function _wire(id, rt) {
+      if (!sink || !rt || rt.__ledgerWired) return rt;
+      rt.__ledgerWired = true;
+      // fire the OUTCOME exactly once, whenever any interaction flips done true.
+      let firedOutcome = rt.state && rt.state.done;   // a restored-already-done quest never re-fires
+      function checkOutcome() {
+        if (!firedOutcome && rt.state && rt.state.done) {
+          firedOutcome = true;
+          sink({ questId: id, kind: 'outcome', outcome: rt.state.outcome,
+                 tags: (rt.state.doneTags || []).slice() });
+        }
+      }
+      const origChoose = rt.choose.bind(rt);
+      rt.choose = function (i) {
+        const before = rt.node;
+        const opt = (before && before.opts) ? before.opts[i] : null;
+        const view = origChoose(i);
+        if (opt) {
+          // TOTAL RECALL: every choice hits the feed. No silence/off-feed exception.
+          sink({ questId: id, kind: 'choice', node: before.id, choiceId: i,
+                 text: opt.text, to: opt.to });
+        }
+        checkOutcome();     // a choice can drive a stage to COMPLETE/FAIL
+        return view;
+      };
+      // completion can also come from a node/stage @DO set_stage (not just choose).
+      const origBegin = rt.begin.bind(rt);
+      rt.begin = function (nid) { const v = origBegin(nid); checkOutcome(); return v; };
+      const origSetStage = rt.setStage.bind(rt);
+      rt.setStage = function (n) { const v = origSetStage(n); checkOutcome(); return v; };
+      return rt;
+    }
+
+    function start(text) {
+      if (!BQ || !BQRT) return null;
+      const Q = BQ.parse(text);
+      // ONCE LAW (dead-stays-dead for quests): @ONCE defaults true. A completed
+      // one-time quest never restarts, even across a fold — re-calling start just
+      // hands back the finished runtime. A @ONCE false quest is repeatable and
+      // starts fresh each call. This keeps a done errand from re-offering forever.
+      const prior = active[Q.id];
+      if (prior && prior.rt.state.done && Q.once !== false) return prior.rt;
+      const rt = _wire(Q.id, new BQRT.Runtime(Q).start());
+      active[Q.id] = { text: text, rt: rt };
+      return rt;
+    }
+    function get(id)  { return active[id] ? active[id].rt : null; }
+    function ids()    { return Object.keys(active); }
+
+    /* WORLD BINDING (the talk-trigger half): bind a quest to an NPC's tile so the
+       walkable world can offer it. Starts the quest if it isn't already live, then
+       records where its speaker stands. Pure placement — it authors nothing and
+       decides no geography (content/worldgen passes the tile). Rides the save so a
+       reload keeps the NPC bound. */
+    function place(text, at) {
+      at = at || {};
+      let id;
+      if (typeof text === 'string' && active[text]) { id = text; }   // already-live questId
+      else { const rt = start(text); if (!rt) return null; id = rt.Q.id; }
+      // ACQUISITION CHANNEL (Paolo 7/20): 'feed' = pick it up over the phone
+      // (surfaces in the feed, remote). 'inperson' = you cannot get it over the
+      // phone, you have to PULL UP on them physically (the phoneless, like the
+      // homeless). Either way, once done it is still remembered on the feed (total
+      // recall — the player posts about the in-person deed). The channel is
+      // MECHANISM; WHICH npcs are 'inperson' (homeless) is content, Paolo's call.
+      const channel = at.channel === 'inperson' ? 'inperson' : 'feed';
+      placed[id] = { x: at.x, y: at.y, layer: at.layer || 'npc', speaker: at.speaker || null, channel: channel };
+      return { questId: id, at: placed[id] };
+    }
+    function placements() {
+      return Object.keys(placed).map(function (id) {
+        return { questId: id, x: placed[id].x, y: placed[id].y,
+                 layer: placed[id].layer, speaker: placed[id].speaker, channel: placed[id].channel };
+      });
+    }
+
+    /* THE FEED OFFERS: the quests you can pick up OVER THE PHONE right now — the
+       'feed' channel, live, not done. In-person quests (the phoneless: homeless)
+       are deliberately EXCLUDED; the only way to get those is to pull up on them
+       (talkablesNear). This is "you can't get their quest over the phone." */
+    function feedOffers() {
+      const out = [];
+      Object.keys(placed).forEach(function (id) {
+        if (placed[id].channel !== 'feed') return;
+        const rt = active[id] ? active[id].rt : null;
+        if (!rt || rt.state.done) return;
+        out.push({ questId: id, title: rt.Q.title || id, act: rt.Q.act || null,
+                   speaker: placed[id].speaker, available: rt.available() });
+      });
+      return out;
+    }
+
+    /* THE JOURNAL (pull-from-anywhere): one read that gives the HUD + the quest-log
+       screen everything they draw — every live quest with its title/act, current
+       stage, done/outcome, its objectives (active + done), and which talk nodes are
+       begin-able right now. Content-agnostic; it reports state, authors nothing. */
+    function journal() {
+      return Object.keys(active).map(function (id) {
+        const rt = active[id].rt, Q = rt.Q;
+        return {
+          id: id, title: Q.title || id, act: Q.act || null,
+          stage: rt.state.stage, done: !!rt.state.done, outcome: rt.state.outcome || null,
+          objectives: rt.objectives(),          // [{n, text, target, status}]
+          available: rt.available(),            // begin-able talk nodes right now
+          channel: placed[id] ? placed[id].channel : null,   // feed = phone pickup; inperson = pull up
+          placed: placed[id] ? { x: placed[id].x, y: placed[id].y,
+                                 layer: placed[id].layer, speaker: placed[id].speaker } : null,
+        };
+      });
+    }
+    /* Just the active (not-done) objectives across ALL quests, for the objective
+       HUD line. Flat + sorted by quest then objective number; stable for render. */
+    function activeObjectives() {
+      const out = [];
+      journal().forEach(function (j) {
+        if (j.done) return;
+        j.objectives.forEach(function (o) {
+          if (o.status === 'active') out.push({ questId: j.id, title: j.title, n: o.n, text: o.text });
+        });
+      });
+      out.sort(function (a, b) { return a.questId < b.questId ? -1 : a.questId > b.questId ? 1 : a.n - b.n; });
+      return out;
+    }
+
+    function serialize() {
+      const out = {};
+      for (const id in active) {
+        out[id] = { text: active[id].text, state: active[id].rt.state };
+        if (placed[id]) out[id].at = placed[id];   // keep the NPC binding across reload
+      }
+      return out;
+    }
+    function restore(blob) {
+      if (!blob || !BQ || !BQRT) return;
+      for (const id in blob) {
+        const Q = BQ.parse(blob[id].text);
+        active[id] = { text: blob[id].text, rt: _wire(id, BQRT.Runtime.load(Q, blob[id].state)) };
+        if (blob[id].at) placed[id] = blob[id].at;
+      }
+    }
+    return { start, get, ids, place, placements, feedOffers, journal, activeObjectives,
+             serialize, restore, _active: active, _placed: placed };
+  }
+
+  /* the generation to stamp on a recorded quest choice: the live dynasty gen if
+     the fold is loaded, else the save's, else gen 1. Kept tiny + guessing-free. */
+  function currentGen(ctx) {
+    if (ctx.folds && typeof ctx.folds.gen === 'number') return ctx.folds.gen;
+    if (ctx.save && ctx.save.meta && typeof ctx.save.meta.gen === 'number') return ctx.save.meta.gen;
+    return 1;
+  }
+
+  // 8b. Quests. The .bq runtime, made pullable from the context and save-bridged:
+  //     any in-flight quests restore from the save so a reload resumes mid-quest.
+  //     The FEED pipe is bound here: quest choices/outcomes flow into the choice-log
+  //     the fold reads, so a quest played through ctx.quests actually moves the
+  //     dynasty. TOTAL RECALL (Paolo 7/20): everything is remembered on the feed,
+  //     no exceptions, no secret/off-feed channel.
+  function bootQuests(ctx) {
+    ctx.quests = makeQuestManager({
+      record: function (evt) {
+        if (!ctx.save || !E.Save || typeof E.Save.recordChoice !== 'function') return;
+        const beat = ctx.clock ? ctx.clock.snapshot().beat : (ctx.save.beat || 0);
+        const id = (evt.kind === 'outcome')
+          ? 'quest:' + evt.questId + ':' + String(evt.outcome || 'END').toLowerCase()
+          : 'quest:' + evt.questId + ':' + evt.node + ':' + evt.choiceId;
+        E.Save.recordChoice(ctx.save, id, beat, {
+          gen: currentGen(ctx),
+          recorded: true,   // TOTAL RECALL: everything is on the feed, always
+          effect: (evt.kind === 'outcome')
+            ? { quest: evt.questId, outcome: evt.outcome, tags: evt.tags || [] }
+            : { quest: evt.questId, node: evt.node, to: evt.to },
+        });
+      },
+    });
+    if (ctx.save && ctx.save.quests) ctx.quests.restore(ctx.save.quests);
+    return ctx;
+  }
+
   /* Run the whole boot in the one correct order. Returns a ready ctx. */
   function boot(opts) {
     opts = opts || {};
@@ -364,6 +574,7 @@
     bootEconomy(ctx);
     bootEntities(ctx);
     bootDynasty(ctx);
+    bootQuests(ctx);
     bootPresentation(ctx);
     ctx.booted = true;
     ctx.ready = true;
@@ -596,6 +807,151 @@
     return n;
   }
 
+  /* --------------------------------------------------------------------------
+     TALK-TRIGGER — the join between the walkable world and the quest system. A
+     quest is bound to an NPC's tile via ctx.quests.place(...). This asks: standing
+     at (px,py), which quest talk-nodes can I begin RIGHT NOW? A node qualifies when
+     its NPC is within `radius` (chebyshev — step-adjacent by default) AND the
+     runtime's own entry condition passes (available()). This is the connective
+     tissue that will let the walkable slice pop a "talk" prompt; it authors no
+     dialogue and decides no placement. Choosing through the returned node already
+     feeds the ledger (the pipe above). Headless + deterministic.
+     ------------------------------------------------------------------------ */
+  function talkablesNear(ctx, px, py, radius) {
+    radius = (radius == null) ? 1 : radius;
+    const out = [];
+    if (!ctx.quests || typeof ctx.quests.placements !== 'function') return out;
+    ctx.quests.placements().forEach(function (p) {
+      if (p.x == null || p.y == null) return;
+      const dist = Math.max(Math.abs(p.x - px), Math.abs(p.y - py));   // chebyshev adjacency
+      if (dist > radius) return;
+      const rt = ctx.quests.get(p.questId);
+      if (!rt || rt.state.done) return;              // finished quests offer nothing
+      rt.available().forEach(function (nodeId) {
+        out.push({ questId: p.questId, node: nodeId, speaker: p.speaker,
+                   x: p.x, y: p.y, dx: p.x - px, dy: p.y - py, dist: dist });
+      });
+    });
+    out.sort(function (a, b) { return a.dist - b.dist; });
+    return out;
+  }
+
+  /* Begin a talk node returned by talkablesNear — the one call the walkable slice
+     makes when the player taps "talk". Returns the runtime's view (speaker/says/
+     options) or null. The caller renders it; choosing on the runtime feeds the
+     ledger automatically. */
+  function talkTo(ctx, questId, nodeId) {
+    if (!ctx.quests) return null;
+    const rt = ctx.quests.get(questId);
+    if (!rt) return null;
+    return rt.begin(nodeId);
+  }
+
+  /* CLOUT (Paolo 7/21 LOCK): "reckless/dangerous shit gets more followers than
+     quiet good deeds, yes." Real virality doesn't reward the biggest deed, it
+     rewards the best STORY — and it matches the Amalgamation's own canon logic
+     (GDD v2: "the Amalgamation watches viral moments most carefully," proximity-
+     to-secret kills). Chasing clout is choosing exposure, on purpose.
+
+     A quest's completing @STAGE line can carry ONE hashtag from this scale to
+     classify its own outcome: #quiet #notable #risky #reckless (content's call,
+     per quest — the parser already captures arbitrary #tags on any line via
+     tagsOf(), so no format change was needed). Untagged stages score NEUTRAL.
+     The ORDERING (reckless > risky > notable > quiet) is now locked canon and
+     enforced by the LOOP CLOUT gate; the exact numbers stay tunable. */
+  const CLOUT_TAGS = ['quiet', 'notable', 'risky', 'reckless'];
+  const CLOUT_WEIGHTS = { quiet: 8, notable: 25, risky: 55, reckless: 110 };
+  const CLOUT_NEUTRAL = 15;   // untagged stage: a mild default (below 'notable')
+
+  function cloutWeight(tag) {
+    return CLOUT_WEIGHTS.hasOwnProperty(tag) ? CLOUT_WEIGHTS[tag] : CLOUT_NEUTRAL;
+  }
+  /* pick the one clout tag off a stage's raw #hashtag list (first vocabulary hit;
+     a stage should only carry one — that's a content-authoring discipline, not
+     enforced here). */
+  function cloutTagFrom(tags) {
+    tags = tags || [];
+    for (let i = 0; i < CLOUT_TAGS.length; i++) if (tags.indexOf(CLOUT_TAGS[i]) >= 0) return CLOUT_TAGS[i];
+    return null;
+  }
+  /* THE real default follower score (replaces the old ad hoc demo placeholders):
+     a post earns followers only when it's a quest outcome (posts == quests done),
+     weighted by how reckless its completing stage declared itself to be. */
+  function defaultFollowerScore(post) {
+    if (!post || post.kind !== 'outcome') return 0;
+    return cloutWeight(post.clout);
+  }
+
+  /* --------------------------------------------------------------------------
+     THE FEED — the phone's front page. Paolo 7/20: ONE POST PER COMPLETED QUEST
+     ("you complete a quest, you make a post"), so posts == quests done. The feed is
+     NOT a log of every choice — that granular record still lives in the choice-log
+     for the fold (the game remembers everything), but what you SEE is a clean post
+     per finished quest. A projection over save.choices; authors nothing. Followers
+     are scored by CLOUT (above) via defaultFollowerScore, or a custom scoreFn.
+     Newest-first.
+
+     Each post: { beat, gen, kind:'outcome', questId, title, outcome, clout, id }.
+     Pass {all:true} to include the granular per-choice entries too (debugging); the
+     default feed is completions only. {limit:N} trims to the latest N.
+     ------------------------------------------------------------------------ */
+  function buildFeed(ctx, opts) {
+    opts = opts || {};
+    if (!ctx.save || !Array.isArray(ctx.save.choices)) return [];
+    const titleOf = function (qid) {
+      const rt = ctx.quests ? ctx.quests.get(qid) : null;
+      return rt && rt.Q && rt.Q.title ? rt.Q.title : qid;
+    };
+    let posts = ctx.save.choices.map(function (c, idx) {
+      const eff = c.effect || {};
+      const qid = eff.quest || null;
+      let kind = 'event', outcome = null, node = null, to = null, clout = null;
+      if (qid) {
+        if (eff.outcome != null) { kind = 'outcome'; outcome = eff.outcome; clout = cloutTagFrom(eff.tags); }
+        else { kind = 'choice'; node = eff.node != null ? eff.node : null; to = eff.to != null ? eff.to : null; }
+      }
+      return { seq: idx, beat: c.beat || 0, gen: c.gen || 1, kind: kind,
+               questId: qid, title: qid ? titleOf(qid) : null,
+               outcome: outcome, node: node, to: to, clout: clout, id: c.id };
+    });
+    // ONE POST PER COMPLETED QUEST: the feed is completions only unless {all}.
+    if (!opts.all) posts = posts.filter(function (p) { return p.kind === 'outcome'; });
+    // newest-first: primary by beat desc, tiebreak by insertion order desc (stable).
+    posts.sort(function (a, b) { return (b.beat - a.beat) || (b.seq - a.seq); });
+    if (opts.limit) return posts.slice(0, opts.limit);
+    return posts;
+  }
+
+  /* THE SOCIAL PROFILE — the readout at the top of the phone: how much you've done
+     and how far it reached. A pure projection over the feed. Paolo 7/20: "you gain
+     FOLLOWERS when you do cool shit"; Paolo 7/21 LOCK: "reckless/dangerous shit gets
+     more followers than quiet good deeds" (see CLOUT above). `scoreFn(post) -> number`
+     defaults to `defaultFollowerScore` (the real CLOUT-weighted math) when omitted —
+     pass a different scoreFn only to override it. Whether followers and clout end up
+     as one number or two is still open: call this once per metric with its own scoreFn.
+       returns { posts, questsTouched, questsCompleted, reach }
+     posts == quests done (one post per completion). questsTouched counts every quest
+     you have engaged (from the full choice-log). reach = followers, summed by scoreFn
+     over the POSTS (completions) only — you gain followers when you complete and post. */
+  function socialProfile(ctx, scoreFn) {
+    const score = typeof scoreFn === 'function' ? scoreFn : defaultFollowerScore;
+    const all = buildFeed(ctx, { all: true });
+    const touched = {}, completed = {};
+    let reach = 0, posts = 0;
+    all.forEach(function (p) {
+      if (p.questId) touched[p.questId] = true;
+      if (p.kind === 'outcome') {                       // a completion == a post
+        posts++;
+        if (p.outcome === 'COMPLETE' && p.questId) completed[p.questId] = true;
+        reach += (score(p) || 0);
+      }
+    });
+    return { posts: posts,
+             questsTouched: Object.keys(touched).length,
+             questsCompleted: Object.keys(completed).length,
+             reach: reach };
+  }
+
   /* The player commits a grid action. This is the ONE thing that advances the
      world's grid clock by a turn (I move, you move). Animation keeps running via
      tick() every frame regardless; this only moves grid position. Returns the
@@ -620,16 +976,20 @@
     ctx.save.beat = snap.beat;
     if (ctx.scheduler) ctx.save.turn = ctx.scheduler.turn;   // sun/day phase
     if (ctx.deltas) ctx.save.deltas = ctx.deltas.toJSON();   // permanent world changes
+    if (ctx.quests) ctx.save.quests = ctx.quests.serialize();  // in-flight quest progress
     return E.Save.serialize(ctx.save);
   }
 
   return {
     makeContext, boot, tick, commit, captureSave,
     spawnActorsForDistrict, enemyRuleForDistrict, updateDistrictLOD,
+    talkablesNear, talkTo, buildFeed, socialProfile,
+    CLOUT_TAGS, CLOUT_WEIGHTS, cloutWeight, cloutTagFrom, defaultFollowerScore,
     // individual boot steps exported so each can be tested in isolation
     _steps: {
       bootFoundation, bootSave, bootHeartbeat, bootScheduler, bootWorldGen, bootFactions,
-      bootEconomy, bootEntities, bootDynasty, bootPresentation,
+      bootEconomy, bootEntities, bootDynasty, bootQuests, bootPresentation,
     },
+    makeQuestManager,
   };
 });

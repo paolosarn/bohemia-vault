@@ -8,6 +8,65 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## THE QUEST SYSTEM IS RESCUED ONTO MAIN — 9 PLAYABLE QUESTS LIVE (7/25,
+## world-model session, Paolo: "You're rescuing the quest system onto main...
+## Bring it across without breaking anything")
+The whole playable-quest + lore stack was stranded on branch
+claude/bohemia-quest-log-access — a separate git history with no practical
+common ancestor (599 vs 135 commits of independent evolution past a distant
+merge-base) — so main had zero playable quests. Hand-ported it across, never
+auto-merged:
+- ADDITIVE (136 files, clean checkout, no conflict): quests/bq/S01..S09 + the
+  9 quests themselves, engine/bohemia_quest_runtime.js + its tests, 9
+  engine/bohemia_loop_*_tests.js loop-subsystem test files, gates/
+  bohemia_canon_quests_gate.js, 23 laws/ lore addenda + BOHEMIA_STORY_MASTER,
+  83 questbook/ corpus files (153-235), 2 slice demos, tools/build_current_
+  slice.js.
+- THE ONE HAND-MERGED FILE: engine/bohemia_loop.js. Kept MAIN's base
+  (territory-AI faction adjacency, real-world boot, the 7/24 quest-gated
+  pacing ruling — advanceRound stays RARE, never tick-driven) and spliced
+  the quest lane's quest/social/CLOUT subsystems on top: makeQuestManager +
+  bootQuests (ctx.quests, pull-from-anywhere, save-bridged), talkablesNear/
+  talkTo (TALK-TRIGGER), CLOUT_TAGS/CLOUT_WEIGHTS/cloutWeight/cloutTagFrom
+  (Paolo 7/21 LOCK: reckless beats quiet), buildFeed (TOTAL RECALL — every
+  quest choice/outcome logged, no off-feed channel per 7/20 law),
+  socialProfile (followers/reach projection). captureSave now serializes
+  ctx.quests; exports grew to match.
+- REGISTRIES UNIONED: CANON QUESTS registered in bohemia_gates.py; took the
+  quest lane's questbook_gate.py wholesale (real bug fix — the option-line
+  regex was regressed vs the format law, hid 49 option lines; also carries
+  the full_machine/zero_dialogue/system_studies apparatus main lacked) and
+  reran it clean against the merged 235-file corpus (876 pass, 0 fail);
+  regenerated questbook/BOHEMIA_QUESTBOOK_ARCHIVE.html for the 83 newly
+  landed files via tools/bohemia_questbook_archive.py; unioned graveyard.txt
+  (+1 line, renderCamera) and superseded.txt (+2 lines, GDD_v2 six-ending +
+  the RECORDED_VS_UNRECORDED retirement); music_gate stayed main's .js,
+  never ported the quest lane's stale .py. sync_canon.txt needed no change
+  (main was already the superset).
+- CARRY GATE caught a REAL stale duplicate the port surfaced, not a false
+  positive: laws/BOHEMIA_ADDENDUM_RECORDED_VS_UNRECORDED_7_1_26.md had been
+  sitting in laws/ since day one despite superseded.txt already claiming
+  "moved to archive/" — the archive copy just landed with this port
+  (identical byte-for-byte), so the stale laws/ copy got git rm'd, making
+  the registry line true for the first time.
+- DROPPED the quest lane's stale overmap/blockgen/graphics/marking-tool
+  copies — never staged them in the first place (checkout was scoped to
+  additive-only files from the start); confirmed via git status sweep.
+- PROVED, not just gate-trusted: independently booted the reconciled loop
+  (Loop.boot -> ctx.quests.start) and ran the exhaustive path-explorer on
+  all 9 canon .bq files directly — every one reaches COMPLETE, zero throws.
+  Full test sweep: 157 passed across the 9 ported loop-subsystem test files
+  + bohemia_quest_runtime_tests.js, 0 failed.
+Full gate suite green (ALL GATES GREEN, including the new CANON QUESTS entry
+and QUESTBOOK). Canon index regenerated (23 new addenda). Stamp: BUILD 7/25a.
+NEXT SESSION: quests are real engine citizens now (ctx.quests, ctx.quests.
+feedOffers/journal/activeObjectives) but nothing in the live phone UI (SLICE
+tab) pulls from them yet — that wiring (quest log screen, feed posts,
+CLOUT/follower readout) is still un-plumbed into the actual playable slice.
+Also: quests/ (53 narrative design docs) and quests/bq/ (9 playable .bq
+files) are deliberately separate — do not conflate when picking the next
+quest to make playable.
+
 ## FLEE/SURRENDER-RUN SHIPPED — ROUND 3 CLOSED OUT (7/24, character/sound
 ## session, Paolo's exact pasted prompt in records/BOHEMIA_COMBAT_ANIM_
 ## REQUESTS_2_7_20_26.txt)

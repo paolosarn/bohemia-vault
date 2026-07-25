@@ -1,11 +1,11 @@
-# BOHEMIA CANON INDEX — regenerated 07/23/26
+# BOHEMIA CANON INDEX — regenerated 07/25/26
 
 **LAW: on any conflict between addenda, the NEWEST date wins.**
 This index is the map. Consult it BEFORE citing an addendum as current.
 A contradiction between two files is a BUG: file it, gate it if mechanical,
 flag it [PENDING Paolo] if canon-level.
 
-151 canon files indexed across 2 locations.
+174 canon files indexed across 2 locations.
 
 ## THE GDD LINEAGE — ALL FOUR ARE LIVE (gated: node gdd_gate.js)
 
@@ -62,6 +62,8 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
   - `BOHEMIA_COMBAT_LAB_7_19_26.html` -> RETIRED 7/20/26 by Paolo's verdict ("i didnt like any of your beat tactics they were ass tbh only i liked shove") — the lab's judging purpose is served; the shove is canon in the dial demo; the combat tab hosts the demo alone
   - `bohemia_combat_lab_template.html` -> retired with the lab surface (7/20/26 verdict)
   - `bohemia_combat_lab_gen.py` -> retired with the lab surface (7/20/26 verdict); the demo's engine block stays canonical inside COMBAT_B64
+  - `GDD_v2 six-ending framing (Liberation/Surrender/Compromise/Unknown/Nuked/Space)` -> folded 7/18/26 into the THREE endings (Liberate/Respect/Become) in laws/BOHEMIA_STORY_MASTER_7_18_26.md. GDD v2 stays the sole home of its other canon (not archived); only the six-ending list is superseded by the three.
+  - `BOHEMIA_ADDENDUM_RECORDED_VS_UNRECORDED_7_1_26.md` -> RETIRED 7/20/26 by Paolo's TOTAL RECALL call (laws/BOHEMIA_ADDENDUM_SOCIAL_FEED_QUEST_LOG_7_20_26.md): everything is remembered on the feed, no recorded:false / off-feed channel. The two-ledger split was a Claude-originated engine framing Paolo rejected. Also overrides GDD v2 section blind-spot's "off-feed is the dynasty's advantage" premise; the Act 3 win runs through the feed (section 18: the feed is the battlefield), not around it. Moved to archive/.
 
 **LINE_COLOR_LAW  (+ ENFORCED)**
   - `BOHEMIA_ADDENDUM_LINE_COLOR_LAW_ENFORCED_7_16_26.md`  <- CURRENT
@@ -73,7 +75,8 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 
 ## BY DOMAIN — newest first inside each
 
-### LIGHT & POWER (5)
+### LIGHT & POWER (6)
+- `BOHEMIA_ADDENDUM_HOUSE_OF_CARDS_POWER_SHARE_7_18_26.md`
 - `BOHEMIA_ADDENDUM_LIGHT_REGISTRY_RESOLVED_7_16_26.md`
 - `BOHEMIA_ADDENDUM_OCCUPANCY_AND_LIGHT_WIRING_7_16_26.md`
 - `BOHEMIA_ADDENDUM_LIGHT_PHILOSOPHY_7_14_26.md`
@@ -111,8 +114,9 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 - `BOHEMIA_ADDENDUM_OMNIDIRECTIONAL_ANIMATION_RESEARCH_7_2_26.md`
 - `BOHEMIA_ADDENDUM_ANIMATION_AND_RAGDOLL_6_29_26.md`
 
-### RIG & CHARACTER (14)
+### RIG & CHARACTER (15)
 - `BOHEMIA_ADDENDUM_WOMAN_RIG_7_21_26.md`
+- `BOHEMIA_ADDENDUM_COLLAPSE_ORIGIN_AND_DEATH_MODEL_7_18_26.md`
 - `BOHEMIA_ADDENDUM_VERIFY_ON_THE_REAL_SURFACE_7_18_26.md`
 - `BOHEMIA_ADDENDUM_VEGAS_NEIGHBORHOOD_ANATOMY_7_14_26.md`
 - `BOHEMIA_ADDENDUM_VEGAS_STREET_ANATOMY_7_13_26.md`
@@ -127,7 +131,8 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 - `BOHEMIA_ADDENDUM_CHARACTER_ART_6_28_26.md`
 - `BOHEMIA_ADDENDUM_FACE_SYSTEM_6_28_26.md`
 
-### COMBAT (11)
+### COMBAT (12)
+- `BOHEMIA_ADDENDUM_DIALOGUE_SFX_RESEARCH_7_21_26.md`
 - `BOHEMIA_ADDENDUM_DIAL_SYNC_AND_LAB_RESEARCH_7_20_26.md`
 - `BOHEMIA_ADDENDUM_JUICY_COMBAT_IDEAS_7_20_26.md`
 - `BOHEMIA_ADDENDUM_COMBAT_LAB_RULINGS_7_19_26.md`
@@ -140,7 +145,9 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 - `BOHEMIA_ADDENDUM_COMBAT_DNA_RF4_6_30_26.md`
 - `BOHEMIA_ADDENDUM_COMBAT_6_27_26.md`
 
-### TILES & ART (14)
+### TILES & ART (16)
+- `BOHEMIA_ADDENDUM_THE_CART_AND_CAMP_7_24_26.md`
+- `BOHEMIA_ADDENDUM_TEXT_ART_NETWORK_7_21_26.md`
 - `BOHEMIA_ADDENDUM_45_DEGREE_ART_LAW_7_17_26.md`
 - `BOHEMIA_GRAPHICS_LAWS_MASTER_7_16_26.md`
 - `BOHEMIA_ADDENDUM_PURITY_GATE_V2_7_16_26.md`
@@ -178,7 +185,14 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 - `BOHEMIA_ADDENDUM_UNTHOUGHT_INFRA_7_5_26.md`
 - `BOHEMIA_ADDENDUM_CITYBUILDER_MODEL_7_1_26.md`
 
-### QUESTS & LORE (11)
+### QUESTS & LORE (17)
+- `BOHEMIA_ADDENDUM_ACT1_AMALGAMATION_IS_A_GHOST_7_24_26.md`
+- `BOHEMIA_ADDENDUM_OPENING_QUEST_CRAFT_7_24_26.md`
+- `BOHEMIA_ADDENDUM_PLAYABLE_SIDE_QUESTS_7_23_26.md`
+- `BOHEMIA_ADDENDUM_DIALOGUE_SFX_RESEARCH_7_21_26.md`
+- `BOHEMIA_ADDENDUM_SOCIAL_FEED_QUEST_LOG_7_20_26.md`
+- `BOHEMIA_ADDENDUM_AMALGAMATION_SCOPE_GOOD_ENDING_7_18_26.md`
+- `BOHEMIA_ADDENDUM_QUESTBOOK_FULL_MACHINE_TARGET_7_17_26.md`
 - `BOHEMIA_ADDENDUM_QUEST_AUTHORING_RESEARCH_7_16_26.md`
 - `BOHEMIA_ADDENDUM_BEST_QUESTS_COLLECTION_7_13_26.md`
 - `BOHEMIA_ADDENDUM_QUEST_CRAFT_RESEARCH_7_13_26.md`
@@ -187,11 +201,11 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 - `BOHEMIA_ADDENDUM_120_REQUEST_LAW_7_6_26.md`
 - `BOHEMIA_ADDENDUM_AMALGAMATION_THREAT_LOGIC_7_1_26.md`
 - `BOHEMIA_ADDENDUM_GENERATIONAL_PERSISTENCE_7_1_26.md`
-- `BOHEMIA_ADDENDUM_RECORDED_VS_UNRECORDED_7_1_26.md`
 - `BOHEMIA_ADDENDUM_SUCCESSION_AND_BUNKERGUY_7_1_26.md`
 - `BOHEMIA_ADDENDUM_PERSISTENT_CONSEQUENCE_MAYOR_6_30_26.md`
 
-### MUSIC & SFX (2)
+### MUSIC & SFX (3)
+- `BOHEMIA_ADDENDUM_DIALOGUE_SFX_RESEARCH_7_21_26.md`
 - `BOHEMIA_ADDENDUM_MUSIC_VARIETY_HORROR_LAW_7_8_26.md`
 - `BOHEMIA_ADDENDUM_NEW_VOICES_LAW_7_7_26.md`
 
@@ -219,20 +233,33 @@ opening line. Each is the SOLE home of load-bearing canon. Never archive one.
 - `BOHEMIA_ADDENDUM_PRODUCTION_HARDENING_7_2_26.md`
 - `BOHEMIA_ADDENDUM_CHARACTER_PIPELINE_6_30_26.md`
 
-### UNCLASSIFIED (48) — add keywords to DOMAINS
+### UNCLASSIFIED (61) — add keywords to DOMAINS
+- `BOHEMIA_ADDENDUM_DEMO_CLIMAX_THE_RUN_7_24_26.md`
+- `BOHEMIA_ADDENDUM_EMERGING_TECH_RESEARCH_7_24_26.md`
+- `BOHEMIA_ADDENDUM_MARCO_THE_NEIGHBOR_7_23_26.md`
+- `BOHEMIA_ADDENDUM_FACTIONS_ECONOMY_WIRING_7_22_26.md`
 - `BOHEMIA_ADDENDUM_REUSE_FIRST_LOCKED_7_22_26.md`
 - `BOHEMIA_ADDENDUM_ACT_ASSET_TIERS_7_21_26.md`
+- `BOHEMIA_ADDENDUM_CLOUT_RECKLESS_BEATS_QUIET_7_21_26.md`
 - `BOHEMIA_ADDENDUM_DRESS_CODE_BY_RANK_7_21_26.md`
+- `BOHEMIA_ADDENDUM_SURVIVING_THE_AFTERMATH_RESEARCH_7_21_26.md`
 - `BOHEMIA_ADDENDUM_NE_ARM_UNIT_7_20_26.md`
 - `BOHEMIA_ADDENDUM_WALKABLE_LAND_LAW_7_20_26.md`
+- `BOHEMIA_ADDENDUM_ACT1_OPENING_VISION_7_19_26.md`
+- `BOHEMIA_ADDENDUM_ACT1_PROCEDURAL_ENDING_AND_DESTROYERS_7_19_26.md`
+- `BOHEMIA_ADDENDUM_ACT3_MOONSHOT_STRUCTURE_7_19_26.md`
 - `BOHEMIA_ADDENDUM_BEAT_TACTICS_RESEARCH_7_19_26.md`
 - `BOHEMIA_ADDENDUM_ENEMY_ARCHETYPE_RESEARCH_7_19_26.md`
+- `BOHEMIA_ADDENDUM_FAMILY_CORE_THEME_7_19_26.md`
 - `BOHEMIA_ADDENDUM_LOOP_DROPPED_7_19_26.md`
 - `BOHEMIA_ADDENDUM_NOTES_ARE_RULINGS_7_19_26.md`
 - `BOHEMIA_ADDENDUM_RHYTHM_IDEAS_7_19_26.md`
 - `BOHEMIA_ADDENDUM_STRUCTURE_NOT_COLOR_7_19_26.md`
+- `BOHEMIA_ADDENDUM_DUBAI_PRECEDENT_SECRECY_7_18_26.md`
+- `BOHEMIA_ADDENDUM_LAKE_MEAD_HEALTHY_OASIS_7_18_26.md`
 - `BOHEMIA_ADDENDUM_MODULARITY_LAW_7_18_26.md`
 - `BOHEMIA_ADDENDUM_OPEN_COAT_LAW_7_18_26.md`
+- `BOHEMIA_ADDENDUM_WORLD_BREAK_ANSWERS_7_18_26.md`
 - `BOHEMIA_ADDENDUM_WALL_TAXONOMY_7_17_26.md`
 - `BOHEMIA_STATE_OF_PLAY_7_17_26.md`
 - `BOHEMIA_ADDENDUM_LINE_COLOR_LAW_ENFORCED_7_16_26.md`
