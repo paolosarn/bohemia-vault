@@ -4077,6 +4077,82 @@ function screenOverlays(ctx,W,H){
         "  sh.addEventListener('click',()=>{ audio(); G.factionShuffle=true; row.querySelectorAll('button').forEach(x=>x.classList.remove('on')); sh.classList.add('on'); pickRandomFaction(); pickDayPhase(); });   /* V55: SHUFFLE re-rolls the time of day too */",
         'v55-roll-shufbtn')
 
+def patch56(demo):
+    """v56 (Paolo 7/24, FURIOUS about the camera): "the action button is
+    going on top of the dead shot dial... unplayable... find a structured
+    way." The dial swings toward the target, so a bottom-right target drives
+    the whole dial under the fixed bottom-right SHOOT button. STRUCTURED FIX:
+    in the dial phase, anchor the scene up-and-left (cx,cy) and shrink the
+    dial a hair so the wedge clears the button for ANY aim direction, and
+    force the aim-phase zoom to full so the frozen cover zoom never leaves
+    the dial tiny/off. Also: DASH was auto-picking a destination (confusing);
+    now DASH arms and you tap a direction on the ring, your choice. And the
+    SUPPRESS window is longer + its readout says POP NOW so it's clear."""
+    if 'V56 SAFE AREA' in demo:
+        print('v56 already applied, skipping')
+        return demo
+
+    # Part A: safe-area anchor + aim-phase full zoom
+    demo = sub1(demo,
+        "  const cx=W/2,cy=H*0.56;\n  const base=G.faceAng;                       // STATIC facing -> the wedge center\n  const RAD=Math.min(W,H)*0.42;",
+        "  const _aimP=(G.phase==='aim'||!!G.ks);   /* V56 SAFE AREA */\n  const cx=_aimP?W*0.42:W/2, cy=_aimP?H*0.46:H*0.56;   /* dial phase: pull the scene up-left, clear of the bottom-right SHOOT button */\n  const base=G.faceAng;                       // STATIC facing -> the wedge center\n  const RAD=Math.min(W,H)*(_aimP?0.34:0.42);   /* V56: a hair smaller in the dial so the wedge fits above/left of the button */",
+        'v56-safearea-anchor')
+    demo = sub1(demo,
+        "    if(!G.ks)G._uzE=(G._uzE==null)?uzT:G._uzE+(uzT-G._uzE)*0.10;   /* V35: FROZEN during the killcam — AUTO FRAME never fights driveKillshotCamera's own zoom again */ }",
+        "    if(!G.ks)G._uzE=(G._uzE==null)?uzT:G._uzE+(uzT-G._uzE)*0.10;   /* V35: FROZEN during the killcam — AUTO FRAME never fights driveKillshotCamera's own zoom again */ }\n  if(G.phase==='aim'&&!G.ks)G._uzE=(G._uzE==null)?1:G._uzE+(1-G._uzE)*0.22;   /* V56 SAFE AREA: the dial always renders at full, consistent scale -- never the frozen cover zoom */",
+        'v56-aim-fullzoom')
+    demo = sub1(demo,
+        "    if(!G.ks){ const tx3=W/2+Math.cos(base)*RAD*0.35, ty3=H/2+Math.sin(base)*RAD*0.35;",
+        "    if(!G.ks){ const tx3=W/2+Math.cos(base)*RAD*0.10, ty3=H/2+Math.sin(base)*RAD*0.10;   /* V56 SAFE AREA: barely bias toward the target so it never shoves the dial into the button */",
+        'v56-aimcam-tame')
+
+    # Part B: DASH arms, you steer it with the ring (no more auto-placed destination)
+    demo = sub1(demo,
+        """function doDash(){ if(G.phase!=='cover'||G.over||G.inc)return;
+  if(!spendStam(2)){ setRead('NO STAMINA','dash needs 2 pips','#8a7d66'); return; }
+  audio(); const P=nearestPillar(false);
+  let sx=2,sy=0; if(P){ const q=pXY(P); sx=Math.max(-2,Math.min(2,Math.round(q[0]))); sy=Math.max(-2,Math.min(2,Math.round(q[1]))); if(!sx&&!sy)sx=2; }
+  if((G.pillars||[]).some(Q=>{ const q2=pXY(Q); return Math.hypot(q2[0]-sx,q2[1]-sy)<Q.r*0.6+0.35; })){ sx=Math.round(sx*0.5)||1; sy=Math.round(sy*0.5); }   /* don't dash INTO a stone */
+  worldShift(sx,sy); updateGeomCover(); G._stepAt=performance.now(); G.steady=0;
+  let _broke=0; for(const e2 of G.e){ if(e2.dead||e2.melee)continue; if(myCoverAgainst(e2.ea,e2.edist)){ if((e2.acq||0)>=1)_broke++; e2.acq=0; } }
+  setRead('DASH','cover to cover — '+(_broke?_broke+' lock'+(_broke>1?'s':'')+' broken':'repositioned')+', exposed mid-run','#c0d0e8');
+  if(mobExposeFire(0.5))return;
+  renderBoard(); updGap(); }   /* NO turn end */""",
+        """function doDash(){ if(G.phase!=='cover'||G.over||G.inc)return;   /* V56: DASH ARMS -- YOU pick the direction on the ring, no auto-placed spot */
+  if((G.stam||0)<2){ setRead('NO STAMINA','dash needs 2 pips','#8a7d66'); return; }
+  G.dashArm=!G.dashArm; const b=D('dashbtn'); if(b)b.classList.toggle('on',G.dashArm);
+  setRead(G.dashArm?'DASH ARMED':'DASH OFF', G.dashArm?'tap a direction on the ring — 2 tiles that way, breaks locks':'dash disarmed','#c0d0e8'); }
+function doDashMove(d){ if(G.phase!=='cover'||G.over)return;   /* V56: the armed dash fires in the ring direction you tapped */
+  if(!spendStam(2)){ setRead('NO STAMINA','dash needs 2 pips','#8a7d66'); return; }
+  audio(); const DIRS=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]; const v=DIRS[d];
+  const sx=v[0]*2, sy=v[1]*2;
+  if((G.pillars||[]).some(P=>{ const q=pXY(P); return Math.hypot(q[0]-sx,q[1]-sy)<P.r*0.6+0.35 || Math.hypot(q[0]-v[0],q[1]-v[1])<P.r*0.6+0.35; })){ setRead('BLOCKED','a pillar is in the dash path','#8a7d66'); G.stam=Math.min(STAM_MAX,(G.stam||0)+2); updStam(); return; }
+  worldShift(sx,sy); updateGeomCover(); G._stepAt=performance.now(); G.steady=0;
+  let _broke=0; for(const e2 of G.e){ if(e2.dead||e2.melee)continue; if(myCoverAgainst(e2.ea,e2.edist)){ if((e2.acq||0)>=1)_broke++; e2.acq=0; } }
+  setRead('DASH '+['N','NE','E','SE','S','SW','W','NW'][d], (_broke?_broke+' lock'+(_broke>1?'s':'')+' broken':'repositioned')+' — 2 tiles, exposed mid-run','#c0d0e8');
+  if(mobExposeFire(0.5))return;
+  renderBoard(); updGap(); }   /* NO turn end */""",
+        'v56-dash-aimable')
+    demo = sub1(demo,
+        "function doMove(d){ if(G.inc)return;",
+        "function doMove(d){ if(G.inc)return; if(G.dashArm){ G.dashArm=false; const _b=D('dashbtn'); if(_b)_b.classList.remove('on'); return doDashMove(d); }   /* V56: an armed dash steers by the ring */",
+        'v56-dash-ring-intercept')
+    # clear dashArm on fight reset so it never carries
+    demo = sub1(demo,
+        "  G.stam=STAM_MAX; G.handPeek=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight */",
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash */",
+        'v56-dash-reset')
+
+    # Part C: SUPPRESS window longer + POP NOW so it's clear what to do
+    demo = sub1(demo,
+        "    if(peeking(e)||firing(e)||e.gcov){ e._suppr=now+1100; n++; } }   /* pin whoever is up or could pop, ~1 beat */",
+        "    if(peeking(e)||firing(e)||e.gcov){ e._suppr=now+2200; n++; } }   /* V56: pin ~2 beats so you have time to pop the window */",
+        'v56-suppress-window')
+    demo = sub1(demo,
+        "  setRead('SUPPRESSING',n+' head'+(n===1?'':'s')+' down — a window cracks','#e8c88a');",
+        "  setRead('SUPPRESSING',n+' head'+(n===1?'':'s')+' down — POP NOW while they are pinned','#e8c88a');",
+        'v56-suppress-msg')
+
     return demo
 
 
@@ -4086,7 +4162,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
