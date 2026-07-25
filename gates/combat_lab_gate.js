@@ -597,6 +597,16 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('id="suppressbtn"') && demo.includes('id="dashbtn"') && demo.includes('id="vaultbtn"') &&
     demo.includes('id="peekbtn"') && demo.includes('id="stampips"') &&
     demo.includes("for(const _id of ['suppressbtn','peekbtn','dashbtn','vaultbtn']){"));
+  // v55: shuffle the time of day per fight (morning/dusk/night), washing the scene
+  ok('V55 DAY PHASE: pickDayPhase rolls morning/dusk/night; applyDayPhase washes the scene per phase and is called from screenOverlays',
+    demo.includes("G.dayPhase=['morning','dusk','night'][Math.floor(Math.random()*3)]") &&
+    demo.includes('function applyDayPhase(x,W,H){') &&
+    demo.includes("if(p==='morning'){") && demo.includes("else if(p==='dusk'){") &&
+    demo.includes('applyDayPhase(ctx,W,H);   /* V55 DAY PHASE'));
+  ok('V55 DAY PHASE rolls on the SHUFFLE, everywhere the faction does (setup, new encounter, start, SHUFFLE button)',
+    demo.includes('if(G.factionShuffle)try{pickDayPhase();}catch(_e){}') &&
+    demo.includes('if(G.factionShuffle) pickDayPhase();   /* V55 */') &&
+    demo.includes('pickRandomFaction(); pickDayPhase(); });'));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',
