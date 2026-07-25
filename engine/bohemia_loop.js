@@ -42,10 +42,17 @@
   const BQRT = (typeof require !== 'undefined')
     ? require('./bohemia_quest_runtime.js')
     : (root.BQRuntime);
-  const mod = factory(E, Sched, World, BQ, BQRT);
+  // the real canon faction graph (GDD v2 §9, all Paolo's, nothing invented) —
+  // DEFAULT_GRAPH so every boot() gets real factions unless a caller explicitly
+  // overrides (tests inject a smaller graph). Browser carriers inline it as
+  // root.BOHEMIA_FACTION_GRAPH (same pattern as every other engine global).
+  const DEFAULT_GRAPH = (typeof require !== 'undefined')
+    ? require('./BOHEMIA_faction_graph.json')
+    : (root.BOHEMIA_FACTION_GRAPH);
+  const mod = factory(E, Sched, World, BQ, BQRT, DEFAULT_GRAPH);
   if (typeof module !== 'undefined' && module.exports) module.exports = mod;
   if (typeof root !== 'undefined') root.BohemiaLoop = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, Sched, World, BQ, BQRT) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, Sched, World, BQ, BQRT, DEFAULT_GRAPH) {
   'use strict';
 
   const Core = E.Core;
@@ -329,8 +336,11 @@
   //    nearest-neighbor search needed now that bases are real districts.
   function bootFactions(ctx, opts) {
     ctx.factions = new E.Factions.FactionWorld(ctx.rng.branch('factions'));
-    const graph = opts && opts.factionGraph;
-    if (!graph) return ctx;   // no canon graph supplied (bare/legacy boot) — stays empty, same as FACTION_ASSIGN={} elsewhere
+    // real canon by default (DEFAULT_GRAPH, GDD v2 §9) — an explicit
+    // opts.factionGraph still overrides (tests inject their own smaller graph);
+    // opts.factionGraph === false is the one deliberate way to stay empty.
+    const graph = (opts && 'factionGraph' in opts) ? opts.factionGraph : DEFAULT_GRAPH;
+    if (!graph) return ctx;   // explicitly opted out, or no default graph could be loaded — stays empty
 
     ctx.factionConstraints = E.FactionCanon.loadFactionCanon(ctx.factions, graph, (ctx.save && ctx.save.act) || 1);
 
@@ -432,18 +442,62 @@
     const active = {};   // questId -> { text, rt }
     const placed = {};   // questId -> { x, y, layer, speaker }  (world binding: see placeQuest)
     const sink = typeof opts.record === 'function' ? opts.record : null;
+    const factions = opts.factions || null;                 // ctx.factions — real FactionWorld, or null (bare/legacy boot)
+    const factionAdjacency = opts.factionAdjacency || null;  // ctx.factionAdjacency — real 4-way grid, or null
 
-    // Wrap a runtime so its plays fan out to the ledger sink. Idempotent per rt.
+    /* THE WORLD BRIDGE (7/25, closes the loop the pacing law described but
+       nothing ever fired): a quest's own accumulated @DO effects, applied to
+       the REAL factions the moment it resolves — not just recorded in the
+       quest's own scratch state (rt.state.faction/advanceTerritory), which is
+       all that ever happened before this. Two effects, two very different bars:
+         - STANDING always applies when factions are real: the quest author
+           already wrote the exact delta (@DO faction TRADES +8) — applying it
+           invents nothing, it is the content decision already made.
+         - TERRITORY only ever moves opt-in, per the PACING LAW (Paolo 7/24:
+           factions are not at war 24/7, advanceRound fires only when "the
+           narrative calls for it"): a quest must explicitly mark itself with
+           @DO advance_territory. An everyday errand's faction bump NEVER
+           shakes the map on its own, no matter the delta size. */
+    // quests write faction ids ALL-CAPS (@DO faction TRADES +8); the canon
+    // graph's own ids are Title Case ('Trades') — two vocabularies authored
+    // independently that mean the same 18 factions. Case-fold once, not per-quest.
+    function resolveFactionId(fid) {
+      if (!factions) return null;
+      if (factions.factions.get(fid)) return fid;
+      const upper = String(fid).toUpperCase();
+      for (const real of factions.factions.keys()) if (real.toUpperCase() === upper) return real;
+      return null;
+    }
+    function applyWorldEffects(rt) {
+      if (!factions) return;
+      const s = rt.state;
+      Object.keys(s.faction || {}).forEach(function (fid) {
+        const delta = s.faction[fid];
+        const real = resolveFactionId(fid);
+        if (delta && real) factions.shiftStanding(real, 'player', delta, false);
+      });
+      // advanceRound wants adjacency as a FUNCTION (id -> [neighborIds]); the
+      // stored ctx.factionAdjacency is the Map that function reads (same
+      // adapter shape gates/bohemia_loop_gate.js's own proof uses).
+      if (s.advanceTerritory && factionAdjacency) {
+        factions.advanceRound(function (id) { return factionAdjacency.get(id) || []; });
+      }
+    }
+
+    // Wrap a runtime so its plays fan out to the ledger sink and the world
+    // bridge. Idempotent per rt.
     function _wire(id, rt) {
-      if (!sink || !rt || rt.__ledgerWired) return rt;
-      rt.__ledgerWired = true;
-      // fire the OUTCOME exactly once, whenever any interaction flips done true.
-      let firedOutcome = rt.state && rt.state.done;   // a restored-already-done quest never re-fires
+      if (!rt || rt.__wired) return rt;
+      rt.__wired = true;
+      // fire OUTCOME effects exactly once, whenever any interaction flips done true.
+      let fired = rt.state && rt.state.done;   // a restored-already-done quest never re-fires
       function checkOutcome() {
-        if (!firedOutcome && rt.state && rt.state.done) {
-          firedOutcome = true;
-          sink({ questId: id, kind: 'outcome', outcome: rt.state.outcome,
+        if (!fired && rt.state && rt.state.done) {
+          fired = true;
+          // TOTAL RECALL: every outcome hits the feed. No silence/off-feed exception.
+          if (sink) sink({ questId: id, kind: 'outcome', outcome: rt.state.outcome,
                  tags: (rt.state.doneTags || []).slice() });
+          applyWorldEffects(rt);
         }
       }
       const origChoose = rt.choose.bind(rt);
@@ -451,7 +505,7 @@
         const before = rt.node;
         const opt = (before && before.opts) ? before.opts[i] : null;
         const view = origChoose(i);
-        if (opt) {
+        if (opt && sink) {
           // TOTAL RECALL: every choice hits the feed. No silence/off-feed exception.
           sink({ questId: id, kind: 'choice', node: before.id, choiceId: i,
                  text: opt.text, to: opt.to });
@@ -594,6 +648,8 @@
   //     no exceptions, no secret/off-feed channel.
   function bootQuests(ctx) {
     ctx.quests = makeQuestManager({
+      factions: ctx.factions,                    // THE WORLD BRIDGE: quest outcomes reach real faction standing
+      factionAdjacency: ctx.factionAdjacency,     // and, opt-in per quest, the territory AI
       record: function (evt) {
         if (!ctx.save || !E.Save || typeof E.Save.recordChoice !== 'function') return;
         const beat = ctx.clock ? ctx.clock.snapshot().beat : (ctx.save.beat || 0);

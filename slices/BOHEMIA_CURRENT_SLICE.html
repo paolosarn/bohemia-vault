@@ -4191,7 +4191,7 @@ function hydrateNodeDos(Q){
 function freshState(Q){
   var s={ stage:null, flags:{}, knows:{}, has:{}, roles:{}, faction:{}, bonds:{},
           posture:{}, gen:1, objectives:{}, locked:{}, log:[], done:false, outcome:null,
-          doneTags:[] };
+          doneTags:[], advanceTerritory:false };
   (Q.roles||[]).forEach(function(r){ s.roles[r.name]=!!r.req; }); /* REQ present, OPT absent */
   return s;
 }
@@ -4261,6 +4261,11 @@ Runtime.prototype._exec=function(text){
     case 'bond':    if(p[1]) s.bonds[p[1]]=(s.bonds[p[1]]||0)+num(p[2]); break;
     case 'faction': if(p[1]) s.faction[p[1]]=(s.faction[p[1]]||0)+num(p[2]); break;
     case 'faction_posture': if(p[1]) s.posture[p[1]]=(s.posture[p[1]]||0)+num(p[2]); break;
+    /* PACING LAW (Paolo 7/24): the territory AI's advanceRound is never a tick —
+       it fires when "the narrative calls for it — a quest resolves, a story beat
+       lands." This is that lever, opt-in per quest: an author marks the ONE
+       resolution stage that's a real story beat, everyday errands never touch it. */
+    case 'advance_territory': s.advanceTerritory=true; break;
     case 'play': s.log.push('play '+p.slice(1).join(' ')); break;
     default: s.log.push('UNHANDLED_DO: '+text);
   }
@@ -11183,6 +11188,178 @@ if(typeof module!=='undefined')module.exports=BOH_FLOORPLAN;
 })(typeof window!=='undefined'?window:(typeof globalThis!=='undefined'?globalThis:this));
 
 </script>
+<script>/* inlined: engine/BOHEMIA_faction_graph.json */
+var BOHEMIA_FACTION_GRAPH = {
+ "_meta": "BOHEMIA faction relationship graph. Derived from GDD v2 \u00a79. Power = ordinal rank (1=weakest) per act. relations are directional labels the engine reads for spillover, war state, and AI. All canon; nothing invented.",
+ "factions": {
+  "Reds": {
+   "type": "selectable",
+   "align": "capitalist",
+   "note": "Economic engine, compound-interest faction. Not military.",
+   "relations": {
+    "Network": "adjacent"
+   },
+   "act1_power": 8,
+   "act3_power": 11
+  },
+  "Blues": {
+   "type": "selectable",
+   "align": "socialist",
+   "note": "Environmentalist. Large headcount. Collective decision-making = strength and tactical liability.",
+   "relations": {},
+   "act1_power": 7,
+   "act3_power": 6
+  },
+  "Anarchists": {
+   "type": "selectable",
+   "align": "anti-establishment",
+   "note": "Absorbed Rockstar faction. Culturally huge, territorially inconsistent. Overwhelming when provoked.",
+   "relations": {},
+   "act1_power": 6,
+   "act3_power": 4
+  },
+  "Colorful": {
+   "type": "selectable",
+   "align": "community",
+   "note": "LGBTQ faction. Smallest selectable. Community-based not territorial. Members across friendly factions.",
+   "relations": {},
+   "act1_power": 1,
+   "act3_power": 1
+  },
+  "Church": {
+   "type": "selectable",
+   "align": "evangelical",
+   "note": "Best crisis organization. More powerful act1 than act3, ceiling drops as world heals.",
+   "relations": {},
+   "act1_power": 9,
+   "act3_power": 5
+  },
+  "Network": {
+   "type": "selectable",
+   "align": "psyop",
+   "secret_hostile_to_truth": true,
+   "note": "The Amalgamation's manufactured protection. Only faction with a manufactured origin. Most dangerous by act3. Strongest national/international ties.",
+   "relations": {
+    "Reds": "adjacent"
+   },
+   "act1_power": 11,
+   "act3_power": 13
+  },
+  "Trades": {
+   "type": "selectable",
+   "align": "neutral",
+   "politically_neutral": true,
+   "note": "Skilled-worker guild. Never takes a public position. Best for vehicle/solar/construction. Most capable civilian drones.",
+   "relations": {},
+   "act1_power": 5,
+   "act3_power": 7
+  },
+  "Caravans": {
+   "type": "selectable",
+   "align": "neutral",
+   "protected_neutral": true,
+   "note": "Neutral outside-world trade. Everyone but Cartel wants them alive. Neutrality is survival, not philosophy.",
+   "relations": {
+    "Cartel": "preyed-taxed"
+   },
+   "act1_power": 10,
+   "act3_power": 8
+  },
+  "Volunteers": {
+   "type": "selectable",
+   "align": "nonprofit",
+   "universally_respected": true,
+   "note": "Healthcare/education/food/knowledge. Resource-poor by design. Nobody wants to be seen attacking them, even Cartel stays hands-off.",
+   "relations": {},
+   "act1_power": 3,
+   "act3_power": 3
+  },
+  "Remnants": {
+   "type": "selectable",
+   "align": "military",
+   "note": "Military/law-enforcement survivors incl Nellis. The floor of civilization. Refuses to be a government. Biggest act1 head start. Military drones.",
+   "relations": {
+    "Cartel": "permanent-war",
+    "Mob": "professional-respect"
+   },
+   "act1_power": 14,
+   "act3_power": 10
+  },
+  "Cartel": {
+   "type": "selectable",
+   "align": "predatory",
+   "straightforwardly_evil": true,
+   "note": "Organized human predation. Supply chains mirror Caravan routes. Only faction the game frames as evil.",
+   "relations": {
+    "Remnants": "permanent-war",
+    "Caravans": "prey-tax",
+    "Volunteers": "hands-off"
+   },
+   "act1_power": 12,
+   "act3_power": 9
+  },
+  "Mob": {
+   "type": "selectable",
+   "align": "territorial",
+   "note": "Controls the Strip. Ownership/protection/tribute. Historic early-police DNA, honor code = stability.",
+   "relations": {
+    "Remnants": "professional-respect"
+   },
+   "act1_power": 13,
+   "act3_power": 12
+  },
+  "Homeless": {
+   "type": "selectable",
+   "align": "underground",
+   "amalgamation_resistant": true,
+   "note": "Sewer/tunnel HQ under the King Hobo. Most Amalgamation-resistant (barely use feed, talk face-to-face in tunnels). Live directly above the Network's secret servers without knowing. KEY act3 liberation ally.",
+   "relations": {},
+   "act1_power": 2,
+   "act3_power": 2
+  },
+  "Custom": {
+   "type": "selectable",
+   "align": "emergent",
+   "note": "Player faction. No preset philosophy. Identity emerges from three generations of action.",
+   "relations": {},
+   "act1_power": 4,
+   "act3_power": null
+  },
+  "Pures": {
+   "type": "social_force",
+   "align": "identity-supremacist",
+   "note": "white supremacist group. Members inside other factions. Larger in act1 (crash drove identity clustering), fixed ceiling, stagnant across acts.",
+   "relations": {},
+   "act1_power": null,
+   "act3_power": null
+  },
+  "Panthers": {
+   "type": "social_force",
+   "align": "identity-supremacist",
+   "note": "black supremacist group. Members inside other factions. Larger in act1 (crash drove identity clustering), fixed ceiling, stagnant across acts.",
+   "relations": {},
+   "act1_power": null,
+   "act3_power": null
+  },
+  "La Familia": {
+   "type": "social_force",
+   "align": "identity-supremacist",
+   "note": "Latino supremacist group. Members inside other factions. Larger in act1 (crash drove identity clustering), fixed ceiling, stagnant across acts.",
+   "relations": {},
+   "act1_power": null,
+   "act3_power": null
+  },
+  "Triads": {
+   "type": "social_force",
+   "align": "identity-supremacist",
+   "note": "Asian supremacist group. Members inside other factions. Larger in act1 (crash drove identity clustering), fixed ceiling, stagnant across acts.",
+   "relations": {},
+   "act1_power": null,
+   "act3_power": null
+  }
+ }
+};
+</script>
 <script>
 /* inlined: engine/bohemia_loop.js */
 /* ============================================================================
@@ -11229,10 +11406,17 @@ if(typeof module!=='undefined')module.exports=BOH_FLOORPLAN;
   const BQRT = (typeof require !== 'undefined')
     ? require('./bohemia_quest_runtime.js')
     : (root.BQRuntime);
-  const mod = factory(E, Sched, World, BQ, BQRT);
+  // the real canon faction graph (GDD v2 §9, all Paolo's, nothing invented) —
+  // DEFAULT_GRAPH so every boot() gets real factions unless a caller explicitly
+  // overrides (tests inject a smaller graph). Browser carriers inline it as
+  // root.BOHEMIA_FACTION_GRAPH (same pattern as every other engine global).
+  const DEFAULT_GRAPH = (typeof require !== 'undefined')
+    ? require('./BOHEMIA_faction_graph.json')
+    : (root.BOHEMIA_FACTION_GRAPH);
+  const mod = factory(E, Sched, World, BQ, BQRT, DEFAULT_GRAPH);
   if (typeof module !== 'undefined' && module.exports) module.exports = mod;
   if (typeof root !== 'undefined') root.BohemiaLoop = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, Sched, World, BQ, BQRT) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, Sched, World, BQ, BQRT, DEFAULT_GRAPH) {
   'use strict';
 
   const Core = E.Core;
@@ -11516,8 +11700,11 @@ if(typeof module!=='undefined')module.exports=BOH_FLOORPLAN;
   //    nearest-neighbor search needed now that bases are real districts.
   function bootFactions(ctx, opts) {
     ctx.factions = new E.Factions.FactionWorld(ctx.rng.branch('factions'));
-    const graph = opts && opts.factionGraph;
-    if (!graph) return ctx;   // no canon graph supplied (bare/legacy boot) — stays empty, same as FACTION_ASSIGN={} elsewhere
+    // real canon by default (DEFAULT_GRAPH, GDD v2 §9) — an explicit
+    // opts.factionGraph still overrides (tests inject their own smaller graph);
+    // opts.factionGraph === false is the one deliberate way to stay empty.
+    const graph = (opts && 'factionGraph' in opts) ? opts.factionGraph : DEFAULT_GRAPH;
+    if (!graph) return ctx;   // explicitly opted out, or no default graph could be loaded — stays empty
 
     ctx.factionConstraints = E.FactionCanon.loadFactionCanon(ctx.factions, graph, (ctx.save && ctx.save.act) || 1);
 
@@ -11619,18 +11806,62 @@ if(typeof module!=='undefined')module.exports=BOH_FLOORPLAN;
     const active = {};   // questId -> { text, rt }
     const placed = {};   // questId -> { x, y, layer, speaker }  (world binding: see placeQuest)
     const sink = typeof opts.record === 'function' ? opts.record : null;
+    const factions = opts.factions || null;                 // ctx.factions — real FactionWorld, or null (bare/legacy boot)
+    const factionAdjacency = opts.factionAdjacency || null;  // ctx.factionAdjacency — real 4-way grid, or null
 
-    // Wrap a runtime so its plays fan out to the ledger sink. Idempotent per rt.
+    /* THE WORLD BRIDGE (7/25, closes the loop the pacing law described but
+       nothing ever fired): a quest's own accumulated @DO effects, applied to
+       the REAL factions the moment it resolves — not just recorded in the
+       quest's own scratch state (rt.state.faction/advanceTerritory), which is
+       all that ever happened before this. Two effects, two very different bars:
+         - STANDING always applies when factions are real: the quest author
+           already wrote the exact delta (@DO faction TRADES +8) — applying it
+           invents nothing, it is the content decision already made.
+         - TERRITORY only ever moves opt-in, per the PACING LAW (Paolo 7/24:
+           factions are not at war 24/7, advanceRound fires only when "the
+           narrative calls for it"): a quest must explicitly mark itself with
+           @DO advance_territory. An everyday errand's faction bump NEVER
+           shakes the map on its own, no matter the delta size. */
+    // quests write faction ids ALL-CAPS (@DO faction TRADES +8); the canon
+    // graph's own ids are Title Case ('Trades') — two vocabularies authored
+    // independently that mean the same 18 factions. Case-fold once, not per-quest.
+    function resolveFactionId(fid) {
+      if (!factions) return null;
+      if (factions.factions.get(fid)) return fid;
+      const upper = String(fid).toUpperCase();
+      for (const real of factions.factions.keys()) if (real.toUpperCase() === upper) return real;
+      return null;
+    }
+    function applyWorldEffects(rt) {
+      if (!factions) return;
+      const s = rt.state;
+      Object.keys(s.faction || {}).forEach(function (fid) {
+        const delta = s.faction[fid];
+        const real = resolveFactionId(fid);
+        if (delta && real) factions.shiftStanding(real, 'player', delta, false);
+      });
+      // advanceRound wants adjacency as a FUNCTION (id -> [neighborIds]); the
+      // stored ctx.factionAdjacency is the Map that function reads (same
+      // adapter shape gates/bohemia_loop_gate.js's own proof uses).
+      if (s.advanceTerritory && factionAdjacency) {
+        factions.advanceRound(function (id) { return factionAdjacency.get(id) || []; });
+      }
+    }
+
+    // Wrap a runtime so its plays fan out to the ledger sink and the world
+    // bridge. Idempotent per rt.
     function _wire(id, rt) {
-      if (!sink || !rt || rt.__ledgerWired) return rt;
-      rt.__ledgerWired = true;
-      // fire the OUTCOME exactly once, whenever any interaction flips done true.
-      let firedOutcome = rt.state && rt.state.done;   // a restored-already-done quest never re-fires
+      if (!rt || rt.__wired) return rt;
+      rt.__wired = true;
+      // fire OUTCOME effects exactly once, whenever any interaction flips done true.
+      let fired = rt.state && rt.state.done;   // a restored-already-done quest never re-fires
       function checkOutcome() {
-        if (!firedOutcome && rt.state && rt.state.done) {
-          firedOutcome = true;
-          sink({ questId: id, kind: 'outcome', outcome: rt.state.outcome,
+        if (!fired && rt.state && rt.state.done) {
+          fired = true;
+          // TOTAL RECALL: every outcome hits the feed. No silence/off-feed exception.
+          if (sink) sink({ questId: id, kind: 'outcome', outcome: rt.state.outcome,
                  tags: (rt.state.doneTags || []).slice() });
+          applyWorldEffects(rt);
         }
       }
       const origChoose = rt.choose.bind(rt);
@@ -11638,7 +11869,7 @@ if(typeof module!=='undefined')module.exports=BOH_FLOORPLAN;
         const before = rt.node;
         const opt = (before && before.opts) ? before.opts[i] : null;
         const view = origChoose(i);
-        if (opt) {
+        if (opt && sink) {
           // TOTAL RECALL: every choice hits the feed. No silence/off-feed exception.
           sink({ questId: id, kind: 'choice', node: before.id, choiceId: i,
                  text: opt.text, to: opt.to });
@@ -11781,6 +12012,8 @@ if(typeof module!=='undefined')module.exports=BOH_FLOORPLAN;
   //     no exceptions, no secret/off-feed channel.
   function bootQuests(ctx) {
     ctx.quests = makeQuestManager({
+      factions: ctx.factions,                    // THE WORLD BRIDGE: quest outcomes reach real faction standing
+      factionAdjacency: ctx.factionAdjacency,     // and, opt-in per quest, the territory AI
       record: function (evt) {
         if (!ctx.save || !E.Save || typeof E.Save.recordChoice !== 'function') return;
         const beat = ctx.clock ? ctx.clock.snapshot().beat : (ctx.save.beat || 0);

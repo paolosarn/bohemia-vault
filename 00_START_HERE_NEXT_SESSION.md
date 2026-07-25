@@ -8,6 +8,94 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## MUSIC BATCH 18 — 5 FRESH SONGS, 5 NEW VOICES (7/25, character/sound
+## session, Paolo: "take big swings... set it up in a way where I can
+## thumbs up or thumbs down")
+Answered honestly first: I cannot listen to audio files Paolo sends (no
+audio ingestion/transcription tool exists in this toolset) -- flagged that
+directly rather than pretending. He said proceed anyway ("do what you
+have to do"), so this batch is my own creative direction, not derived
+from his inspo tracks. If he wants to steer the NEXT batch by describing
+tracks in words (artist/mood/instrumentation), that's the way in.
+Cooked 5 new MLOOPS songs, each birthing its own lead voice (NEW VOICES
+LAW) -- cracklewire (a plucked wire that snaps then detunes DOWN as it
+dies), scrapchime (inharmonic bell partials that DRIFT APART over the
+sustain, vs shatterbell's staggered attack-cloud), paperlung (pitch-
+tracked filtered-noise breath/gasp), choirstatic (vowel choir that HARD-
+CUTS between two vowels instead of faythchoir's smooth walk), emberdrone
+(two triangles at independent slow vibrato rates, natural uncorrelated
+beating). Bass/am reuse the canon dread bank per established convention.
+Five distinct scales (phrygian dominant/locrian/harmonic-minor/whole-
+tone/octatonic) satisfy VARIETY LAW trivially.
+NO NEW UI BUILT -- this lands directly in the MUSIC tab's EXISTING thumbs
+pipeline (MLOOPS + NEW_VIBES badge + MUS.V verdicts), which already does
+exactly what Paolo asked for (thumbs up/down per song, persists, exports
+to a verdict .txt). That mechanism has existed since early in the repo;
+nothing new needed building for the judging surface itself.
+VERIFIED LIVE, not just gate-green: headless Playwright against the real
+alpha, opened the MUSIC tab, confirmed all 5 rows render, played each one
+for real (AudioContext state 'running', MUS.uiStep advancing, multiple
+bars/many trigger conditions each), zero console/window errors across
+all 5. Also unit-tested all 5 synthV bodies directly (mocked WebAudio
+nodes) before wiring them into songs.
+Gate: music_gate.js (14/14: screech law, voice bodies exist, VARIETY LAW,
+NEW VOICES LAW) + combat_pool_gate.js (47/47, unaffected). Full suite
+green. Stamp: BUILD 7/25a.
+NEXT: Paolo judges via the MUSIC tab same as every batch (thumbs, or CAT
+to tag a faction/overworld slot). No further action needed until he does.
+## THE WORLD BRIDGE — QUESTS ACTUALLY MOVE THE FACTIONS NOW (7/25, world-model
+## session, Paolo: "I need you to do what you need to do but you gotta take
+## big swings... take a long-term [view]... I can't just be judging shit one
+## thing at a time")
+The big swing: closed the loop between two major systems built this session
+(the real territory-AI faction machinery, and the rescued quest system) that
+had never actually been connected — AND fixed why the faction system was
+totally inert in the live game to begin with. Two separate bugs, one root
+cause (a wire that was drawn on the map but never actually run):
+- **THE REAL FACTION GRAPH NEVER LOADED, ANYWHERE, IN THE LIVE GAME.**
+  bootFactions required an explicit `opts.factionGraph` to load Paolo's own
+  canon (BOHEMIA_faction_graph.json, GDD v2 §9, 18 factions) — no caller in
+  the live game ever passed one, so `ctx.factions` was PERMANENTLY EMPTY on
+  main and in the shipped phone, despite loop.js's own field comment already
+  claiming "canon-loaded from BOHEMIA_faction_graph.json." Only the gate ever
+  passed a real graph. Fixed: bootFactions now defaults to the real canon
+  graph unless a caller explicitly opts out (`factionGraph: null`, what tests
+  use for isolation) — every boot() gets real factions now, everywhere.
+  Inlined the JSON into the phone build too (tools/build_current_slice.js +
+  the dev source) so the browser gets the same real graph as Node.
+- **QUEST FACTION EFFECTS WERE WRITE-ONLY.** Every canon quest already had
+  real `@DO faction TRADES +8` / `@DO faction_posture NETWORK +1` directives —
+  the quest lane wrote them expecting them to matter — but the runtime only
+  ever recorded them into the QUEST'S OWN scratch state (rt.state.faction),
+  never applied them anywhere. Built THE WORLD BRIDGE in makeQuestManager: the
+  moment a quest resolves, its accumulated faction deltas hit the REAL
+  ctx.factions.shiftStanding. Caught a real, silent bug doing this: quests
+  write faction ids ALL-CAPS ('TRADES'), the canon graph's ids are Title Case
+  ('Trades') — two vocabularies authored independently for the same 18
+  factions. Without a case-fold the bridge would have silently no-op'd for
+  EVERY existing quest. Added case-insensitive resolution.
+- **TERRITORY gets its own, much higher bar** (the 7/24 PACING LAW: factions
+  are never at war 24/7, advanceRound fires only when "the narrative calls for
+  it"). Standing shifts always apply (the author's number IS the content
+  decision already made) but the territory AI's advanceRound does NOT fire
+  from an ordinary faction bump, no matter the size. New opt-in-per-quest
+  directive: `@DO advance_territory` — a quest must explicitly mark its own
+  resolution as a real story beat. Verified both the positive (fires) and
+  negative (an ordinary quest never touches it) cases with a spy test.
+- Verified via a fresh dedicated test file (engine/bohemia_loop_faction_bridge_
+  tests.js, 10 checks) AND by hand-playing S01 through to its #notable ending
+  and watching TRADES standing move 0 -> 8 for real.
+- CLOSED ANOTHER real gap found in passing: the 9 loop-subsystem test files
+  ported earlier this session (channel/clout/entities/feed/ledger/profile/
+  quests/slice/talk) were never registered in bohemia_gates.py at all — they
+  only ever ran if someone happened to `node` them by hand. Registered all 9
+  plus the new bridge test as real gate entries (11 new rows total).
+Full gate suite green (including all 11 new entries). Buildstamp bumped.
+NEXT SESSION: no existing quest has been tagged with @DO advance_territory
+yet (deliberately — which resolutions count as map-shaking story beats is a
+content/pacing call, not mine to make solo). If Paolo wants a specific quest
+to actually move territory, that's a one-line tag on the right stage.
+
 ## THE PAOLO TASTE CANON LANDED (7/25, taste-canon session) — merged to main
 Built the thing no lane had: laws/BOHEMIA_PAOLO_TASTE_CANON.md, Paolo's flavor
 distilled from every recorded verdict (records/), the graveyard + post-mortems,

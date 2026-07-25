@@ -29,6 +29,12 @@ var MODS = ['bohemia_engine','bohemia_scheduler','bohemia_bq','bohemia_quest_run
   'bohemia_floorplan','bohemia_garage','bohemia_crypt','bohemia_world','bohemia_loop'];
 
 var html = fs.readFileSync(SRC, 'utf8');
+// the real canon faction graph (GDD v2 §9): loop.js's DEFAULT_GRAPH browser
+// fallback reads root.BOHEMIA_FACTION_GRAPH, so it must be a real JS value
+// before bohemia_loop.js's own script tag runs, not a <script src> to the raw
+// .json (a bare {...} at script top level parses as a block, not an object).
+if (html.indexOf('__FACTION_GRAPH_JSON__') < 0) throw new Error('missing __FACTION_GRAPH_JSON__ placeholder');
+html = html.replace('__FACTION_GRAPH_JSON__', fs.readFileSync('engine/BOHEMIA_faction_graph.json', 'utf8').trim());
 MODS.forEach(function(m){
   var tag = '<script src="../engine/' + m + '.js"></' + 'script>';
   if (html.indexOf(tag) < 0) throw new Error('missing module tag: ' + m);
