@@ -8,6 +8,23 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## WOMAN RIG v3 -- CURVE KEPT, MASS TONED (7/25, Paolo: "definitely looking
+## like a woman, but like a super thick fucking woman... this bitch has a BBL")
+The v2 rebuild LANDED the female read -- he confirmed it looks like a woman.
+The complaint was purely AMPLITUDE, and specifically the lower body. So v3
+changes six named control points in tools/bohemia_female_rig_transform.py and
+nothing else: hip 1.20->1.06, thigh splay 2.0->1.0, glute 1.9->0.9 (both
+tables), bust 2.3->1.7 (trimmed alongside so she does not go top-heavy).
+The WAIST PINCH (0.66) is deliberately UNCHANGED -- it is the cue actually
+carrying the female read head-on, and cutting it would have undone the part
+that works. Direction-aware bust/glute, flare-below-the-hands, per-part
+membership and un-thinned arms all carry over from v2 untouched.
+Note the shape of this turn: a taste note became a six-number edit and a
+re-run, because v2 turned the derivation into a real parameterised tool. Any
+further "more/less curve" note from Paolo is the same one-line change --
+tune the tables at the top of the tool, `--inject`, screenshot, ship.
+Gate: woman_rig_gate.js 15/15. Stamp: BUILD 7/25s.
+
 ## WOMAN RIG v1 KILLED, v2 REBUILT (7/25, same session -- Paolo: "its dogshit
 ## and doesnt look like a female body at all")
 He was right and it was not just taste -- THREE REAL DEFECTS:

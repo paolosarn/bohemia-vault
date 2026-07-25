@@ -157,3 +157,36 @@ producing her, not Paolo painting her -- is a CANON-LEVEL change and is
 
 Gate: gates/woman_rig_gate.js 15/15. Full suite green except the pre-existing
 CITY TAB failure. Stamp: BUILD 7/25r.
+
+
+==============================================================================
+v3 (7/25/26, same day) — "TONE IT DOWN"
+==============================================================================
+Paolo on v2: "It's definitely looking like a woman, but like a super thick
+fucking woman... just tone it down, it looks like the thickest fucking woman
+of all time. It looks like this bitch has a BBL."
+
+THE RULING, precisely: the curve LANGUAGE is right (she reads female now --
+that part landed), the AMPLITUDE is wrong, and the excess is specifically in
+the LOWER body. So v3 keeps every cue v2 introduced and only pulls the mass
+down, rather than re-deriving anything:
+  hip scale        1.20 -> 1.06
+  thigh splay peak 2.0  -> 1.0   (per side, px)
+  glute peak       1.9  -> 0.9
+  glute (leg rows) 1.9  -> 0.9
+  bust peak        2.3  -> 1.7   (trimmed with it so the figure stays in
+                                  proportion rather than becoming top-heavy)
+  waist pinch      0.66 -> 0.66  (UNCHANGED -- this is the cue actually doing
+                                  the female read head-on; touching it would
+                                  have undone the thing that works)
+Everything else -- the direction-aware front/back asymmetry, the flare living
+below the hands, per-part membership, un-thinned arms -- is untouched from v2.
+
+This is exactly what the tool exists for: the whole change is six named
+control points at the top of tools/bohemia_female_rig_transform.py, re-run
+with --inject. No re-derivation, no hand-editing pixels, and the next note
+from Paolo tunes it the same way. That is the addendum's "regenerated, tuned
+by his notes, and gated" clause working as intended.
+
+Gate: gates/woman_rig_gate.js 15/15. Full suite green except the pre-existing
+CITY TAB failure. Stamp: BUILD 7/25s.

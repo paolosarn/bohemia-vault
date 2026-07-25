@@ -34,19 +34,19 @@ TORSO_PROFILE = [
     (0.20, 0.90),
     (0.34, 1.00),   # chest
     (0.55, 0.66),   # WAIST: hard pinch -- the single cue that reads best head-on
-    (0.80, 0.96),
-    (1.00, 1.20),   # hip begins (modest: a big number here bells out into a skirt)
+    (0.80, 0.94),
+    (1.00, 1.06),   # hip begins (modest: a big number here bells out into a skirt)
 ]
 # thigh/hip splay, per side in px, by row offset BELOW the torso. Peaks at +3..+6
 # i.e. rows ~35-38 -- BELOW the hands (which end row 34), so it is actually seen.
-LEG_SPLAY = [(0, 1.2), (2, 1.9), (4, 2.0), (7, 1.2), (10, 0.5), (13, 0.0)]
+LEG_SPLAY = [(0, 0.5), (2, 0.9), (4, 1.0), (7, 0.6), (10, 0.25), (13, 0.0)]
 
 # front-edge BUST bulge (px) over the torso span -- only on facings with a
 # readable depth axis (profiles + diagonals)
-BUST = [(0.16, 0.0), (0.25, 1.5), (0.34, 2.3), (0.45, 1.6), (0.56, 0.0)]
+BUST = [(0.16, 0.0), (0.25, 1.1), (0.34, 1.7), (0.45, 1.2), (0.56, 0.0)]
 # back-edge GLUTE bulge (px), low torso + first thigh rows
-GLUTE = [(0.78, 0.0), (0.92, 1.4), (1.00, 1.9)]
-GLUTE_LEG = [(0, 1.9), (2, 1.5), (5, 0.7), (8, 0.0)]   # by row offset below torso
+GLUTE = [(0.78, 0.0), (0.92, 0.7), (1.00, 0.9)]
+GLUTE_LEG = [(0, 0.9), (2, 0.7), (5, 0.3), (8, 0.0)]   # by row offset below torso
 
 ARM_THIN = False     # NEVER: thinning arms shrinks the figure, it does not feminise it
 
