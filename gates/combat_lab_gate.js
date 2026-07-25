@@ -192,8 +192,8 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('V18 DIRS: whole-field scope'));
   ok('the chain skill speaks Paolo (KILLSHOTS/TURN)',
     demo.includes('KILLSHOTS/TURN: '));
-  ok('the aim readout shows SHOT n/skill',
-    demo.includes("SHOT '+(G._chainN||1)+'/'+(G.chainSkill||2)"));
+  ok('the aim readout shows SHOT n/skill (V62: weapon-gated via wpnCap(), not a flat chainSkill)',
+    demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()") && demo.includes('function wpnCap(){'));
   ok('obsolete DIAL FACING menu removed', !demo.includes('data-f="0"'));
   // v13: cover AI + loop armor + compact UI
   ok('COVER AI: nobody spawns behind magic cover; gunmen run for the real thing',
@@ -665,6 +665,46 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('if(!_hadG && !G.grenade && !G.over && !G._grenadeThrown){') &&
     demo.includes('_at:performance.now()}; G._grenadeThrown=true;') &&
     demo.includes('G.grenade=null; G._grenadeBlast=null; G._grenadeThrown=false; updStam();'));
+  // v62: weapon identities -- per-weapon killshot cap + dial width
+  ok('V62 WEAPON IDENTITY: each weapon sets a killshots/turn cap (rifle 1, smg 2, shotgun 2, pistol up-to-skill) and a dial width (rifle/shotgun wide, smg mean); chain + dial + readout all use it',
+    demo.includes('const WEAPON_CAP={pistol:8,smg:2,rifle:1,shotgun:2};') &&
+    demo.includes('const WEAPON_WIDTH={pistol:1.0,smg:0.80,rifle:1.30,shotgun:1.20};') &&
+    demo.includes('function wpnCap(){ return Math.max(1,Math.min(G.chainSkill||2, WEAPON_CAP[WEAPON]||8)); }') &&
+    demo.includes('if(G._chainN>wpnCap()){') &&
+    demo.includes('const _ww=WEAPON_WIDTH[WEAPON]||1;') &&
+    demo.includes('z.hZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1)*(G.execWindow?1.35:1)') &&
+    demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()+'</b>'"));
+  // v63: two big swings -- overworld encounter music + the double hero beat
+  ok('V63 OVERWORLD MUSIC: encounters play the real overworld creepers (6 night songs), the 8 missing overworld voices are ported into synthV, and owSong() sources them only in a SHUFFLE encounter (a lab faction pick still auditions the faction)',
+    demo.includes('V63 OVERWORLD ENCOUNTER MUSIC') &&
+    demo.includes('const OVERWORLD_SONGS=[') &&
+    demo.includes("{n:'SLOW CREEP',root:45") && demo.includes("{n:'THE PIT BOSS IS GONE',root:41") &&
+    demo.includes('function pickOverworldSong(){') &&
+    demo.includes('function owSong(){ return (G.factionShuffle&&G._owSong)?G._owSong:FAC(); }') &&
+    demo.includes('const f=owSong();   /* V63: encounters play the overworld creeper') &&
+    demo.includes('try{G._owSong=pickOverworldSong();}catch(_e){} }   /* V63: the encounter') &&
+    demo.includes("if(kind==='nightpad'){") && demo.includes("if(kind==='rustlead'){") &&
+    demo.includes("if(kind==='deadsat'){") && demo.includes("if(kind==='solarhymn'){") &&
+    demo.includes("if(kind==='powergrid'){") && demo.includes("if(kind==='signalfade'){") &&
+    demo.includes("if(kind==='rouletteghost'){") && demo.includes("if(kind==='dreadbed'){"));
+  ok('V63 HERO BEAT: beat one (step 0) hits DOUBLE -- the kick re-strikes plus a sub boom, and the bass note plays at 2x gain',
+    demo.includes('if(s===0){ drumV((f.kit&&f.kit.k)||\'punchk\',AC,MAST,t); drumV(\'boom\',AC,MAST,t); }') &&
+    demo.includes('/* V63 HERO BEAT: beat one re-strikes + a sub boom') &&
+    demo.includes('const _bi=(f.inst&&f.inst.b)||\'osc\'; const _db=(s===0)?2:1;') &&
+    demo.includes('synthV(_bi,AC,MAST,noteHz,_fsd,semi,t,0.13*_db);') &&
+    demo.includes('g.gain.linearRampToValueAtTime(0.12*_db,t+0.01);'));
+  // v65 (supersedes v64): Paolo's ruling -- EXACTLY TWO RAMPS, 2 kills and 4 kills
+  ok('V65 TWO RAMPS (Paolo: "I just only wanted to be two kills and then four kills at ramps"): exactly two rungs, at 2 and at 4, where his 7/3 law put them -- no rung at 1, 3 or 6',
+    demo.includes('V65 TWO RAMPS') &&
+    demo.includes("if(_sk>=2){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('clap',AC,MAST,t);") &&
+    demo.includes("if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);") &&
+    // the v64 over-reach is GONE: no rungs anywhere but 2 and 4
+    !demo.includes('_sk>=1') && !demo.includes('_sk>=3') && !demo.includes('_sk>=6'));
+  ok('V65 the two ramps are AUDIBLE: they play the ladder\'s own aggressive voices (growl/acid bass, clickh/ride/clap/tight percussion), never the song\'s lead -- which on the v63 overworld creepers is a whisper-capped ambient voice (solarhymn, signalfade). That was the real defect behind "the music doesn\'t change"',
+    demo.includes("synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12);") &&
+    demo.includes("synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); } }") &&
+    // the LOCKED 7/3 law survives: layers key off KILLS THIS ENCOUNTER, and area-clear goes calm
+    demo.includes("const _sk=(G._demo&&G._demo.k==='J')?4:((JUICE.J&&!G.over)?(G.e?G.e.filter(e=>e.dead).length:0):0);"));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',

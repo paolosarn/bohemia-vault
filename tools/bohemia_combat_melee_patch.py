@@ -4409,6 +4409,285 @@ def patch61(demo):
         "G.grenade=null; G._grenadeBlast=null; G._grenadeThrown=false;   /* V59: clear the dead too. V60: no live grenade carries in. V61: one per encounter */",
         'v61-reset-enc')
 
+def patch62(demo):
+    """v62 BIG SWING (Paolo's own idea, "maybe the weapons play a role in how
+    many killshots you get per turn... a sniper only has 1 but the dial is
+    better, a smg has two but the accuracy is harder"): WEAPON IDENTITIES.
+    Each weapon now sets its own killshots-per-turn CEILING and dial WIDTH,
+    so the choice is a real trade, not a stat swap:
+      RIFLE  = 1 shot/turn, WIDE easy dial  (the one perfect shot / sniper)
+      SMG    = up to 2, NARROW mean dial     (spray, rewards rhythm)
+      SHOTGUN= up to 2, wide dial, close     (brutal, already forced-lethal)
+      PISTOL = up to your skill, even dial   (the all-rounder)
+    The chain cap is min(your skill, the weapon's cap); the dial zones scale
+    by the weapon's width. Picking a weapon reads out its identity."""
+    if 'V62 WEAPON IDENTITY' in demo:
+        print('v62 already applied, skipping')
+        return demo
+
+    demo = sub1(demo,
+        "const WEAPON_LETHAL={pistol:0.20,smg:0.35,rifle:0.55,shotgun:1.0};   /* V33 (Paolo, research retune): general handgun GSW fatality runs 10-22%% even unaimed — 0%% was never honest; the rest scaled up with it */",
+        "const WEAPON_LETHAL={pistol:0.20,smg:0.35,rifle:0.55,shotgun:1.0};   /* V33 (Paolo, research retune): general handgun GSW fatality runs 10-22%% even unaimed — 0%% was never honest; the rest scaled up with it */\nconst WEAPON_CAP={pistol:8,smg:2,rifle:1,shotgun:2};   /* V62 WEAPON IDENTITY: killshots/turn ceiling per weapon, min'd with your skill */\nconst WEAPON_WIDTH={pistol:1.0,smg:0.80,rifle:1.30,shotgun:1.20};   /* V62: dial width -- rifle/shotgun forgiving, smg mean */\nconst WEAPON_ID={pistol:'balanced — up to your skill in shots, an even dial',smg:'two shots a turn, but the dial is tight and mean',rifle:'one shot a turn — but the dial is wide and easy (the sniper)',shotgun:'brutal up close, wide dial, one big hit'};\nfunction wpnCap(){ return Math.max(1,Math.min(G.chainSkill||2, WEAPON_CAP[WEAPON]||8)); }   /* V62 */",
+        'v62-weapon-consts')
+
+    demo = sub1(demo,
+        "    if(G._chainN>(G.chainSkill||2)){ setRead('CHAIN SPENT','skill caps you at '+(G.chainSkill||2)+' this turn','#8a7d66'); return endTurnReturn(); } }   /* V53: default 2 */",
+        "    if(G._chainN>wpnCap()){ setRead('CHAIN SPENT','the '+WEAPON+' caps you at '+wpnCap()+' this turn','#8a7d66'); return endTurnReturn(); } }   /* V53/V62: weapon-gated chain */",
+        'v62-chain-cap')
+
+    demo = sub1(demo,
+        "  const hz=z.hZ*ARC_MULT*fg*KILL_GRACE*(G.inFU?1.18:1)*(G.execWindow?1.35:1), vz=z.vZ*ARC_MULT*fg*KILL_GRACE*(G.inFU?1.18:1), hitz=z.hitZ*ARC_MULT*fg*(G.inFU?1.18:1);\n  const tgt=G.e[G.fireTarget]; if(!tgt){ return; }",
+        "  const _ww=WEAPON_WIDTH[WEAPON]||1;   /* V62 WEAPON IDENTITY: the weapon widens or tightens the dial */\n  const hz=z.hZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1)*(G.execWindow?1.35:1), vz=z.vZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1), hitz=z.hitZ*ARC_MULT*fg*_ww*(G.inFU?1.18:1);\n  const tgt=G.e[G.fireTarget]; if(!tgt){ return; }",
+        'v62-dial-width')
+
+    demo = sub1(demo,
+        "SHOT '+(G._chainN||1)+'/'+(G.chainSkill||2)+'</b>'; }   /* V17: you always know what the chain allows -- V53 default 2 */",
+        "SHOT '+(G._chainN||1)+'/'+wpnCap()+'</b>'; }   /* V17: you always know what the chain allows -- V62 weapon-gated */",
+        'v62-shot-readout')
+
+    demo = sub1(demo,
+        "  document.querySelectorAll('[data-w]').forEach(x=>x.classList.remove('on'));b.classList.add('on');WEAPON=b.dataset.w;}));",
+        "  document.querySelectorAll('[data-w]').forEach(x=>x.classList.remove('on'));b.classList.add('on');WEAPON=b.dataset.w;\n  try{setRead('WEAPON: '+WEAPON.toUpperCase(),WEAPON_ID[WEAPON]||'','#8fb0e8');}catch(_e){} }));   /* V62 WEAPON IDENTITY: read out what you picked */",
+        'v62-weapon-read')
+
+    return demo
+
+
+def patch63(demo):
+    """v63 BIG SWING (Paolo, verbatim: "stop playing the faction music during
+    the encounters and play the overworld music... that hero beat. I need that
+    double volume shit"). TWO things, both inside combat's own engine:
+
+    1. OVERWORLD ENCOUNTER MUSIC. Encounters no longer play the 13 faction
+       combat songs. They play the REAL overworld creepers (SLOW CREEP,
+       SATELLITE PRAYER, REPO MAN, GHOST IN THE GRID, SLOW BLEED, THE PIT BOSS
+       IS GONE), round-robined per encounter. The 8 overworld synth voices the
+       combat engine lacked (nightpad/rustlead/deadsat/solarhymn/powergrid/
+       signalfade/rouletteghost/dreadbed) are ported VERBATIM from the canon
+       alpha synthV so the songs play TRUE, not approximated (drum kits were
+       already all present). Night pool per his own ruling "all the music right
+       now that's for the overworld is really the overworld at night"; the
+       day/dusk overworld songs join the moment their voices port too. Only the
+       SHUFFLE encounter uses it -- picking a specific faction in the lab still
+       auditions that faction.
+
+    2. HERO BEAT DOUBLE. Beat one of every bar (step 0, the downbeat) now hits
+       DOUBLE: the kick re-strikes and a sub boom layers under it, and the bass
+       note plays at 2x gain. The "one" wallops so the rhythm is unmistakable."""
+    if 'V63 OVERWORLD ENCOUNTER MUSIC' in demo:
+        print('v63 already applied, skipping')
+        return demo
+
+    # PART A: port the 8 missing overworld synth voices into combat's synthV
+    OW_VOICES = (
+        "  /* === V63 OVERWORLD VOICES: ported VERBATIM from the canon alpha synthV so the\n"
+        "     overworld creepers play TRUE in combat (Paolo: encounters play the overworld,\n"
+        "     not the faction combat songs). combat_pool_gate covers the faction vibes; these\n"
+        "     eight cover the night overworld pool. === */\n"
+        "  if(kind==='nightpad'){ for(const dt of [-10,0,10]){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();\n"
+        "    o.type='sawtooth'; o.frequency.value=hz(semi-12); o.detune.value=dt; fl.type='lowpass'; fl.frequency.value=700;\n"
+        "    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.3,t+0.6); g.gain.setValueAtTime(g0*0.28,t+sd*10); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*15);\n"
+        "    o.connect(fl);fl.connect(g);g.connect(MAST);o.start(t);o.stop(t+sd*15.5); } return; }\n"
+        "  if(kind==='dreadbed'){ for(const dt of [-14,-7,0,7]){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();\n"
+        "    o.type='sawtooth'; o.frequency.value=hz(semi-12); o.detune.value=dt;\n"
+        "    fl.type='lowpass'; fl.frequency.setValueAtTime(500,t); fl.frequency.linearRampToValueAtTime(900,t+sd*8);\n"
+        "    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.34,t+0.5); g.gain.setValueAtTime(g0*0.34,t+sd*12); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*17);\n"
+        "    o.connect(fl);fl.connect(g);g.connect(MAST);o.start(t);o.stop(t+sd*17.5); } return; }\n"
+        "  if(kind==='powergrid'){ for(const dt of [-12,0,7]){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();\n"
+        "    o.type='sawtooth'; o.frequency.value=hz(semi-12); o.detune.value=dt; fl.type='lowpass'; fl.frequency.value=600;\n"
+        "    const lf=AC.createOscillator(),lg=AC.createGain(); lf.type='sine'; lf.frequency.value=50; lg.gain.value=40; lf.connect(lg); lg.connect(fl.frequency); lf.start(t); lf.stop(t+sd*15);\n"
+        "    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.3,t+0.6); g.gain.setValueAtTime(g0*0.28,t+sd*10); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*15);\n"
+        "    o.connect(fl);fl.connect(g);g.connect(MAST);o.start(t);o.stop(t+sd*15.5); } return; }\n"
+        "  if(kind==='rustlead'){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter(),d=AC.createWaveShaper();\n"
+        "    const cv=new Float32Array(128); for(let i=0;i<128;i++){const x=i/64-1; cv[i]=Math.sign(x)*Math.pow(Math.abs(x),0.7);} d.curve=cv;\n"
+        "    o.type='sawtooth'; o.frequency.value=hz(semi); fl.type='lowpass'; fl.Q.value=3; fl.frequency.setValueAtTime(1600,t); fl.frequency.exponentialRampToValueAtTime(700,t+sd*1.2);\n"
+        "    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.6,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*1.7);\n"
+        "    o.connect(d);d.connect(fl);fl.connect(g);g.connect(MAST);o.start(t);o.stop(t+sd*2); return; }\n"
+        "  if(kind==='deadsat'){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter(),lf=AC.createOscillator(),lg=AC.createGain();\n"
+        "    o.type='sine'; o.frequency.value=hz(semi); lf.type='sine'; lf.frequency.value=0.7; lg.gain.value=8; lf.connect(lg); lg.connect(o.frequency);\n"
+        "    fl.type='lowpass'; fl.frequency.value=1400;\n"
+        "    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.4,t+0.4); g.gain.setValueAtTime(g0*0.35,t+sd*8); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*13);\n"
+        "    o.connect(fl);fl.connect(g);g.connect(MAST);lf.start(t);o.start(t);o.stop(t+sd*13.5);lf.stop(t+sd*13.5); return; }\n"
+        "  if(kind==='signalfade'){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();\n"
+        "    o.type='square'; o.frequency.value=hz(semi); fl.type='bandpass'; fl.frequency.value=hz(semi)*2; fl.Q.value=8;\n"
+        "    const _n=Math.floor(AC.sampleRate*0.04),bf=AC.createBuffer(1,_n,AC.sampleRate),dd=bf.getChannelData(0);\n"
+        "    for(let i=0;i<_n;i++)dd[i]=(Math.random()*2-1)*0.3*Math.pow(1-i/_n,1);\n"
+        "    const b=AC.createBufferSource();b.buffer=bf; const g3=AC.createGain(); g3.gain.setValueAtTime(g0*0.4,t); g3.gain.exponentialRampToValueAtTime(0.0001,t+sd*0.8); b.connect(g3); g3.connect(MAST); b.start(t);\n"
+        "    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.5,t+0.02); g.gain.setValueAtTime(g0*0.3,t+sd); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*1.6);\n"
+        "    o.connect(fl);fl.connect(g);g.connect(MAST);o.start(t);o.stop(t+sd*1.8); return; }\n"
+        "  if(kind==='solarhymn'){ const cap=AC.createBiquadFilter(); cap.type='lowpass'; cap.frequency.value=1300; cap.Q.value=0.4; cap.connect(MAST);   /* Paolo 7/18 screech cap */\n"
+        "    for(const hm of [1,2,3]){ const o=AC.createOscillator(),g=AC.createGain();\n"
+        "      o.type='sine'; o.frequency.value=hz(semi)*hm; const amp=g0*(hm===1?0.04:hm===2?0.0147:0.0074);\n"
+        "      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(amp,t+0.5); g.gain.setValueAtTime(amp,t+sd*7); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*12);\n"
+        "      o.connect(g);g.connect(cap);o.start(t);o.stop(t+sd*12.5); } return; }\n"
+        "  if(kind==='rouletteghost'){ const car=AC.createOscillator(), rm=AC.createOscillator(), rg=AC.createGain(), g=AC.createGain();\n"
+        "    car.type='sine'; car.frequency.value=hz(semi);\n"
+        "    rm.type='sine'; rm.frequency.value=hz(semi)*0.5; rg.gain.value=1;\n"
+        "    const vca=AC.createGain(); vca.gain.value=0; rm.connect(vca.gain);\n"
+        "    car.connect(vca);\n"
+        "    let ct=t; let iv=sd*0.5;\n"
+        "    for(let k=0;k<7 && ct<t+sd*6;k++){ g.gain.setValueAtTime(0.0001,ct); g.gain.linearRampToValueAtTime(g0*0.24*(1-k*0.11),ct+0.01); g.gain.exponentialRampToValueAtTime(0.0001,ct+iv*0.8); ct+=iv; iv*=1.28; }\n"
+        "    vca.connect(g); g.connect(MAST);\n"
+        "    car.start(t); car.stop(t+sd*6.2); rm.start(t); rm.stop(t+sd*6.2); return; }\n"
+    )
+    demo = sub1(demo,
+        "     play true in combat. combat_pool_gate.js locks tag->voice coverage. === */\n  if(kind==='drifter'){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();",
+        "     play true in combat. combat_pool_gate.js locks tag->voice coverage. === */\n"
+        + OW_VOICES
+        + "  if(kind==='drifter'){ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();",
+        'v63-overworld-voices')
+
+    # PART B: the overworld song pool + picker, wired to the day-phase roll
+    demo = sub1(demo,
+        "function poolOf(nm){ return (G._pools&&G._pools[nm])||[]; }",
+        "function poolOf(nm){ return (G._pools&&G._pools[nm])||[]; }\n"
+        "/* V63 OVERWORLD ENCOUNTER MUSIC (Paolo: \"play the overworld music\" during\n"
+        "   encounters, not the faction combat songs). The real overworld creepers,\n"
+        "   verbatim from the canon MLOOPS table; their voices are ported into synthV/\n"
+        "   drumV above so they play TRUE. Night pool per his ruling that the overworld\n"
+        "   right now is the overworld at NIGHT; day/dusk join when their voices port. */\n"
+        "const OVERWORLD_SONGS=[\n"
+        " {n:'SLOW CREEP',root:45,scale:[0,1,5,6,10],wave:'sawtooth',kick:[0,10],bass:[0,6,10,6],hat:[6,14],inst:{b:'nightpad',l:'rustlead'},am:'deadsat',kit:{k:'boom',h:'clickh'},mel:'call',swing:0,feel:'half',klay:'drums'},\n"
+        " {n:'SATELLITE PRAYER',root:52,scale:[0,2,4,7,9],wave:'sine',kick:[0,8],bass:[0,7,11],hat:[4,12],inst:{b:'deadsat',l:'solarhymn'},am:'powergrid',kit:{k:'thud',h:'wood'},mel:'longs',swing:0,feel:'half',klay:'melody'},\n"
+        " {n:'REPO MAN',root:41,scale:[0,2,3,7,8],wave:'sawtooth',kick:[0,8],bass:[0,7,10,12],hat:[4,12],inst:{b:'powergrid',l:'coldpiano'},am:'deadsat',kit:{k:'boom',h:'tight'},mel:'call',swing:0,feel:'half',klay:'melody'},\n"
+        " {n:'GHOST IN THE GRID',root:52,scale:[0,2,3,7,9],wave:'square',kick:[0,8],bass:[0,7,11,7],hat:[2,6,10,14],inst:{b:'powergrid',l:'signalfade'},am:'deadsat',kit:{k:'punchk',h:'clickh'},mel:'longs',swing:0,feel:'half',klay:'melody'},\n"
+        " {n:'SLOW BLEED',root:41,scale:[0,1,5,6,10],wave:'sawtooth',kick:[0,8],bass:[0,6,10,6],hat:[4,12],inst:{b:'powergrid',l:'rustlead'},am:'deadsat',kit:{k:'boom',h:'tight'},mel:'longs',swing:0,feel:'half',klay:'melody'},\n"
+        " {n:'THE PIT BOSS IS GONE',root:41,scale:[0,2,3,7,8],wave:'sine',kick:[0,7,12],bass:[0,3,7,3],hat:[4,12],inst:{b:'nightpad',l:'rouletteghost'},am:'dreadbed',kit:{k:'boom',h:'shakerh'},mel:'call',swing:0,feel:'half',klay:'stabs'}\n"
+        "];\n"
+        "G._owRot=G._owRot||0;\n"
+        "function pickOverworldSong(){ if(!OVERWORLD_SONGS.length)return null; const s=OVERWORLD_SONGS[G._owRot%OVERWORLD_SONGS.length]; G._owRot=(G._owRot||0)+1; return s; }\n"
+        "function owSong(){ return (G.factionShuffle&&G._owSong)?G._owSong:FAC(); }   /* the live song source: overworld in a shuffle encounter, else the picked faction */",
+        'v63-overworld-pool')
+
+    # every encounter rolls its day phase -> roll its overworld song at the same beat
+    demo = sub1(demo,
+        "function pickDayPhase(){ G.dayPhase=['morning','dusk','night'][Math.floor(Math.random()*3)]; G._dayPhaseAt=performance.now(); }",
+        "function pickDayPhase(){ G.dayPhase=['morning','dusk','night'][Math.floor(Math.random()*3)]; G._dayPhaseAt=performance.now(); try{G._owSong=pickOverworldSong();}catch(_e){} }   /* V63: the encounter's overworld song rolls with its time of day */",
+        'v63-dayphase-hook')
+
+    # (heroOffset is left on FAC() -- the hero-beat feature + its gate are the MUSIC
+    #  session's domain; overworld songs carry no hero field so the offset is 0 anyway.)
+
+    # PART C: playStep plays the overworld song, and beat one hits DOUBLE
+    demo = sub1(demo,
+        "function playStep(s,t,sc){ sc=sc||{sec:'A',rs:0,fill:false,barIn:0}; const f=FAC();",
+        "function playStep(s,t,sc){ sc=sc||{sec:'A',rs:0,fill:false,barIn:0}; const f=owSong();   /* V63: encounters play the overworld creeper, not the faction combat song */",
+        'v63-playstep-source')
+
+    demo = sub1(demo,
+        "  if(f.kick.includes(s)||(sc.fill&&s>=12)){ drumV((f.kit&&f.kit.k)||'punchk',AC,MAST,t); }",
+        "  if(f.kick.includes(s)||(sc.fill&&s>=12)){ drumV((f.kit&&f.kit.k)||'punchk',AC,MAST,t); if(s===0){ drumV((f.kit&&f.kit.k)||'punchk',AC,MAST,t); drumV('boom',AC,MAST,t); } }   /* V63 HERO BEAT: beat one re-strikes + a sub boom -- the downbeat wallops */",
+        'v63-herobeat-kick')
+
+    demo = sub1(demo,
+        "  if(f.bass.includes(s)){ const semi=f.root-55+rootShift + f.scale[(s)%f.scale.length] + ((sc.sec==='B'&&s%8>=4)?12:0);\n    const _bi=(f.inst&&f.inst.b)||'osc';\n    if(_bi!=='osc')synthV(_bi,AC,MAST,noteHz,_fsd,semi,t,0.13);\n    else{ const o=AC.createOscillator(),g=AC.createGain(); o.type=f.wave; o.frequency.value=noteHz(semi); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+_fsd*1.8); o.connect(g);g.connect(MAST);o.start(t);o.stop(t+_fsd*2); } }",
+        "  if(f.bass.includes(s)){ const semi=f.root-55+rootShift + f.scale[(s)%f.scale.length] + ((sc.sec==='B'&&s%8>=4)?12:0);\n    const _bi=(f.inst&&f.inst.b)||'osc'; const _db=(s===0)?2:1;   /* V63 HERO BEAT: beat one bass hits double */\n    if(_bi!=='osc')synthV(_bi,AC,MAST,noteHz,_fsd,semi,t,0.13*_db);\n    else{ const o=AC.createOscillator(),g=AC.createGain(); o.type=f.wave; o.frequency.value=noteHz(semi); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12*_db,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+_fsd*1.8); o.connect(g);g.connect(MAST);o.start(t);o.stop(t+_fsd*2); } }",
+        'v63-herobeat-bass')
+
+    return demo
+
+
+def patch64(demo):
+    """v64 (Paolo 7/25, verbatim: "Does the music not change intensity depending
+    on how many people I kill like what the fuck is going on?").
+
+    It DID layer, but you could not hear it, for three measured reasons:
+      1. KILL 1 DID NOTHING. The ladder only had rungs at 2 and 4 kills, so the
+         first kill -- the biggest moment in the fight -- changed literally zero
+         voices. Kill 3 and kill 5 also changed nothing.
+      2. THE LAYERS RODE THE SONG'S OWN LEAD VOICE. On the v63 overworld
+         creepers that lead is an AMBIENT voice by design: SATELLITE PRAYER's
+         is solarhymn, which is hard-capped to a whisper (Paolo's own 7/18
+         screech fix, amp g0*0.04); GHOST IN THE GRID's is signalfade. So the
+         "intensity" was being played by the quietest voice in the engine.
+      3. THE STEPS WERE TINY. Measured on the real engine: 11-12 voice events
+         a bar at 0 kills, 14-17 at 2, and THE PIT BOSS gained no level at all
+         going from 2 kills to 4.
+
+    THE FIX -- a KILL LADDER that rides its OWN aggressive voices, so it sounds
+    the same on any song, overworld or faction, and can never be inaudible:
+      1 kill  : the floor leans in (driving offbeat hat + low tom pulse)
+      2 kills : war percussion on the backbeat (the LOCKED 7/3 "hats at 2")
+      3 kills : an acid bass answer under the song
+      4 kills : full drive -- 16th hats + ride + a growl bass (the LOCKED
+                7/3 "bass at 4")
+      6+      : slaughter -- everything drives, stabs on the bar
+    The klay flavor layers Paolo already judged in the studio's KILL LAYERS
+    preview stay exactly as they are; this is a guaranteed-audible spine
+    UNDER them. The 7/3 law is honored: layers key off KILLS THIS ENCOUNTER
+    only, and _sk already zeroes on area-clear so the room goes calm again."""
+    if 'V64 KILL LADDER' in demo:
+        print('v64 already applied, skipping')
+        return demo
+
+    LADDER = (
+        "/* === V64 KILL LADDER (Paolo 7/25: \"does the music not change intensity depending on\n"
+        "   how many people I kill\"). EVERY kill steps the music up, audibly, on ANY song.\n"
+        "   The klay layers above are the SONG'S character (studio-judged, untouched); this is\n"
+        "   the guaranteed spine underneath, on its OWN aggressive voices -- because riding the\n"
+        "   song's lead made it inaudible on the ambient overworld creepers (solarhymn and\n"
+        "   signalfade are deliberately capped whisper voices). Keys off KILLS THIS ENCOUNTER\n"
+        "   per the 7/3 LOCKED law; _sk zeroes on area-clear so the room goes calm again. === */\n"
+        "  if(_sk>=1){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('conga',AC,MAST,t); }   /* 1 KILL: the floor leans in */\n"
+        "  if(_sk>=2){ if(s===4||s===12)drumV('clap',AC,MAST,t); if(s%8===6)drumV('shakerh',AC,MAST,t); }   /* 2 KILLS: war percussion (the LOCKED 7/3 hats-at-2) */\n"
+        "  if(_sk>=3&&f.bass.includes(s)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); }   /* 3 KILLS: an acid bass answer */\n"
+        "  if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);\n"
+        "    if(f.bass.includes(s))synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12); }   /* 4 KILLS: full drive (the LOCKED 7/3 bass-at-4) */\n"
+        "  if(_sk>=6){ if(s%2===0)drumV('tight',AC,MAST,t);\n"
+        "    if(s%4===0)synthV('stab',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[(s/4)%f.scale.length],t,0.09); }   /* 6+: slaughter */\n"
+    )
+    demo = sub1(demo,
+        "    if(_sk>=4&&(s%2===1)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[s%f.scale.length],t,0.045); } }\n}",
+        "    if(_sk>=4&&(s%2===1)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[s%f.scale.length],t,0.045); } }\n"
+        + LADDER + "}",
+        'v64-kill-ladder')
+
+    return demo
+
+
+def patch65(demo):
+    """v65 (Paolo 7/25, correcting v64: "I just only wanted to be two kills and
+    then four kills at ramps"). TWO RAMPS, that is the ruling and it stands.
+
+    v64 added rungs at 1, 3 and 6+ kills. Wrong -- his 7/3 law said two steps,
+    hats at 2 and bass at 4, and two steps is what he wants. Those extra rungs
+    are removed.
+
+    What STAYS from v64 is the actual defect fix, which was never about how many
+    ramps there are: the layers used to ride the SONG'S OWN LEAD voice, and on
+    the v63 overworld creepers that lead is an ambient voice hard-capped to a
+    whisper (solarhymn, signalfade). So the two ramps were real but inaudible.
+    They now play on the ladder's own aggressive voices, so 2 kills and 4 kills
+    are the only two steps and you can actually HEAR both of them.
+
+      2 KILLS -> hats/war percussion (the 7/3 "hats at 2")
+      4 KILLS -> the bass drive       (the 7/3 "bass at 4")"""
+    if 'V65 TWO RAMPS' in demo:
+        print('v65 already applied, skipping')
+        return demo
+
+    OLD = (
+        "  if(_sk>=1){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('conga',AC,MAST,t); }   /* 1 KILL: the floor leans in */\n"
+        "  if(_sk>=2){ if(s===4||s===12)drumV('clap',AC,MAST,t); if(s%8===6)drumV('shakerh',AC,MAST,t); }   /* 2 KILLS: war percussion (the LOCKED 7/3 hats-at-2) */\n"
+        "  if(_sk>=3&&f.bass.includes(s)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); }   /* 3 KILLS: an acid bass answer */\n"
+        "  if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);\n"
+        "    if(f.bass.includes(s))synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12); }   /* 4 KILLS: full drive (the LOCKED 7/3 bass-at-4) */\n"
+        "  if(_sk>=6){ if(s%2===0)drumV('tight',AC,MAST,t);\n"
+        "    if(s%4===0)synthV('stab',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[(s/4)%f.scale.length],t,0.09); }   /* 6+: slaughter */"
+    )
+    NEW = (
+        "  /* V65 TWO RAMPS (Paolo 7/25, correcting v64: \"I just only wanted to be two kills\n"
+        "     and then four kills at ramps\"). TWO steps, exactly where his 7/3 law put them.\n"
+        "     They ride the ladder's OWN aggressive voices rather than the song's lead, because\n"
+        "     the overworld creepers' leads are whisper-capped ambient voices (solarhymn,\n"
+        "     signalfade) -- that was the real defect, and it was never about the rung count. */\n"
+        "  if(_sk>=2){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('clap',AC,MAST,t);\n"
+        "    if(s%8===6)drumV('shakerh',AC,MAST,t); }   /* RAMP 1 -- 2 KILLS: the hats (7/3 law) */\n"
+        "  if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);\n"
+        "    if(f.bass.includes(s)){ synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12);\n"
+        "      synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); } }   /* RAMP 2 -- 4 KILLS: the bass (7/3 law) */"
+    )
+    demo = sub1(demo, OLD, NEW, 'v65-two-ramps')
     return demo
 
 
@@ -4418,7 +4697,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch65(patch64(patch63(patch62(patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
