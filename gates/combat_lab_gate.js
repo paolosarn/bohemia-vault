@@ -674,6 +674,25 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('const _ww=WEAPON_WIDTH[WEAPON]||1;') &&
     demo.includes('z.hZ*ARC_MULT*fg*KILL_GRACE*_ww*(G.inFU?1.18:1)*(G.execWindow?1.35:1)') &&
     demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()+'</b>'"));
+  // v63: two big swings -- overworld encounter music + the double hero beat
+  ok('V63 OVERWORLD MUSIC: encounters play the real overworld creepers (6 night songs), the 8 missing overworld voices are ported into synthV, and owSong() sources them only in a SHUFFLE encounter (a lab faction pick still auditions the faction)',
+    demo.includes('V63 OVERWORLD ENCOUNTER MUSIC') &&
+    demo.includes('const OVERWORLD_SONGS=[') &&
+    demo.includes("{n:'SLOW CREEP',root:45") && demo.includes("{n:'THE PIT BOSS IS GONE',root:41") &&
+    demo.includes('function pickOverworldSong(){') &&
+    demo.includes('function owSong(){ return (G.factionShuffle&&G._owSong)?G._owSong:FAC(); }') &&
+    demo.includes('const f=owSong();   /* V63: encounters play the overworld creeper') &&
+    demo.includes('try{G._owSong=pickOverworldSong();}catch(_e){} }   /* V63: the encounter') &&
+    demo.includes("if(kind==='nightpad'){") && demo.includes("if(kind==='rustlead'){") &&
+    demo.includes("if(kind==='deadsat'){") && demo.includes("if(kind==='solarhymn'){") &&
+    demo.includes("if(kind==='powergrid'){") && demo.includes("if(kind==='signalfade'){") &&
+    demo.includes("if(kind==='rouletteghost'){") && demo.includes("if(kind==='dreadbed'){"));
+  ok('V63 HERO BEAT: beat one (step 0) hits DOUBLE -- the kick re-strikes plus a sub boom, and the bass note plays at 2x gain',
+    demo.includes('if(s===0){ drumV((f.kit&&f.kit.k)||\'punchk\',AC,MAST,t); drumV(\'boom\',AC,MAST,t); }') &&
+    demo.includes('/* V63 HERO BEAT: beat one re-strikes + a sub boom') &&
+    demo.includes('const _bi=(f.inst&&f.inst.b)||\'osc\'; const _db=(s===0)?2:1;') &&
+    demo.includes('synthV(_bi,AC,MAST,noteHz,_fsd,semi,t,0.13*_db);') &&
+    demo.includes('g.gain.linearRampToValueAtTime(0.12*_db,t+0.01);'));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',

@@ -17,3 +17,8 @@ STANDING / PENDING his thumbs (shipped, played, not yet ruled):
   - on-beat streak + downbeat pop-out button
   - day/dusk/night shuffle
   - weapon identities (v62): rifle 1-shot/wide dial, smg 2/tight, pistol balanced
+  - OVERWORLD MUSIC IN FIGHTS (v63): faction combat songs retired; encounters now play
+    the real overworld creepers (6 night songs, real voices ported). This is the direct
+    answer to "play the overworld music." JUDGE: does the fight feel right on it?
+  - DOUBLE HERO BEAT (v63): beat one of every bar hits double (kick re-strike + sub boom,
+    bass 2x). The Dead Shot Dial downbeat. JUDGE: is "the one" loud enough now?
