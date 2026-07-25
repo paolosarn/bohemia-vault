@@ -135,15 +135,36 @@ def _dark(c, f=0.82):
     return {'c': tuple(int(v * f) for v in c)}
 
 
+# CANON VEHICLE SIZES (Paolo 7/24, LOCKED): "there can only be one consistent car
+# size if ur going to have busses and cars in there." ONE car, ONE bus, ONE
+# trailer — identical dimensions in EVERY hero, so scale never drifts. (L = along
+# the vehicle, W = across, H = tall, world units. Bus ~2.6x a car's length; real.)
+CAR = (1.5, 0.8, 0.62)
+BUS = (3.9, 1.0, 1.18)
+TRAILER = (3.9, 1.0, 1.05)
+
+
+def _vehicle(s, x, y, size, color, along='x'):
+    """A consistent dead vehicle: a body box + a slightly-inset lighter roof so it
+    reads as a car/bus, never a plain block. Same helper for every hero."""
+    L, W, H = size
+    dx, dy = (L, W) if along == 'x' else (W, L)
+    s.box((x, y, 0), (dx, dy, H * 0.6), {'top': _dark(color, 1.06), 'px': _dark(color, 1.0),
+          'py': _dark(color, 0.84), 'nx': _dark(color), 'ny': _dark(color)})
+    s.box((x + dx * 0.12, y + dy * 0.12, H * 0.6), (dx * 0.76, dy * 0.76, H * 0.4),
+          {'c': _dark(color, 0.7)['c']})   # cabin/greenhouse
+
+
 # ---------------------------------------------------------------- CITY HALL
 def build_cityhall(P):
     BUILD, CLOCK, PLAZA, FOUNT = P[2], P[6], P[7], P[8]
     DRIVE, LAWN, SEAL, FLAG, SIDE, POLE = P[1], P[4], P[10], P[12], P[11], P[9]
     ROOF = _dark(BUILD, 0.9)['c']
-    # plaza forecourt (front-left) + a small visitor lot (front-right) off a driveway
+    # PAVED plot (Paolo 7/24: buildings on pavement, not grass) — plaza forecourt +
+    # a sidewalk pad under the block + a small visitor lot off a driveway
     _ground(s := Scene(), (-3, -3, 15, 16),
             patches=[(-3, 8.5, 6.5, 15.5, PLAZA), (0.5, 0.5, 12.5, 8.0, SIDE)],
-            lot=(8.0, 9.5, 15, 15.5), drive=(11.5, 15.5, 15, 16), groundc=LAWN, lotc=DRIVE)
+            lot=(8.0, 9.5, 15, 15.5), drive=(11.5, 15.5, 15, 16), groundc=(112, 110, 104), lotc=DRIVE)
     # the administrative BLOCK — a dignified wide civic mass (not a lonely tower)
     FX, FY, FW, FD = 2.0, -1.0, 10.0, 8.5
     s.box((FX, FY, 0), (FW, FD, 9.5), {'top': {'c': ROOF}, 'px': _win(BUILD, 5, 5, 7),
@@ -205,13 +226,14 @@ def build_battery(P):
 
 # ---------------------------------------------------------------- TERMINAL (1x1)
 def build_terminal(P):
-    HALL, CANOPY, PLAT, BUS, CLOCK = P[2], P[6], P[7], P[10], P[12]
-    DRIVE, LAWN, MARK, POLE, BENCH = P[1], P[4], P[11], P[9], P[8]
+    HALL, CANOPY, PLAT, BUSC, CLOCK = P[2], P[6], P[7], P[10], P[12]
+    DRIVE, MARK, POLE, BENCH = P[1], P[11], P[9], P[8]
     ROOF = _dark(HALL, 0.9)['c']
-    # lawn plot; the platform + a kiss-and-ride drive as the front vehicle surface
+    # PAVED plot (Paolo 7/24: buildings on pavement, not grass) — the concrete
+    # platform apron IS the surface; a kiss-and-ride drive fronts it
     _ground(s := Scene(), (-3, -3, 15, 15),
-            patches=[(-2.5, 4.5, 13.5, 8.0, PLAT)],
-            drive=(-3, 9.5, 13.5, 15), groundc=LAWN, lotc=DRIVE)
+            patches=[(-2.5, 4.5, 13.5, 8.5, PLAT)],
+            drive=(-3, 9.5, 13.5, 15), groundc=(96, 94, 88), lotc=DRIVE)
     # the waiting HALL (back), windows, filling the block width
     s.box((-2.0, -1.0, 0), (12.0, 5.0, 6.6), {'top': {'c': ROOF}, 'px': _win(HALL, 7, 4, 4),
           'py': _win(HALL, 5, 4, 8), 'nx': _dark(HALL), 'ny': _dark(HALL)})
@@ -225,11 +247,10 @@ def build_terminal(P):
         s.box((px - 0.18, py - 0.18, 0), (0.36, 0.36, 3.8), {'c': _dark(CANOPY, 0.8)['c']})
     s.box((-0.6, 4.4, 3.8), (12.0, 4.4, 0.45), {'top': {'c': CANOPY}, 'px': _dark(CANOPY, 0.8),
           'py': _dark(CANOPY, 0.8), 'nx': _dark(CANOPY, 0.8), 'ny': _dark(CANOPY, 0.8)})
-    # a ROW of dead BUSES nosed in at the bays under the canopy
-    for bx in (0.4, 4.2, 8.0):
-        s.box((bx, 5.2, 0), (3.2, 2.0, 2.1), {'top': _dark(BUS, 1.05), 'px': _dark(BUS, 1.0),
-              'py': _dark(BUS, 0.85), 'nx': _dark(BUS), 'ny': _dark(BUS)})
-        s.box((bx + 0.3, 5.1, 0.0), (2.6, 0.04, 0.06), {'c': MARK})        # bay-line stripe
+    # a ROW of dead BUSES nosed in at the bays under the canopy (canon BUS size)
+    for bx in (0.6, 3.5, 6.4, 9.3):
+        _vehicle(s, bx, 4.9, BUS, BUSC, along='y')
+        s.box((bx - 0.05, 4.8, 0.0), (0.04, 3.9, 0.06), {'c': MARK})        # bay-line stripe
     for lx in (-1.0, 12.2):
         s.box((lx - 0.08, 6.4, 0), (0.16, 0.16, 3.4), {'c': POLE})
     s.box((10.4, 9.6, 0), (2.2, 0.5, 0.5), {'c': BENCH})                    # a platform bench cluster
@@ -256,7 +277,7 @@ def build_downtown(P):
 
 # ---------------------------------------------------------------- INDUSTRIAL
 def build_industrial(P):
-    WARE, DOCK, OFFICE, GUARD, TRAILER, DRIVE = P[2], P[4], P[6], P[11], P[9], P[1]
+    WARE, DOCK, OFFICE, GUARD, TRAILERC, DRIVE = P[2], P[4], P[6], P[11], P[9], P[1]
     s = Scene()
     _ground(s, (-3, -3, 15, 15), drive=(9.5, -3, 15, 15), groundc=(88, 86, 80), lotc=DRIVE)
     # one big distribution warehouse
@@ -264,9 +285,8 @@ def build_industrial(P):
           'py': _dark(WARE, 0.96), 'nx': _dark(WARE), 'ny': _dark(WARE)})
     for dy in (0.2, 1.6, 3.0, 4.4, 5.8):                                    # a row of dock doors on the front
         s.box((9.0, dy, 0), (0.16, 1.0, 2.2), {'c': DOCK})
-    for ty in (0.4, 3.0, 5.6):                                             # parked trailers in the truck court
-        s.box((10.6, ty, 0), (3.8, 1.8, 1.9), {'top': _dark(TRAILER, 1.05), 'px': _dark(TRAILER),
-              'py': _dark(TRAILER, 0.85), 'nx': _dark(TRAILER), 'ny': _dark(TRAILER)})
+    for ty in (0.3, 2.2, 4.1, 6.0):                                         # parked trailers (canon TRAILER size)
+        _vehicle(s, 10.5, ty, TRAILER, TRAILERC, along='x')
     s.box((-2, 7.6, 0), (4.2, 2.6, 3.2), {'top': _dark(OFFICE, 0.9), 'px': _win(OFFICE, 3, 2, 6),
           'py': _win(OFFICE, 2, 2, 9), 'nx': _dark(OFFICE), 'ny': _dark(OFFICE)})   # front office
     s.box((7.6, -2.6, 0), (1.5, 1.5, 2.3), {'c': GUARD})                    # guard shack at the gate
@@ -290,12 +310,14 @@ def build_medical(P):
     # the decked PARKING GARAGE (front-right) — horizontal deck bands read as levels
     s.box((9.5, 7, 0), (5, 6.5, 6.2), {'top': _dark(GARAGE, 0.9), 'px': _win(GARAGE, 1, 5, 2, 0.0),
           'py': _win(GARAGE, 1, 5, 5, 0.0), 'nx': _dark(GARAGE), 'ny': _dark(GARAGE)})
+    for (cx, cy) in [(10.4, -1.6), (12.3, -1.6), (9.9, 5.4)]:               # a couple parked cars (canon CAR size)
+        _vehicle(s, cx, cy, CAR, VEH, along='y')
     return s, 6.6
 
 
 # ---------------------------------------------------------------- MALL
 def build_mall(P):
-    CONC, ANCHOR, FOOD, CAR, DRIVE, LOT = P[2], P[6], P[7], P[10], P[1], P[4]
+    CONC, ANCHOR, FOOD, CARC, DRIVE, LOT = P[2], P[6], P[7], P[10], P[1], P[4]
     s = Scene()
     _ground(s, (-4, -3, 14, 15), lot=(-4, 10, 14, 15), drive=(4, 9.5, 8, 15), groundc=(96, 94, 86), lotc=LOT)
     # DUMBBELL: a long concourse spine with a big-box anchor at each end + a food-court bump
@@ -307,35 +329,39 @@ def build_mall(P):
     s.box((4.5, 6.0, 0), (4.0, 2.6, 4.2), {'top': _dark(FOOD, 0.9), 'px': _win(FOOD, 4, 2, 7),
           'py': _dark(FOOD, 0.9), 'nx': _dark(FOOD), 'ny': _dark(FOOD)})                # food-court bump-out
     _door(s, 12.5, 3.0, 4.5, 2.6, doorc=_dark(CONC, 0.4)['c'], framec=tuple(min(255, int(c * 1.25)) for c in CONC))
-    for cx in (2.0, 6.5, 10.0):                                                         # abandoned cars in the lot
-        s.box((cx, 12.5, 0), (1.7, 0.9, 0.7), {'c': CAR})
+    for cx in (1.5, 4.0, 6.5, 9.0, 11.0):                                               # abandoned cars in the lot (canon CAR size)
+        _vehicle(s, cx, 12.2, CAR, CARC, along='x')
     return s, 6.4
 
 
 # ---------------------------------------------------------------- PARK
 def build_park(P):
-    SHELTER, TURF, PATH, CAR = P[2], P[6], P[4], P[11]
-    BENCH, WATER, LOT = P[8], P[9], P[1]
+    SHELTER, TURF, PATH, CARC = P[2], P[6], P[4], P[11]
+    BENCH, LOT = P[8], P[1]
+    PAVE = (100, 98, 92)
     s = Scene()
-    # a park is OPEN: mostly dead turf + a winding path, a small shelter, a lot at the edge
-    _ground(s, (-3, -3, 15, 15), patches=[(-2, -2, 14, 14, TURF)], lot=(9.5, 10.5, 15, 15), groundc=TURF, lotc=LOT)
+    # a park is OPEN: mostly dead turf + a winding path, a small shelter, a lot at the edge.
+    # (Turf stays — a park IS the grass; but the BUILDING sits on a paved pad, Paolo 7/24.)
+    _ground(s, (-3, -3, 15, 15), patches=[(-2, -2, 14, 14, TURF), (0.0, 0.0, 4.6, 4.0, PAVE)],
+            lot=(9.5, 10.5, 15, 15), groundc=TURF, lotc=LOT)
     # winding path (a couple light bands)
     s.box((-2, 3.0, 0.01), (13, 1.1, 0.05), {'c': PATH})
     s.box((5.0, 3.0, 0.01), (1.1, 9.0, 0.05), {'c': PATH})
-    # the small SHELTER / restroom building (the only structure)
+    # the small SHELTER / restroom building on its paved pad (the only structure)
     s.box((0.5, 0.5, 0), (3.6, 3.0, 2.8), {'top': _dark(SHELTER, 0.9), 'px': _win(SHELTER, 2, 2, 4),
           'py': _dark(SHELTER, 0.9), 'nx': _dark(SHELTER), 'ny': _dark(SHELTER)})
     _door(s, 4.1, 1.4, 2.4, 1.9, doorc=_dark(SHELTER, 0.4)['c'], framec=tuple(min(255, int(c * 1.15)) for c in SHELTER))
-    # a dead shade tree + a couple benches (dead world: bare trunk)
+    # a dead shade tree + benches + a car at the lot (canon CAR size)
     s.box((9.0, 5.5, 0), (0.5, 0.5, 3.0), {'c': (70, 60, 48)})
     for (bx, by) in [(2.0, 6.5), (7.5, 8.0)]:
         s.box((bx, by, 0), (1.6, 0.4, 0.4), {'c': BENCH})
+    _vehicle(s, 10.4, 11.4, CAR, CARC, along='x')
     return s, 6.6
 
 
 # ---------------------------------------------------------------- WAREHOUSE (flex/tenant units)
 def build_warehouse(P):
-    UNIT, OFFICE, BURN, FENCE, CAR, DRIVE = P[2], P[7], P[8], P[12], P[10], P[1]
+    UNIT, OFFICE, BURN, FENCE, CARC, DRIVE = P[2], P[7], P[8], P[12], P[10], P[1]
     s = Scene()
     _ground(s, (-3, -3, 15, 15), drive=(-3, 9.5, 15, 15), groundc=(84, 80, 72), lotc=DRIVE)
     # rows of flex/tenant UNITS (long low bays wall-to-wall, storage-density reference)
@@ -350,6 +376,8 @@ def build_warehouse(P):
           'py': _win(OFFICE, 2, 2, 9), 'nx': _dark(OFFICE), 'ny': _dark(OFFICE)})
     for (fx, fy) in [(-2.5, -2.5), (13.5, -2.5), (13.5, 9.5), (-2.5, 9.5)]:   # fortress fence posts
         s.box((fx - 0.1, fy - 0.1, 0), (0.2, 0.2, 2.2), {'c': FENCE})
+    for cx in (-1.0, 1.5, 4.0):                                              # abandoned cars in the drive aisle (canon CAR size)
+        _vehicle(s, cx, 11.0, CAR, CARC, along='x')
     return s, 6.6
 
 
