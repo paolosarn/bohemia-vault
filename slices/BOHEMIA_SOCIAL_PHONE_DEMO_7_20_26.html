@@ -854,12 +854,14 @@ function drawMap(cv){
   if(mb.indexOf('S')>=0) g.fillRect(0,H-t,W,t);
   if(mb.indexOf('W')>=0) g.fillRect(0,0,t,H);
   if(mb.indexOf('E')>=0) g.fillRect(W-t,0,t,H);
-  // Network signal coverage glow (derived: near Strip / districts / hubs). Corners = dead zones.
+  // Network signal coverage glow (near the Strip / real hubs — sparse landmarks
+  // only; the real world's `districts` is every individual building lot, not a
+  // curated handful, so it does NOT get a glow of its own or it washes the whole
+  // canvas green). Corners = dead zones.
   g.globalCompositeOperation='lighter';
   function glow(x,y,r){ var rg=g.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,'rgba(96,150,74,.15)'); rg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
   var sf=wm.strip.from, se=wm.strip.to;
   for(var i=0;i<=8;i++) glow((sf[0]+(se[0]-sf[0])*i/8)*s,(sf[1]+(se[1]-sf[1])*i/8)*s,s*24);
-  (wm.districts||[]).forEach(function(d){ glow(d.pos[0]*s,d.pos[1]*s,s*16); });
   (wm.hubs||[]).forEach(function(h){ glow(h[0]*s,h[1]*s,s*18); });
   g.globalCompositeOperation='source-over';
   // routes
@@ -868,12 +870,19 @@ function drawMap(cv){
   // the Strip
   g.strokeStyle='rgba(216,167,66,.9)'; g.lineWidth=Math.max(2,s*2.2); g.shadowColor='rgba(216,167,66,.7)'; g.shadowBlur=7;
   g.beginPath(); g.moveTo(sf[0]*s,sf[1]*s); g.lineTo(se[0]*s,se[1]*s); g.stroke(); g.shadowBlur=0;
-  // districts
+  // districts: the REAL world has one entry per building LOT (thousands), not a
+  // curated handful, so these read as ground TEXTURE (small, low-alpha, no
+  // stroke) rather than individually-legible pins — a bold outlined square per
+  // lot at this density is a solid blob, not a map. Colored by the real zone
+  // (residential = lived-in/recovering, everything else = apocalypse-derelict)
+  // since the old texture flavor ('recovering'/'modern') isn't real data.
+  var w=Math.max(1,s*1.3);
+  g.globalAlpha=.5;
   (wm.districts||[]).forEach(function(d){
-    var col=d.texture==='recovering'?'#5f7a3a':d.texture==='modern'?'#5a86a0':'#7a3a2a', w=Math.max(4,s*6.5);
-    g.fillStyle=col; g.globalAlpha=.88; g.fillRect(d.pos[0]*s-w/2,d.pos[1]*s-w/2,w,w); g.globalAlpha=1;
-    g.strokeStyle='rgba(0,0,0,.5)'; g.lineWidth=1; g.strokeRect(d.pos[0]*s-w/2,d.pos[1]*s-w/2,w,w);
+    g.fillStyle = d.zone==='residential' ? '#5f7a3a' : '#7a3a2a';
+    g.fillRect(d.pos[0]*s-w/2,d.pos[1]*s-w/2,w,w);
   });
+  g.globalAlpha=1;
   // landmarks: dam (N) + solar (S)
   g.textAlign='center';
   function land(pt,glyph,col,label,ly){ var x=pt[0]*s, y=Math.min(H-4,Math.max(10,pt[1]*s)); g.fillStyle=col; g.font=Math.max(9,s*8)+'px ui-monospace,monospace'; g.fillText(glyph,x,y); g.fillStyle='rgba(236,226,207,.65)'; g.font='7px ui-monospace,monospace'; g.fillText(label,x,y+ly); }
