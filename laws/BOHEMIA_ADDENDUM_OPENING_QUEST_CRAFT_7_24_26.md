@@ -48,6 +48,19 @@ post-wall reveal) with a front half, into one arc. Everything Act-1-clean of the
   10 canon start-options; the loss belongs to the attackers, never the player's hand — F2). Buy
   the warm "before" in ONE compressed scene, not an hour (KCD F1). Grief is the hook. Tone + world
   + protagonist established in the first exchange. LOW-then-SPIKE.
+  THE STOLEN BATTERY + THE LIGHTS-DIE BEAT (LOCKED 7/24, Paolo): the family's most valuable
+  possession is a salvaged PORTABLE POWER STATION (an EcoFlow / Jackery / Goal Zero-class lithium
+  battery box, solar-recharged on the roof — real 2024-2026 tech whose literal purpose is keeping
+  the lights on when the grid is dead; by 2060 it's beat-up, patched salvage). It IS the family's
+  power AND their savings (electricity = currency canon). The warm dinner scene runs entirely off
+  it — lights, the hotplate cooking the food. When the raid hits, the thieves rip it loose and the
+  lights and burner die in the same instant, dropping the house into black: the visceral "woah"
+  that marks the exact second the world goes dark on this family, teaching LIGHT=TERRITORY before a
+  word of tutorial (the dark that eats the dinner table is the same dark that terrifies you in the
+  wash later — bookended). The FIRST QUEST is the RECOVERY HUNT: track the thieves, corner them,
+  claw back the battery (your seed capital), and choose what you do when you have them — the game's
+  first real fork. [PENDING Paolo: whether they also take the solar panel/means-to-recharge; exact
+  make/name of the unit; whether the trail leads toward the wash.]
 - BEAT 1 — THE KNOCK (job not speech): Marco comes to the fence and hands you WORK he needs, not
   condolence. Bond reciprocal from beat one. Grief rides under the task.
 - BEAT 2 — THE ERRAND = THE VERTICAL SLICE: doing Marco's job teaches the whole game small — walk
