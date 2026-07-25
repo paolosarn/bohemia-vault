@@ -693,6 +693,17 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('const _bi=(f.inst&&f.inst.b)||\'osc\'; const _db=(s===0)?2:1;') &&
     demo.includes('synthV(_bi,AC,MAST,noteHz,_fsd,semi,t,0.13*_db);') &&
     demo.includes('g.gain.linearRampToValueAtTime(0.12*_db,t+0.01);'));
+  // v64: the kill ladder -- EVERY kill audibly steps the music up, on any song
+  ok('V64 KILL LADDER: every kill from 1 to 6+ adds its own rung, on the ladder\'s OWN aggressive voices (not the song\'s lead, which is a capped whisper on the ambient overworld creepers), so intensity can never be inaudible',
+    demo.includes('V64 KILL LADDER') &&
+    demo.includes("if(_sk>=1){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('conga',AC,MAST,t); }") &&
+    demo.includes("if(_sk>=2){ if(s===4||s===12)drumV('clap',AC,MAST,t); if(s%8===6)drumV('shakerh',AC,MAST,t); }") &&
+    demo.includes("if(_sk>=3&&f.bass.includes(s)){ synthV('acid'") &&
+    demo.includes("if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);") &&
+    demo.includes("synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12); }") &&
+    demo.includes("if(_sk>=6){ if(s%2===0)drumV('tight',AC,MAST,t);") &&
+    // the LOCKED 7/3 law survives: layers key off KILLS THIS ENCOUNTER, and area-clear goes calm
+    demo.includes("const _sk=(G._demo&&G._demo.k==='J')?4:((JUICE.J&&!G.over)?(G.e?G.e.filter(e=>e.dead).length:0):0);"));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',

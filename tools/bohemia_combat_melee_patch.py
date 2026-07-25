@@ -4587,13 +4587,71 @@ def patch63(demo):
     return demo
 
 
+def patch64(demo):
+    """v64 (Paolo 7/25, verbatim: "Does the music not change intensity depending
+    on how many people I kill like what the fuck is going on?").
+
+    It DID layer, but you could not hear it, for three measured reasons:
+      1. KILL 1 DID NOTHING. The ladder only had rungs at 2 and 4 kills, so the
+         first kill -- the biggest moment in the fight -- changed literally zero
+         voices. Kill 3 and kill 5 also changed nothing.
+      2. THE LAYERS RODE THE SONG'S OWN LEAD VOICE. On the v63 overworld
+         creepers that lead is an AMBIENT voice by design: SATELLITE PRAYER's
+         is solarhymn, which is hard-capped to a whisper (Paolo's own 7/18
+         screech fix, amp g0*0.04); GHOST IN THE GRID's is signalfade. So the
+         "intensity" was being played by the quietest voice in the engine.
+      3. THE STEPS WERE TINY. Measured on the real engine: 11-12 voice events
+         a bar at 0 kills, 14-17 at 2, and THE PIT BOSS gained no level at all
+         going from 2 kills to 4.
+
+    THE FIX -- a KILL LADDER that rides its OWN aggressive voices, so it sounds
+    the same on any song, overworld or faction, and can never be inaudible:
+      1 kill  : the floor leans in (driving offbeat hat + low tom pulse)
+      2 kills : war percussion on the backbeat (the LOCKED 7/3 "hats at 2")
+      3 kills : an acid bass answer under the song
+      4 kills : full drive -- 16th hats + ride + a growl bass (the LOCKED
+                7/3 "bass at 4")
+      6+      : slaughter -- everything drives, stabs on the bar
+    The klay flavor layers Paolo already judged in the studio's KILL LAYERS
+    preview stay exactly as they are; this is a guaranteed-audible spine
+    UNDER them. The 7/3 law is honored: layers key off KILLS THIS ENCOUNTER
+    only, and _sk already zeroes on area-clear so the room goes calm again."""
+    if 'V64 KILL LADDER' in demo:
+        print('v64 already applied, skipping')
+        return demo
+
+    LADDER = (
+        "/* === V64 KILL LADDER (Paolo 7/25: \"does the music not change intensity depending on\n"
+        "   how many people I kill\"). EVERY kill steps the music up, audibly, on ANY song.\n"
+        "   The klay layers above are the SONG'S character (studio-judged, untouched); this is\n"
+        "   the guaranteed spine underneath, on its OWN aggressive voices -- because riding the\n"
+        "   song's lead made it inaudible on the ambient overworld creepers (solarhymn and\n"
+        "   signalfade are deliberately capped whisper voices). Keys off KILLS THIS ENCOUNTER\n"
+        "   per the 7/3 LOCKED law; _sk zeroes on area-clear so the room goes calm again. === */\n"
+        "  if(_sk>=1){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('conga',AC,MAST,t); }   /* 1 KILL: the floor leans in */\n"
+        "  if(_sk>=2){ if(s===4||s===12)drumV('clap',AC,MAST,t); if(s%8===6)drumV('shakerh',AC,MAST,t); }   /* 2 KILLS: war percussion (the LOCKED 7/3 hats-at-2) */\n"
+        "  if(_sk>=3&&f.bass.includes(s)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); }   /* 3 KILLS: an acid bass answer */\n"
+        "  if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);\n"
+        "    if(f.bass.includes(s))synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12); }   /* 4 KILLS: full drive (the LOCKED 7/3 bass-at-4) */\n"
+        "  if(_sk>=6){ if(s%2===0)drumV('tight',AC,MAST,t);\n"
+        "    if(s%4===0)synthV('stab',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[(s/4)%f.scale.length],t,0.09); }   /* 6+: slaughter */\n"
+    )
+    demo = sub1(demo,
+        "    if(_sk>=4&&(s%2===1)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[s%f.scale.length],t,0.045); } }\n}",
+        "    if(_sk>=4&&(s%2===1)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[s%f.scale.length],t,0.045); } }\n"
+        + LADDER + "}",
+        'v64-kill-ladder')
+
+    return demo
+
+
 def main():
     src = open(ALPHA, encoding='utf-8').read()
     m = re.search(r"const COMBAT_B64='([^']+)'", src)
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch63(patch62(patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch64(patch63(patch62(patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
