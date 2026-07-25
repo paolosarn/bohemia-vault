@@ -812,7 +812,7 @@ WHAT THIS ALPHA CONTAINS:
   <!-- BUILD STAMP LAW (Paolo 7/20, "I didn't see nothing new" twice): the build
        identifies ITSELF so stale-vs-fresh is never a guess. Every ship updates
        this line (CLAUDE.md ship flow); the gate checks it exists. -->
-  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25i · WORLD BRIDGE (QUESTS MOVE FACTIONS) + COMBAT GRENADE/FACING FIXES</div>
+  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25j · ONE ISO CITY VIEW (ZOOM: WALK → BUILD → WORLD) + WORLD BRIDGE + COMBAT FIXES</div>
 </div>
 <div id="app">
   <div id="tabs">
@@ -4558,10 +4558,11 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
     setTimeout(musicPushToCombat,1200);}   /* CATEGORY POOL: combat gets the faction pools at boot, not only when the music tab plays */
   if(t.dataset.p==='city'&&!document.getElementById('cityFrame')){
     const fr=document.createElement('iframe');fr.id='cityFrame';fr.allow='clipboard-write';
-    /* CITY tab = the TOP-DOWN city-builder (Paolo 7/25 "top down only"): tap a plot to
-       DEMOLISH to desert, BUILD a district, or BUILD BIG (4-lot). The isometric roam app
-       (CITY_B64) is retired from this tab and kept in-file, unused, for later. */
-    fr.src='BOHEMIA_CITY_CURRENT.html';
+    /* CITY tab = the ONE isometric 45 view (Paolo 7/25: one view, zoom continuum -
+       walk your character zoomed in, zoom OUT and it becomes the city-builder, zoom
+       out further = the world). Building lives at the zoomed-out city level of THIS
+       view, not a separate flat map. */
+    fr.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(CITY_B64),c=>c.charCodeAt(0)));
     document.getElementById('p-city').appendChild(fr);
     fr.addEventListener('load',()=>{setTimeout(citySendPlayer,120);setTimeout(()=>{ if(G._prefabApproved)try{fr.contentWindow.postMessage({bohemiaPrefabApproved:G._prefabApproved},'*');}catch(e){} },200);
       setTimeout(()=>{ const sv=CITYSAVE.load(); if(sv&&sv.data){ try{fr.contentWindow.postMessage({bohemiaCityRestore:sv.data},'*');}catch(e){} if(sv.prefabs&&!G._prefabApproved){G._prefabApproved=sv.prefabs;try{fr.contentWindow.postMessage({bohemiaPrefabApproved:sv.prefabs},'*');}catch(e){}} } },320);});}

@@ -1,52 +1,49 @@
-# BOHEMIA ADDENDUM — CITYBUILDER IS TOP-DOWN ONLY (Paolo 7/25/26, LOCKED)
+# BOHEMIA ADDENDUM — ONE ISOMETRIC VIEW, ZOOM IS THE CONTINUUM (Paolo 7/25/26, LOCKED)
 
-## THE RULING
-Paolo, asked whether the city-builder verbs (BUILD / DEMOLISH / the 4-lot BIG
-BUILDINGS) should be folded into the walk-around isometric CITY view or kept as
-a separate top-down map: **"Top down only."**
+## THE VISION (Paolo's words, 7/25)
+"As you zoom out on your character then at some point it organically becomes the
+city builder, and then if you keep zooming out you could see the rest of the
+world." Plus: keep it all "on this diamond isometric 45 degree angle view."
+And: "the only time I'll demolish and build shit is in the city builder [zoom]."
 
-So it locks:
-- **The CITYBUILDER is a TOP-DOWN surface, always.** You place, demolish, and
-  grow buildings (including 4-lot big buildings) looking straight down at the
-  plots. Never inside the isometric roam view.
-- **The isometric CITY view stays what it is: ROAMING**, not building. You walk
-  and drive the streets there (DROP IN), you do not edit the city there. (Its
-  top toolbar was cleaned the same day — that view is kept, just for traversal.)
-- These are two different surfaces on purpose. Building = top-down. Walking =
-  isometric / the SLICE street walk.
+So it LOCKS: there is ONE view, the isometric 45-degree diamond. You do not
+switch between separate maps — you ZOOM through one continuous camera:
 
-## WHY THIS CAME UP (the disconnect it fixes)
-The alpha has a CITY tab and a MAP tab. The CITY tab opens the isometric roam
-app (CITY_B64). The MAP tab opens the top-down valley aerial. The 4-lot
-BIG-BUILDINGS city-builder shipped 7/25 (engine/bohemia_cityedit.js +
-tools/bohemia_city_tab.py -> slices/BOHEMIA_CITY_CURRENT.html) is TOP-DOWN and
-correct per this ruling — but it was wired to NEITHER tab (orphaned), so Paolo
-tapped CITY, got the isometric view, and could not find where to build. That is
-the confusion this ruling resolves: the top-down builder needs a top-down HOME,
-and it must never be jammed into the isometric view.
+- **Zoomed IN** — you ARE your character, walking the street (human scale).
+- **Zoom OUT** — it organically becomes the CITY BUILDER: you look down over the
+  plots and DEMOLISH / BUILD / BUILD BIG. This is the ONLY place building
+  happens.
+- **Zoom OUT further** — you see the rest of the world (the valley / beyond).
 
-## DONE THE SAME DAY: THE CITY TAB NOW LOADS THE TOP-DOWN BUILDER
-The top-down city-builder (BOHEMIA_CITY_CURRENT.html: BUILD / DEMOLISH / BUILD
-BIG 2x2, the delta over the generator) is now what the alpha's CITY tab opens.
-The tab's dynamic loader was repointed (fr.src='BOHEMIA_CITY_CURRENT.html') so
-tapping CITY drops you straight into the top-down builder: tap a plot to
-DEMOLISH to desert, BUILD a district, or BUILD BIG. The isometric roam app
-(CITY_B64) is retired from the tab but kept in-file (not graveyarded).
+No second city map. No separate flat top-down tab. No separate iso tab. ONE
+iso 45 view, three zoom bands of the same camera.
 
-## THIS SUPERSEDES THE 7/19 HIJACK LOCK (newest-date-wins)
-The 7/19 post-mortem locked the alpha so the CITY tab ALWAYS booted the
-isometric streaming city (CITY_B64) and the flat aerial builder stayed "wired
-nowhere" — because back then a stray STATIC cityFrame made the flat map load by
-mistake when Paolo wanted the iso city. Paolo's 7/25 ruling reverses which one
-the CITY tab should show: the flat top-down builder is now the intended target.
-gates/city_tab_gate.js section 4 was flipped to match (it now REQUIRES
-fr.src='BOHEMIA_CITY_CURRENT.html' in the alpha), while keeping the real
-anti-hijack lesson: the boot stays DYNAMIC (loader guard intact, no pre-planted
-static iframe) so a fresh tab-open always builds the frame itself.
+## WHAT THIS CORRECTS (my two wrong turns, same day)
+1. I first read "top down only" as "the builder is a separate FLAT top-down
+   surface" and wired the CITY tab to a standalone flat builder page
+   (BOHEMIA_CITY_CURRENT.html). WRONG — that made a second city map, exactly
+   what Paolo did not want. Reverted: the CITY tab is the ONE iso view again.
+2. The build verbs do NOT get their own tab/page. They become a ZOOM LEVEL of
+   the iso view (the zoomed-out "city" mode the iso app already has:
+   MODE 'human' <-> 'city' via DROP IN / WHOLE MAP).
 
-## SUPERSEDES / RELATES
-- Does not supersede any prior law; it is the first explicit ruling on
-  builder-view vs roam-view separation.
-- Relates to CELL-IS-PLOT (each overmap cell is a plot) and the 7/18
-  city-builder foundation (delete-to-desert, 4-lot buildings) — those already
-  assumed a top-down plot grid; this makes "top-down only" explicit and locked.
+## THE STANDING BUILD (mechanism, in progress)
+The iso view (CITY_B64, the alpha's CITY tab) already has the character<->city
+zoom (MODE 'human' vs 'city', grid-based cells drawn as 45 tiles, pan + pinch
+zoom). WHAT IS MISSING and must be built INTO its zoomed-out city mode:
+- tap a plot (city mode) -> DEMOLISH to desert / BUILD a district / BUILD BIG,
+  driven by the existing delta engine engine/bohemia_cityedit.js (reuse the
+  ENGINE, inline it into the iso app; the standalone flat page stays dormant).
+- the city render resolves each cell through the delta so edits show live.
+- edits persist device-local (localStorage), same as the flat builder did.
+- the third zoom band (the world) is a later step and touches the MAP surface
+  (another lane) — coordinate, do not jam.
+
+## SUPERSEDES
+- Replaces this file's own earlier "separate top-down surface / CITY tab loads
+  the flat builder" framing (same day, superseded by Paolo's zoom-continuum
+  description).
+- Supersedes the 7/19 hijack-lock's tab assignment only in intent; its real
+  lesson (keep the CITY boot DYNAMIC, never a static cityFrame) is kept.
+- District search (the MAP tab FIND) is explicitly expendable per Paolo ("I
+  don't give a fuck if I lose a district search, you can just rebuild it").
