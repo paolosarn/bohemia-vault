@@ -8,6 +8,39 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## MARATHON WAVE 2 SHIPPED — WARDROBE VOLUME, 29 ITEMS + 3 NEW SHAPES (7/25,
+## same session, continuing the marathon cook below)
+20 colorway-filler items (2nd colorway on every under-served genGear/genBag/
+genCape/genPoncho kind, each had exactly one before) + 9 fresh:true items:
+3 genuinely NEW shapes (GORGET -- a throat-guard ring, a new zone entirely;
+HALF APRON via genApron's new opt.bibless -- drops the chest bib, starts
+measurably lower than the full apron in every facing; SHORTALLS via
+genCoverall's new opt.short -- legs cut at the knee, drops the feet parts
+entirely) plus 3 v-neck tops using genTop's already-built but never-used
+neck:'v' option (zero new engineering, a real design gap). Each new shape
+locked by its own gates/structure_gate.js assertion (FACTORY LAW) and
+verified numerically in isolation before wiring into GARMENTS. Taste-
+filtered against laws/BOHEMIA_PAOLO_TASTE_CANON.md (dusty already-approved
+ramps only, no purple, no flat-fill, no matching sets).
+Freshness gate (dress_gate.js) caught that banks/
+BOHEMIA_WARDROBE_CANON_7_19_26.txt (the LIFE session's agent-dressing
+snapshot) goes stale whenever the wardrobe grows -- fixed correctly by
+rerunning tools/bohemia_wardrobe_extract.py (224 canon items now), not a
+manual edit.
+Verified live: headless Playwright, CLOTHES tab, all 3 new shapes visible
+under "NEW IN CANON" by default, colorway items confirmed in their CANON
+CLOSET category drawers. Zero errors.
+Full record: records/BOHEMIA_MARATHON_WAVE2_WARDROBE_7_25_26.txt. Gates:
+structure_gate.js 134/134, dress_gate.js 43/43. Full suite green except the
+pre-existing CITY TAB failure (unrelated system, already broken on main
+before this session). Stamp: BUILD 7/25o.
+NEXT: Wave 3 (the woman rig) is next -- biggest/riskiest item in the
+marathon. Not started. See the woman-rig technical findings in the wave 1
+entry below (or git history) before starting it: torso/shoulder/hip WIDTH
+needs a genuinely new bespoke pixel-reshape transform, confirmed
+architecturally required by direct code read of seg()'s anisotropic bone
+transform.
+
 ## MARATHON WAVE 1 SHIPPED — MUSIC BATCH 20, 9 FACTION-POOL SONGS (7/25, same
 ## session, continuing the marathon cook below)
 Wave 1 of the marathon is done and shipping now. Swept every faction/overworld/

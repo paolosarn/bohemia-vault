@@ -812,7 +812,7 @@ WHAT THIS ALPHA CONTAINS:
   <!-- BUILD STAMP LAW (Paolo 7/20, "I didn't see nothing new" twice): the build
        identifies ITSELF so stale-vs-fresh is never a guess. Every ship updates
        this line (CLAUDE.md ship flow); the gate checks it exists. -->
-  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25n · MARATHON WAVE 1: MUSIC BATCH 20 (9 FACTION-POOL SONGS) + KILL LADDER</div>
+  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25o · MARATHON WAVE 2: WARDROBE VOLUME (29 ITEMS, 3 NEW SHAPES)</div>
 
 </div>
 <div id="app">
@@ -9910,6 +9910,15 @@ window.CLO=(function(){
         if(t3>0.35&&t3<0.75&&x6>=cx2-4&&x6<=cx2-2)o[i]=(t3<0.45||t3>0.65)?r.dk:r.lt;   /* pouch, left chest */
         if(t3>0.4&&t3<0.7&&x6>=cx2+2&&x6<=cx2+3)o[i]=(t3<0.48||t3>0.62)?r.dk:r.mid; }  /* small pouch, right */
       return o; }
+    if(kind==='gorget'){ /* MARATHON WAVE 2 (7/25/26): a narrow throat-guard ring
+       at the base of the neck -- a genuinely different zone from the chestplate
+       (starts well below the collar) and the pauldron/bracers (shoulder/arm
+       only). Neck band + the collar lip it laps onto the torso top. */
+      var ttGo=CH; for(i=0;i<g.length;i++)if(g[i]===4){var yGo=(i/CW)|0; if(yGo<ttGo)ttGo=yGo;}
+      for(i=0;i<g.length;i++){ var pGo=g[i],yGo2=(i/CW)|0;
+        if(pGo===3)o[i]=(yGo2<=ttGo-1)?r.lt:r.dk;                       /* the neck band: lit top rim, dark below */
+        else if(pGo===4&&yGo2<=ttGo+1)o[i]=r.mid; }                     /* the collar lip it laps onto the torso */
+      return o; }
     return o; }
   /* BAGS (7/19, STRUCTURE wave 2): a new carried-equipment class on a new
      'back' layer. Directional like the hood: the pack LIVES on the back --
@@ -10017,31 +10026,38 @@ window.CLO=(function(){
      over the upper legs, neck loop, waist tie. From behind it is just strings
      (the panel lives on the front). Worn over a base outfit (outer layer). */
   function genApron(g,opt){ var r=opt.ramp,i,o={};
+    /* HALF APRON (MARATHON WAVE 2, 7/25/26): opt.bibless drops the chest bib
+       and neck loop entirely -- a waist-tied skirt only (the bartender/vendor
+       cut), a genuinely shorter silhouette than the smith's full bib apron,
+       not a recolor of it. */
+    var bibless=!!opt.bibless;
     var tb=-1,ttop=CH,sx=0,sc=0; for(i=0;i<g.length;i++)if(g[i]===4){var y=(i/CW)|0;if(y>tb)tb=y;if(y<ttop)ttop=y;sx+=i%CW;sc++;}
     var cx=sc?Math.round(sx/sc):(CW>>1);
     var le=pExt(g,9),re=pExt(g,10), legT=Math.min(le.mn,re.mn);
     var hemY=legT+Math.round(((Math.max(le.mx,re.mx))-legT)*0.5);
+    var tieY=bibless?tb:tb-3;
     var dir=(typeof curDir!=='undefined')?curDir:'S';
     var front=(dir==='S'||dir==='SE'||dir==='SW'), back=(dir==='N'||dir==='NE'||dir==='NW');
     if(back){ for(i=0;i<g.length;i++)if(g[i]===4){ var xB=i%CW,yB=(i/CW)|0;
-        if(yB===tb-3)o[i]=r.dk;                                          /* the waist tie */
-        if(xB===cx&&yB>tb-3&&yB<=tb)o[i]=r.dk; }                         /* the hanging knot */
-      for(i=0;i<g.length;i++)if(g[i]===3&&(i%CW)===cx)o[i]=r.dk;         /* the neck loop, from behind */
+        if(yB===tieY)o[i]=r.dk;                                          /* the waist tie */
+        if(xB===cx&&yB>tieY&&yB<=tb)o[i]=r.dk; }                         /* the hanging knot */
+      if(!bibless)for(i=0;i<g.length;i++)if(g[i]===3&&(i%CW)===cx)o[i]=r.dk;   /* the neck loop, from behind (bib only) */
       return o; }
     if(!front){ /* profile: the panel reads as its edge line down the front of the body */
       var fsx3=0,fsc3=0; for(i=0;i<g.length;i++)if(g[i]===2){fsx3+=i%CW;fsc3++;} var fcx3=fsc3?fsx3/fsc3:cx;
       var fs=(fcx3>cx)?1:-1;
-      for(var yE=ttop+3;yE<=hemY;yE++){ var eX=-1;
+      for(var yE=(bibless?tb:ttop+3);yE<=hemY;yE++){ var eX=-1;
         if(fs>0){ for(var t1=CW-1;t1>=0;t1--){var gv=g[yE*CW+t1]; if(gv===4||gv===9||gv===10){eX=t1;break;}} }
         else { for(var t2=0;t2<CW;t2++){var gv2=g[yE*CW+t2]; if(gv2===4||gv2===9||gv2===10){eX=t2;break;}} }
-        if(eX>=0){ o[yE*CW+eX]=r.mid; if(yE===tb-3)o[yE*CW+eX]=r.dk; } }
+        if(eX>=0){ o[yE*CW+eX]=r.mid; if(yE===tieY)o[yE*CW+eX]=r.dk; } }
       return o; }
-    for(i=0;i<g.length;i++){ var p2=g[i],x2=i%CW,y2=(i/CW)|0;             /* FRONT: bib + skirt panel */
+    for(i=0;i<g.length;i++){ var p2=g[i],x2=i%CW,y2=(i/CW)|0;             /* FRONT: bib + skirt panel (or skirt-only for bibless) */
       var half=(y2<=tb)?3:4;
-      if((p2===4&&y2>=ttop+3)||((p2===9||p2===10)&&y2<=hemY)){
+      var torsoOn=(!bibless&&p2===4&&y2>=ttop+3);
+      if(torsoOn||((p2===9||p2===10)&&y2<=hemY)){
         if(Math.abs(x2-cx)<=half){ var eF=(Math.abs(x2-cx)===half)||y2===hemY;
-          o[i]=eF?r.dk:((y2===tb-3)?r.dk:(x2<cx?r.lt:r.mid)); } } }       /* waist tie crosses the panel; 45: sky-lit side */
-    for(i=0;i<g.length;i++)if(g[i]===3){ var x3=i%CW; if(Math.abs(x3-cx)<=2&&(x3===cx-2||x3===cx+2))o[i]=r.dk; }  /* neck loop straps */
+          o[i]=eF?r.dk:((y2===tieY)?r.dk:(x2<cx?r.lt:r.mid)); } } }       /* waist tie crosses the panel; 45: sky-lit side */
+    if(!bibless)for(i=0;i<g.length;i++)if(g[i]===3){ var x3=i%CW; if(Math.abs(x3-cx)<=2&&(x3===cx-2||x3===cx+2))o[i]=r.dk; }  /* neck loop straps (bib only) */
     return o; }
   /* COVERALLS (wave 6, STRUCTURE-NOT-COLOR): a genuinely new garment class --
      ONE PIECE from collar to ankle cuff. Torso, sleeves and legs are a single
@@ -10058,6 +10074,10 @@ window.CLO=(function(){
        STAY BARE. From behind: crossed straps, no bib. A different silhouette
        from both the coveralls and any pants. */
     var bib=!!opt.bib;
+    /* SHORTALLS (MARATHON WAVE 2, 7/25/26): opt.short cuts the legs off at the
+       knee -- shorts + bib, not the ankle-length coveralls/overalls beside it.
+       A real second length on the coverall rail, same law as the boot shaft. */
+    var short=!!opt.short;
     var COVER=bib?{9:1,10:1,11:1,12:1}:{4:1,5:1,6:1,9:1,10:1,11:1,12:1};
     var w={}; for(i=0;i<g.length;i++){ if(COVER[g[i]])w[i]=1; }
     if(bib){ var dirB=(typeof curDir!=='undefined')?curDir:'S';
@@ -10066,6 +10086,14 @@ window.CLO=(function(){
         if(yb>=tb)w[i]=1;                                                /* the waist row */
         else if(!backB&&yb>=ttop+4&&Math.abs(xb-cx)<=2)w[i]=1;           /* the bib panel */
         else if(Math.abs(xb-cx)===3&&yb<(backB?tb:ttop+4))w[i]=1; } }    /* the straps climb the shoulders */
+    var kneeL=-1,kneeR=-1;
+    if(short){ var leK=pExt(g,9),reK=pExt(g,10);
+      kneeL=leK.mx>=0?leK.mn+Math.round((leK.mx-leK.mn)*0.55):CH;
+      kneeR=reK.mx>=0?reK.mn+Math.round((reK.mx-reK.mn)*0.55):CH;
+      var w2={}; for(var kk in w){ var iik=+kk,pk=g[iik],yk=(iik/CW)|0;
+        if(pk===11||pk===12)continue;                                    /* no feet cuffs at all -- the leg ends above them */
+        if(pk===9&&yk>kneeL)continue; if(pk===10&&yk>kneeR)continue;
+        w2[iik]=1; } w=w2; }
     var inG=function(x,y){return !!w[y*CW+x];};
     var dir=(typeof curDir!=='undefined')?curDir:'S';
     var front=(dir==='S'||dir==='SE'||dir==='SW');
@@ -10079,7 +10107,9 @@ window.CLO=(function(){
       if(p===4&&(by===tb||by===tb-1))c=r.dk;                               /* cinched waist band */
       if(p===5&&by>=aL.mx-1)c=r.dk;                                        /* wrist cuffs */
       if(p===6&&by>=aR.mx-1)c=r.dk;
-      if((p===11||p===12)&&by>=ankle-1)c=r.dk;                             /* ankle cuffs */
+      if(!short&&(p===11||p===12)&&by>=ankle-1)c=r.dk;                     /* ankle cuffs (full-length only) */
+      if(short&&p===9&&by>=kneeL-1)c=r.dk;                                 /* knee hem (shortalls) */
+      if(short&&p===10&&by>=kneeR-1)c=r.dk;
       o[ii]=c; }
     return o; }
   /* CAPE (wave 6, STRUCTURE-NOT-COLOR): the inverse of the open coat -- the
@@ -10444,7 +10474,43 @@ window.CLO=(function(){
     {n:'HOOD-UP ASH HOODIE',st:'canon',hoodDefaultUp:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:STORMGRY,sleeves:'long',neck:'hood',hoodUp:CLO_HOODUP,pocket:true}),STORMGRY,12);}},
     {n:'HOOD-UP COAL HOODIE',st:'canon',hoodDefaultUp:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:FADEDBLK,sleeves:'long',neck:'hood',hoodUp:CLO_HOODUP,pocket:true}),FADEDBLK,12);}},
     {n:'HOODED DUST PONCHO',st:'canon',hoodDefaultUp:true,layer:'outer',gen:function(g){return wear(genPoncho(g,{ramp:DUSTSAND,hood:CLO_HOODUP}),DUSTSAND,12);}},
-    {n:'SCRAP CHEST PLATE',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:RUSTIRON,kind:'chestplate'}),RUSTIRON,12);}}
+    {n:'SCRAP CHEST PLATE',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:RUSTIRON,kind:'chestplate'}),RUSTIRON,12);}},
+    /* ---- MARATHON WAVE 2 (7/25/26, marathon cook): VOLUME on approved SHAPES.
+       Full colorway spread across every under-served gear/bag/cape/poncho kind
+       (each sat at exactly ONE canon colorway) + genTop's fully-implemented but
+       never-used neck:'v' option, PLUS three genuinely new shapes -- GORGET
+       (throat guard, a new zone), HALF APRON (opt.bibless, no torso coverage),
+       SHORTALLS (opt.short, legs cut at the knee) -- each locked by its own
+       structure_gate.js assertion, not just a recolor of an existing silhouette. ---- */
+    {n:'SAND KNEEPADS',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:DUSTSAND,kind:'kneepads'}),DUSTSAND,10);}},
+    {n:'STEEL PAULDRON',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:STEELB,kind:'pauldron'}),STEELB,12);}},
+    {n:'OLIVE CHEST RIG',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:OLIVEDRAB,kind:'chestrig'}),OLIVEDRAB,10);}},
+    {n:'BRICK SUSPENDERS',st:'canon',layer:'gear',gen:function(g){return genGear(g,{ramp:BRICK,kind:'suspenders'});}},
+    {n:'STEEL SHIN GUARDS',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:STEELB,kind:'shinguards'}),STEELB,12);}},
+    {n:'OXBLOOD BRACERS',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:OXBLOOD,kind:'bracers'}),OXBLOOD,10);}},
+    {n:'RUST THIGH HOLSTER',st:'canon',layer:'gear',gen:function(g){return genGear(g,{ramp:RUSTIRON,kind:'holster'});}},
+    {n:'SOOT TOOL BELT',st:'canon',layer:'waist',gen:function(g){return wear(genGear(g,{ramp:CHARCLOTH,kind:'toolbelt'}),CHARCLOTH,10);}},
+    {n:'DUST BROWN BANDOLIER',st:'canon',layer:'gear',gen:function(g){return genGear(g,{ramp:DUSTBRN,kind:'bandolier'});}},
+    {n:'SOOT CHEST PLATE',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:CHARCLOTH,kind:'chestplate'}),CHARCLOTH,12);}},
+    {n:'KHAKI ELBOW PADS',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:KHAKI,kind:'elbowpads'}),KHAKI,10);}},
+    {n:'OLIVE LEG WRAPS',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:OLIVEDRAB,kind:'legwraps'}),OLIVEDRAB,10);}},
+    {n:'BRICK SHOULDER ROLL',st:'canon',layer:'gear',gen:function(g){return wear(genGear(g,{ramp:BRICK,kind:'shoulderroll'}),BRICK,10);}},
+    {n:'OLIVE RUCK PACK',st:'canon',layer:'back',gen:function(g){return wear(genBag(g,{ramp:OLIVEDRAB,kind:'backpack'}),OLIVEDRAB,12);}},
+    {n:'OXBLOOD SATCHEL',st:'canon',layer:'back',gen:function(g){return wear(genBag(g,{ramp:OXBLOOD,kind:'satchel'}),OXBLOOD,10);}},
+    {n:'DUST BEDROLL',st:'canon',layer:'back',gen:function(g){return wear(genBag(g,{ramp:DUSTSAND,kind:'bedroll'}),DUSTSAND,10);}},
+    {n:'RUST QUIVER',st:'canon',layer:'back',gen:function(g){return wear(genBag(g,{ramp:RUSTIRON,kind:'quiver'}),RUSTIRON,10);}},
+    {n:'STEEL ROAD CAPE',st:'canon',layer:'back',gen:function(g){return wear(genCape(g,{ramp:STEELB}),STEELB,8);}},
+    {n:'OLIVE SHOULDER MANTLE',st:'canon',layer:'back',gen:function(g){return wear(genCape(g,{ramp:OLIVEDRAB,mantle:true}),OLIVEDRAB,10);}},
+    {n:'STORM PONCHO',st:'canon',layer:'outer',gen:function(g){return wear(genPoncho(g,{ramp:STORMGRY}),STORMGRY,12);}},
+    {n:'RUST GORGET',st:'canon',fresh:true,layer:'gear',gen:function(g){return genGear(g,{ramp:RUSTIRON,kind:'gorget'});}},
+    {n:'SOOT GORGET',st:'canon',fresh:true,layer:'gear',gen:function(g){return genGear(g,{ramp:CHARCLOTH,kind:'gorget'});}},
+    {n:'LEATHER HALF APRON',st:'canon',fresh:true,layer:'outer',gen:function(g){return wear(genApron(g,{ramp:LEATHERV,bibless:true}),LEATHERV,10);}},
+    {n:'DUST HALF APRON',st:'canon',fresh:true,layer:'outer',gen:function(g){return wear(genApron(g,{ramp:DUSTSAND,bibless:true}),DUSTSAND,10);}},
+    {n:'DENIM SHORTALLS',st:'canon',fresh:true,layer:'base',gen:function(g){return genCoverall(g,{ramp:DENIM,bib:true,short:true});}},
+    {n:'FIELD SHORTALLS',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genCoverall(g,{ramp:TACV,bib:true,short:true}),TACV,10);}},
+    {n:'STEEL V-NECK TEE',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:STEELB,sleeves:'short',neck:'v'}),STEELB,12);}},
+    {n:'SAGE V-NECK HENLEY',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:SAGE,sleeves:'long',neck:'v'}),SAGE,12);}},
+    {n:'BRICK V-NECK TEE',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:BRICK,sleeves:'short',neck:'v'}),BRICK,12);}}
   ];
   /* THUMBS PERSIST (Paolo 7/19: "some of the previous ones already thumbed up
      didn't get transferred"): his taps were memory-only and died on reload.
