@@ -77,8 +77,14 @@ EMDASH = re.compile('[—–]')  # — –
 
 
 # ---------- image checks (conservative proxies; PIL required) ----------
-def _load_rgb_and_mask(path):
-    im = Image.open(path).convert('RGBA')
+def _load_rgb_and_mask(src):
+    """src is a filesystem path, or a ('b64', data) pair — the repo's banks store
+    candidate images as inline base64, so the filter must read that format too."""
+    if isinstance(src, tuple) and src[0] == 'b64':
+        import base64, io
+        im = Image.open(io.BytesIO(base64.b64decode(src[1]))).convert('RGBA')
+    else:
+        im = Image.open(src).convert('RGBA')
     arr = np.asarray(im)
     rgb = arr[:, :, :3].astype(np.int32)
     alpha = arr[:, :, 3]
@@ -92,7 +98,7 @@ def _load_rgb_and_mask(path):
         # a full-bleed tile (a wall/ground fill) is all one field: subtracting it
         # leaves nothing. Only trust bg-subtraction when it leaves real foreground.
         mask = cand_mask if cand_mask.mean() >= 0.05 else np.ones(mask.shape, bool)
-    return rgb, mask
+    return rgb, mask, alpha
 
 
 def check_purple(rgb, mask, tags, meta):
@@ -116,12 +122,21 @@ def _tag_allowed_purple(tags, meta):
     return False
 
 
-def check_black_outline(rgb, mask):
-    """Pocket-city: no hard continuous near-black keyline ring on the silhouette."""
-    if not mask.any():
-        return True, None
-    # silhouette edge = mask pixels with at least one non-mask 4-neighbor
-    m = mask
+def check_black_outline(rgb, mask, alpha=None):
+    """Pocket-city: no hard continuous near-black keyline ring on the silhouette.
+
+    CRITICAL (learned by running this on the APPROVED hero bank, which it falsely
+    killed): an anti-aliased sprite's edge pixels are SEMI-TRANSPARENT and their
+    RGB blends toward transparent black, so a naive near-black-edge test flags
+    normal AA as a keyline. A real hand-drawn keyline is SOLID. So the silhouette
+    and the near-black test are both computed on SOLIDLY OPAQUE pixels only."""
+    if alpha is not None:
+        solid = alpha >= 200
+        if solid.sum() < 64:            # mostly-AA or tiny art: nothing to judge
+            return True, None
+    else:
+        solid = mask
+    m = solid
     edge = m & ~(
         _shift(m, 1, 0) & _shift(m, -1, 0) & _shift(m, 0, 1) & _shift(m, 0, -1)
     )
@@ -132,7 +147,7 @@ def check_black_outline(rgb, mask):
     near_black = (mx < 40) & edge
     frac = near_black.sum() / edge_n
     if frac > 0.6:
-        return False, 'hard black outline ring: %.0f%% of the silhouette edge is near-black (POCKET-CITY: edges read from value steps, never a keyline)' % (frac * 100)
+        return False, 'hard black outline ring: %.0f%% of the solid silhouette edge is near-black (POCKET-CITY: edges read from value steps, never a keyline)' % (frac * 100)
     return True, None
 
 
@@ -254,8 +269,13 @@ def evaluate(cand, shape_index):
     if not ok:
         kills.append(('graveyard', why))
 
-    if kind == 'image' and _HAVE_PIL and cand.get('path') and os.path.exists(cand['path']):
-        rgb, mask = _load_rgb_and_mask(cand['path'])
+    src = None
+    if cand.get('b64'):
+        src = ('b64', cand['b64'])
+    elif cand.get('path') and os.path.exists(cand['path']):
+        src = cand['path']
+    if kind == 'image' and _HAVE_PIL and src is not None:
+        rgb, mask, alpha = _load_rgb_and_mask(src)
         for fn, args in (
             (check_purple, (rgb, mask, tags, meta)),
         ):
@@ -263,10 +283,12 @@ def evaluate(cand, shape_index):
             if not ok:
                 kills.append(('purple', why))
         if any(t in tl for t in ('art', 'building', 'prop', 'signal', 'hero', 'sprite')):
-            for fn in (check_black_outline, check_flat_side_on):
-                ok, why = fn(rgb, mask)
-                if not ok:
-                    kills.append((fn.__name__, why))
+            ok, why = check_black_outline(rgb, mask, alpha)
+            if not ok:
+                kills.append(('check_black_outline', why))
+            ok, why = check_flat_side_on(rgb, mask)
+            if not ok:
+                kills.append(('check_flat_side_on', why))
         if meta.get('role') == 'tan_wall' or 'tan_wall' in tl:
             ok, why = check_tan(rgb, mask)
             if not ok:
@@ -360,13 +382,42 @@ def _selftest():
         d = tempfile.mkdtemp()
         purple = Image.new('RGBA', (16, 16), (150, 40, 160, 255))
         pth = os.path.join(d, 'purple.png'); purple.save(pth)
-        rgb, mask = _load_rgb_and_mask(pth)
+        rgb, mask, _al = _load_rgb_and_mask(pth)
         pok, _ = check_purple(rgb, mask, [], {})
         ok = ok and (pok is False)
         # same purple, but allowlisted context (agent_iris) survives purple check
         aok, _ = check_purple(rgb, mask, ['agent_iris'], {})
         ok = ok and (aok is True)
         print('image purple check: bad-killed=%s allowlisted-passed=%s' % (not pok, aok))
+
+        # KEYLINE REGRESSION (learned the hard way): the first version of the
+        # outline check killed 12 of Paolo's APPROVED district heroes, because an
+        # anti-aliased sprite's edge pixels are semi-transparent and read dark.
+        # A filter that kills approved work is worse than no filter. Lock BOTH
+        # directions forever: AA fringe must PASS, a solid keyline must DIE.
+        def _mk(keyline):
+            im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+            px = im.load()
+            for y in range(8, 56):
+                for x in range(8, 56):
+                    px[x, y] = (190, 150, 110, 255)
+            if keyline:
+                for t in range(8, 56):
+                    px[t, 8] = px[t, 55] = px[8, t] = px[55, t] = (5, 5, 5, 255)
+            else:
+                # a soft AA halo: dark-ish but SEMI-TRANSPARENT, like a real render
+                for t in range(7, 57):
+                    for (x, y) in ((t, 7), (t, 56), (7, t), (56, t)):
+                        px[x, y] = (20, 16, 12, 60)
+            return im
+        for keyline, want_kill in ((True, True), (False, False)):
+            im = _mk(keyline)
+            p2 = os.path.join(d, 'kl%s.png' % keyline); im.save(p2)
+            rgb2, mask2, al2 = _load_rgb_and_mask(p2)
+            got_ok, _ = check_black_outline(rgb2, mask2, al2)
+            killed_it = (got_ok is False)
+            ok = ok and (killed_it == want_kill)
+            print('keyline regression: solid=%s -> killed=%s (want %s)' % (keyline, killed_it, want_kill))
     print('SELFTEST:', 'PASS' if ok else 'FAIL')
     return 0 if ok else 1
 
