@@ -29,24 +29,45 @@ ALPHA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'slices',
 SP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'records', '')
 
 # symmetric width scale over the torso span (t=0 shoulder -> t=1 hip)
+# v4 numbers come from RESEARCH (7/25, see the record). Anthropometry + the
+# Loomis/Proko canon converge hard, and they say the opposite of what v2/v3 did:
+#   shoulder-to-hip RATIO is the gender signal   male 1.43-1.48 -> female 1.27-1.33
+#   shoulder width  0.86x   (3 independent sources: 0.857 / 0.884 / 0.893)
+#   ribcage width   0.86x, volume 0.90x
+#   hip width       1.00-1.05x  <-- REAL female hips are barely wider in absolute cm
+#   waist width     0.75x stylized / 0.90x realistic
+# "At small scale prefer NARROWING THE SHOULDERS over widening the hips. Widening
+# hips is what produces the thick failure mode." That is exactly the BBL Paolo saw:
+# v2/v3 bought the hourglass with hip mass instead of with ribcage taper.
 TORSO_PROFILE = [
-    (0.00, 0.80),   # shoulders: only just narrower -- narrowing hard reads as "child"
-    (0.20, 0.90),
-    (0.34, 1.00),   # chest
-    (0.55, 0.66),   # WAIST: hard pinch -- the single cue that reads best head-on
-    (0.80, 0.94),
-    (1.00, 1.06),   # hip begins (modest: a big number here bells out into a skirt)
+    (0.00, 0.86),   # shoulders  0.86x -- the sourced number
+    (0.20, 0.87),
+    (0.34, 0.88),   # ribcage    0.86-0.90x: the whole upper torso is SMALLER, and
+                    #            this is the cue v3 was missing (it sat at 1.00)
+    (0.55, 0.72),   # waist      between the 0.75 stylized and 0.90 realistic values
+    (0.80, 0.92),
+    (1.00, 1.02),   # hip        1.00-1.05x, NOT the 1.20 that read as a BBL
 ]
 # thigh/hip splay, per side in px, by row offset BELOW the torso. Peaks at +3..+6
 # i.e. rows ~35-38 -- BELOW the hands (which end row 34), so it is actually seen.
-LEG_SPLAY = [(0, 0.5), (2, 0.9), (4, 1.0), (7, 0.6), (10, 0.25), (13, 0.0)]
+LEG_SPLAY = [(0, 0.3), (2, 0.5), (4, 0.55), (7, 0.35), (10, 0.15), (13, 0.0)]
 
 # front-edge BUST bulge (px) over the torso span -- only on facings with a
 # readable depth axis (profiles + diagonals)
-BUST = [(0.16, 0.0), (0.25, 1.1), (0.34, 1.7), (0.45, 1.2), (0.56, 0.0)]
+# BUST IS A LATE DETAIL, NOT THE GENDER SIGNAL (research, verbatim: "if the
+# shoulder-to-hip ratio still reads male, adding a bust reads as a man with
+# breasts"). It rides on top of a ribcage that is already female, never instead.
+BUST = [(0.16, 0.0), (0.25, 1.0), (0.34, 1.5), (0.45, 1.1), (0.56, 0.0)]
 # back-edge GLUTE bulge (px), low torso + first thigh rows
-GLUTE = [(0.78, 0.0), (0.92, 0.7), (1.00, 0.9)]
-GLUTE_LEG = [(0, 0.9), (2, 0.7), (5, 0.3), (8, 0.0)]   # by row offset below torso
+GLUTE = [(0.78, 0.0), (0.92, 0.6), (1.00, 0.8)]
+GLUTE_LEG = [(0, 0.8), (2, 0.6), (5, 0.25), (8, 0.0)]   # by row offset below torso
+
+NECK_SCALE = 0.86   # sourced: female neck circumference 33.3 vs 38.7 cm
+
+CLEAN_PARTS = ['4', '9', '10']   # solid blobs: safe to cull nubs. NEVER the neck.
+
+PELVIS_BLEND = 3.0   # rows above the torso's base over which the pelvis picks up
+                     # the thigh splay, so torso >= leg width at the junction
 
 ARM_THIN = False     # NEVER: thinning arms shrinks the figure, it does not feminise it
 
@@ -82,7 +103,7 @@ def build(src):
 
     for d in B['layers']:
         L = B['layers'][d]
-        RESHAPE = ['4', '9', '10']
+        RESHAPE = ['3', '4', '9', '10']
         # NOTE: parts genuinely OVERLAP in the source (on the hip row the torso and
         # both legs claim the same pixels; draw order resolves it at render time).
         # So membership must be tracked PER PART -- a single {x: part} row map lets
@@ -124,12 +145,26 @@ def build(src):
         for y in sorted(rowExtent):
             mn, mx = rowExtent[y]
 
-            if y <= tBot:
+            if y < tTop:
+                # NECK (part 3) sits above the torso. 0.86x thickness, the same
+                # sourced factor as the shoulders.
+                sc = NECK_SCALE
+                bust = glute = splay = 0.0
+            elif y <= tBot:
                 t = (y - tTop) / tSpan
                 sc = _lerp(TORSO_PROFILE, t)
                 bust = _lerp(BUST, t) if depth_reads else 0.0
                 glute = _lerp(GLUTE, t) if depth_reads else 0.0
-                splay = 0.0
+                # PELVIS CONTINUITY (Paolo 7/25: "the leg looks like it's chopping
+                # off from the rest of the body"). ROOT CAUSE: the ANATOMY border
+                # rule outlines any body pixel with empty space above it. If the
+                # thighs splay WIDER than the torso above them, the exposed leg
+                # tops get the dark border tone and a hard line is drawn straight
+                # across the hip -- reading as the leg detaching. So the torso's
+                # bottom rows must carry AT LEAST the thigh's splay: the pelvis
+                # flares before the legs do, exactly like real anatomy.
+                near = tBot - y
+                splay = _lerp(LEG_SPLAY, 0) * max(0.0, 1.0 - near / PELVIS_BLEND) if near <= PELVIS_BLEND else 0.0
             else:
                 off = y - tBot
                 sc = 1.0
@@ -139,13 +174,17 @@ def build(src):
 
             extraR = splay + (bust if front_right else glute)
             extraL = splay + (glute if front_right else bust)
-            spanR = max(1.0, mx - cx)
-            spanL = max(1.0, cx - mn)
+            # The neck must scale about ITS OWN axis, not the waist centre. On the
+            # diagonals the neck sits well off waC.x, so scaling it about the waist
+            # squashed a 4px neck to 2px -- a 50% cut instead of the intended 0.86.
+            ax = cx if y >= tTop else (mn + mx) / 2.0
+            spanR = max(1.0, mx - ax)
+            spanL = max(1.0, ax - mn)
 
             def T(x):
-                if x >= cx:
-                    return cx + (x - cx) * sc + extraR * ((x - cx) / spanR)
-                return cx - (cx - x) * sc - extraL * ((cx - x) / spanL)
+                if x >= ax:
+                    return ax + (x - ax) * sc + extraR * ((x - ax) / spanR)
+                return ax - (ax - x) * sc - extraL * ((ax - x) / spanL)
 
             # map each part's own pixels, filling the gaps a stretch opens up
             for p in RESHAPE:
@@ -159,6 +198,84 @@ def build(src):
                         if b > a + 1:
                             for gx in range(a + 1, b):
                                 if 0 <= gx < CW: out[p].add(y * CW + gx)
+
+        # CLEANUP (Paolo 7/25: "stray pixels flying off next to the butt on some
+        # of the cardinal directions"). The resample can strand a pixel when a
+        # stretched row's edge pixel lands away from its neighbours. The male art
+        # has ZERO nubs in these three solid parts, so culling anything with <=1
+        # same-part orthogonal neighbour matches his baseline exactly and cannot
+        # eat thin art (torso and legs are solid blobs, no thin structures).
+        # The cull runs on the SOLID parts only. The neck is thin art (a 4x2 strip
+        # whose corner pixels legitimately have one neighbour) and culling it ate
+        # the neck's outer column -- the same "never eat thin intentional art" rule
+        # the engine's own refineSkin already observes.
+        for p in CLEAN_PARTS:
+            S = set(out[p])
+            # MINIMUM-WIDTH CLAMP: the shoulder scale can squeeze a row the male
+            # painted 2px wide down to a single pixel. On the pure profiles that is
+            # the torso's apex, and a lone pixel with one neighbour is exactly the
+            # "stray flying off" shape. If the male row had >=2, keep >=2.
+            male_rows = {}
+            for idx in L[p]:
+                male_rows.setdefault(idx // CW, []).append(idx % CW)
+            fem_rows = {}
+            for idx in S:
+                fem_rows.setdefault(idx // CW, []).append(idx % CW)
+            for y, mxs in male_rows.items():
+                if len(set(mxs)) < 2: continue
+                fxs = fem_rows.get(y, [])
+                if len(set(fxs)) == 1:
+                    x0 = fxs[0]
+                    nx = x0 - 1 if x0 > cx else x0 + 1
+                    if 0 <= nx < CW: S.add(y * CW + nx)
+            pre = set(S)          # ROW PRESERVATION: culling must never delete a row
+                                  # outright. On the pure profiles the torso's apex is
+                                  # a 1-2px stub with a single neighbour, so a naive
+                                  # cull ate the top row of the body entirely.
+            for _ in range(3):
+                drop = set()
+                for idx in S:
+                    x, y = idx % CW, idx // CW
+                    n = 0
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < CW and 0 <= ny < CW and (ny * CW + nx) in S: n += 1
+                    if n <= 1: drop.add(idx)
+                if not drop: break
+                S -= drop
+            rows_now = {i // CW for i in S}
+            for i in pre:
+                if (i // CW) not in rows_now: S.add(i)     # restore any row the cull emptied
+            # close 1px holes inside a row's own span (a stretch can skip one)
+            rows = {}
+            for idx in S: rows.setdefault(idx // CW, []).append(idx % CW)
+            for y, xs in rows.items():
+                xs = sorted(xs)
+                for a, bx in zip(xs, xs[1:]):
+                    if bx == a + 2: S.add(y * CW + a + 1)
+            out[p] = S
+
+        # PELVIS COVER, made EXPLICIT rather than tuned, and applied AFTER the
+        # cleanup so the cull can never eat it. A blend constant only approximated
+        # the constraint; the real rule is exact and checkable: the torso's base
+        # must span at least as wide as the leg row directly beneath it, or those
+        # leg pixels have empty space above them, take the dark ANATOMY border,
+        # and draw a hard line across the hip -- the "leg chopping off" Paolo saw,
+        # and it was failing on precisely the cardinal facings he named.
+        # Covers the last TWO torso rows so every pixel it adds has a vertical
+        # neighbour and cannot itself become a stray.
+        trowsF = sorted({i // CW for i in out['4']})
+        if trowsF:
+            tb2 = trowsF[-1]
+            legs_below = [i % CW for i in (out['9'] | out['10']) if i // CW == tb2 + 1]
+            if legs_below:
+                torso_base = [i % CW for i in out['4'] if i // CW == tb2]
+                lo = min(legs_below + torso_base)
+                hi = max(legs_below + torso_base)
+                for yy in (tb2, tb2 - 1):
+                    if yy < 0: continue
+                    for x in range(lo, hi + 1):
+                        out['4'].add(yy * CW + x)
 
         for p in RESHAPE:
             F['layers'][d][p] = sorted(out[p])

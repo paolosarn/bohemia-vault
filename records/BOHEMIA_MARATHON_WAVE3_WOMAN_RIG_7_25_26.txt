@@ -190,3 +190,103 @@ by his notes, and gated" clause working as intended.
 
 Gate: gates/woman_rig_gate.js 15/15. Full suite green except the pre-existing
 CITY TAB failure. Stamp: BUILD 7/25s.
+
+
+==============================================================================
+v4 (7/25/26) — PAOLO'S BUG LIST + THE RESEARCH HE ASKED FOR
+==============================================================================
+Paolo: "In some parts of the animations the leg looks like it's chopping off
+from the rest of the body... rework the shadow textures, clean it up... from
+some angles where it's naked there's like stray pixels flying off next to the
+butt on some of the cardinal directions... definitely want to fix where the
+nipples are... do some big brain online research to find out how the studios
+translate male bodies into female bodies... we're getting closer though."
+
+--- THE THREE BUGS, ROOT-CAUSED (all real, none cosmetic) ---
+
+1. "THE LEG LOOKS LIKE IT'S CHOPPING OFF." Not a pose bug -- a SHADING bug with
+   a geometry cause. The ANATOMY border rule outlines any body pixel with empty
+   space above it. v3's thighs splayed WIDER than the torso above them, so the
+   exposed leg tops took the dark border tone and a hard line got drawn straight
+   across the hip, reading as the leg detaching. Verified failing on exactly the
+   cardinal facings he named (S/E/N/W). FIX: PELVIS COVER -- the torso base must
+   span at least as wide as the thigh row beneath it, always. The pelvis flares
+   before the legs do, like real anatomy. Applied to the last TWO torso rows so
+   the pixels it adds can never themselves become strays, and applied AFTER the
+   cull so the cull can't eat it. Machine-locked in the gate, all 8 directions.
+
+2. "STRAY PIXELS FLYING OFF NEXT TO THE BUTT." Real: the resample stranded a
+   pixel whenever a stretched row's edge landed away from its neighbours. Found
+   them exactly where he said -- row 31 (hip) on NE/NW/SW, plus row 20 shoulder
+   strays. FIX: a cull of any pixel with <=1 same-part orthogonal neighbour, in
+   the SOLID parts only. Three sub-bugs surfaced while building it, each caught
+   by measurement rather than eye:
+     - the cull ate the 1px torso apex on the pure profiles -> ROW PRESERVATION
+       (a cull may never empty a row outright)
+     - the shoulder scale squeezed a male 2px row to 1px, which IS the stray
+       shape -> MINIMUM-WIDTH CLAMP (if the male row had >=2, keep >=2)
+     - the cull ate the NECK's outer column (a 4x2 strip whose corners
+       legitimately have one neighbour) -> cull scoped to solid parts only,
+       the same "never eat thin intentional art" rule the engine's own
+       refineSkin already observes
+   Result: ZERO strays in torso and both legs on all 8 facings -- cleaner than
+   the male baseline, which carries 1-3 on NE/NW.
+
+3. "FIX WHERE THE NIPPLES ARE." ROOT CAUSE: the render path read
+   BAKED.skeleton directly, so on the FEMALE body every skeleton-anchored
+   detail was still measuring against MALE landmarks. Placement was a hardcoded
+   shoulder+5 row and a fixed +-3 column. FIX: a rigSkel(d) accessor returning
+   the ACTIVE rig's skeleton, wired into all three sites that had hardcoded
+   BAKED (nipples, the shoulder blend, and the GARMENT CONTACT LAW -- that last
+   one was silently wrong for every garment on the female). Placement is now
+   MEASURED: the row is the widest chest row in the upper torso (bust line on
+   her, pec line on him -- correct for both), the columns are a fraction of that
+   row's actual half-width. Male output is unchanged in practice.
+
+--- THE RESEARCH (he asked for it; it changed the design) ---
+Full report in the session log. The two findings that mattered:
+
+ (a) NOBODY DERIVES A FEMALE BY TRANSFORMING A MALE. Studios either author a
+     separate female body on a shared skeleton (Skyrim, FFXIV, MetaHuman, Sims,
+     Stardew, LPC) or cross-fade two hand-sculpted morphs (Daz, MakeHuman --
+     verified in MakeHuman's own source: the targets are hand-authored vertex
+     deltas, not a procedural transform). Pure squash/stretch is explicitly
+     rejected: affine scale PRESERVES ratios, and dimorphism IS ratios. This is
+     direct evidence for the ceiling flagged in v2 and it is still [PENDING
+     Paolo] whether to lift the addendum's derive-by-transform clause.
+ (b) THE GENDER SIGNAL IS THE SHOULDER-TO-HIP RATIO, NOT HIP MASS.
+     Three independent source families converge: male 1.43-1.48, female
+     1.27-1.33. Shoulder 0.86x (0.857/0.884/0.893). Ribcage 0.86x.
+     Hips 1.00-1.05x -- real female hips are barely wider in absolute cm.
+     And verbatim: "prefer NARROWING THE SHOULDERS over widening the hips;
+     widening hips is what produces the thick failure mode." That is precisely
+     the BBL Paolo saw. v2/v3 bought the hourglass with hip mass; the sourced
+     answer buys it with ribcage taper.
+
+v4 RETUNE to the sourced numbers: shoulders 0.80 -> 0.86, ribcage 1.00 -> 0.88
+(v3 sat at full male width -- this was the real miss), waist 0.66 -> 0.72
+(between the 0.75 stylized and 0.90 realistic values), hip 1.06 -> 1.02, thigh
+splay halved again to 0.55 peak, bust trimmed (it is a LATE detail, never the
+signal -- "if the ratio still reads male, adding a bust reads as a man with
+breasts"). NEW: the NECK is now reshaped too, 0.86x, a high-confidence sourced
+cue v1-v3 never touched.
+
+HONEST LIMITS, not worked around:
+ - the neck's 0.86 lands on the same integer at 3-4px, so it does not visibly
+   change yet. The code is right; the resolution is the limit.
+ - HEIGHT is the strongest cue still unused: sourced at 0.92x body with a 0.96x
+   head, i.e. she should be 3-4px shorter while the head barely changes. Not
+   done because it moves foot placement and the ground/occupancy contract, and
+   that is not a change to make blind late in a session. This is the single
+   highest-value next move on her.
+ - shading conventions for a bust at small scale: the research could NOT find
+   rigorous sources. Only "highlight the cloth, not the skin". So the shading
+   work here was limited to the defects with identifiable causes (the hip
+   border line, the strays) rather than inventing a convention.
+ - research also warns bone PIVOTS must move when hips widen or the rig gets
+   candy-wrapper twist. Our hip change is now small (1.02x) so this is not yet
+   biting, but it is the thing to watch if the hips ever grow again.
+
+Gate: gates/woman_rig_gate.js 19/19 (4 new checks locking the pelvis cover,
+zero-strays, rig-aware landmarks, and measured nipple placement). Full suite
+green except the pre-existing CITY TAB failure. Stamp: BUILD 7/25t.

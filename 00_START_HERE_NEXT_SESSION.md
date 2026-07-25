@@ -8,6 +8,52 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## WOMAN RIG v4 -- PAOLO'S BUG LIST FIXED + THE RESEARCH CHANGED THE DESIGN
+## (7/25: "the leg looks like it's chopping off... stray pixels flying off next
+## to the butt... fix where the nipples are... we're getting closer though")
+THREE REAL BUGS, root-caused:
+1. LEG CHOPPING = a SHADING bug with a geometry cause. The ANATOMY border rule
+   outlines any body pixel with empty space above it; v3's thighs splayed wider
+   than the torso above them, so the exposed leg tops took the dark border and
+   drew a hard line across the hip. Failing on exactly the cardinal facings he
+   named. FIX: PELVIS COVER -- torso base always spans the thigh row beneath it.
+2. STRAYS = the resample stranding pixels at stretched row edges (found at row
+   31 hip on NE/NW/SW, row 20 shoulder). FIX: cull of <=1-neighbour pixels, and
+   three sub-bugs it surfaced -- row preservation (a cull may never empty a row;
+   it ate the profile torso apex), a minimum-width clamp (the shoulder scale
+   squeezed a male 2px row to 1px, which IS the stray shape), and scoping the
+   cull to SOLID parts only (it was eating the neck, which is thin art). Now
+   ZERO strays on all 8 facings -- cleaner than the male baseline.
+3. NIPPLES = the render path read BAKED.skeleton directly, so every skeleton-
+   anchored detail measured MALE landmarks on the female body. FIX: a rigSkel(d)
+   accessor wired into all three hardcoded sites -- nipples, the shoulder blend,
+   and the GARMENT CONTACT LAW (that one was silently wrong for every garment on
+   her). Nipple placement is now MEASURED off the real chest row, not a fixed
+   male +-3 offset.
+THE RESEARCH HE ASKED FOR CHANGED THE DESIGN. Two findings:
+ (a) NOBODY derives a female by transforming a male -- studios author a separate
+     body on a shared skeleton, or cross-fade hand-sculpted morphs (verified in
+     MakeHuman's own source). Pure squash/stretch is explicitly rejected because
+     affine scale PRESERVES ratios and dimorphism IS ratios. Hard evidence for
+     the ceiling flagged in v2; still [PENDING Paolo] whether to lift the
+     addendum's derive-by-transform clause.
+ (b) The signal is the SHOULDER-TO-HIP RATIO (male 1.43-1.48 -> female
+     1.27-1.33), NOT hip mass. Shoulder 0.86x, ribcage 0.86x, hips only
+     1.00-1.05x. Verbatim: "prefer narrowing the shoulders over widening the
+     hips; widening hips is what produces the thick failure mode" -- exactly the
+     BBL. v4 retuned to the sourced numbers: ribcage 1.00 -> 0.88 (v3 sat at FULL
+     male width, the real miss), shoulders 0.86, waist 0.72, hip 1.02, thigh
+     splay halved, bust trimmed (a late detail, never the signal). NEW: the neck
+     is reshaped 0.86x.
+NEXT / HONEST LIMITS: HEIGHT is the strongest unused cue -- sourced at 0.92x body
+with a 0.96x head (she should be 3-4px shorter, head nearly unchanged). NOT done
+because it moves foot placement and the ground/occupancy contract; do it
+deliberately, not blind. The neck's 0.86 rounds to the same integer at 3-4px so
+it does not show yet. Bust SHADING conventions at small scale: research found no
+rigorous source, so no convention was invented.
+Gate: woman_rig_gate.js 19/19 (4 new checks lock all three bug classes).
+Stamp: BUILD 7/25t.
+
 ## WOMAN RIG v3 -- CURVE KEPT, MASS TONED (7/25, Paolo: "definitely looking
 ## like a woman, but like a super thick fucking woman... this bitch has a BBL")
 The v2 rebuild LANDED the female read -- he confirmed it looks like a woman.
