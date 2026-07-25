@@ -55,6 +55,40 @@ ok('the delta round-trips (a save system can carry it)',
 ok('resolve overrides ONLY edited cells', CE.resolve(back, 50, 50, 'casino') === 'casino');
 ok('corrupt saves parse to a clean empty delta', CE.count(CE.parse('{broken')) === 0 && CE.count(CE.parse('null')) === 0);
 
+// 4b. 4-lot big buildings (Paolo 7/18: "a big building can span 4 lots")
+const curDesert = () => 'desert';   // a fresh valley of empty desert
+// a 2x2 on clear desert plants ONE building over 4 lots, all resolving to it
+const eb = CE.makeEdits();
+const rb = CE.buildBig(eb, 10, 10, 2, 2, 'commercial', D, curDesert);
+ok('buildBig plants a 2x2 mass on 4 empty-desert lots',
+  rb.ok && CE.resolve(eb, 10, 10, 'desert') === 'commercial' && CE.resolve(eb, 11, 11, 'desert') === 'commercial'
+  && CE.resolve(eb, 11, 10, 'desert') === 'commercial' && CE.resolve(eb, 10, 11, 'desert') === 'commercial');
+ok('the 4 lots are ONE building (spanAt sees the same anchor from every lot)',
+  ['10,10', '11,10', '10,11', '11,11'].every(kk => { const p = kk.split(','); const s = CE.spanAt(eb, +p[0], +p[1]); return s && s.ax === 10 && s.ay === 10 && s.w === 2 && s.h === 2; })
+  && CE.spans(eb).length === 1);
+ok('demolishing ANY lot of a big building takes the WHOLE mass down (no holes)',
+  (() => { const e = CE.makeEdits(); CE.buildBig(e, 3, 3, 2, 2, 'suburb', D, curDesert);
+    const r = CE.demolish(e, 4, 4, 'suburb');   // tap the far corner
+    return r.ok && CE.spans(e).length === 0 && ['3,3', '4,3', '3,4', '4,4'].every(kk => { const p = kk.split(','); return CE.resolve(e, +p[0], +p[1], 'x') === 'desert'; }); })());
+ok('4 lots is the cap (3x3 / 3x1 refused) and 1x1 is not "big" (min 2 lots)',
+  CE.buildBig(CE.makeEdits(), 0, 0, 3, 3, 'suburb', D, curDesert).ok === false
+  && CE.buildBig(CE.makeEdits(), 0, 0, 3, 1, 'suburb', D, curDesert).ok === false
+  && CE.buildBig(CE.makeEdits(), 0, 0, 1, 1, 'suburb', D, curDesert).ok === false);
+ok('buildBig refuses if any lot is not empty desert (skeleton/occupied protected)',
+  CE.buildBig(CE.makeEdits(), 0, 0, 2, 2, 'suburb', D, (x, y) => (x === 1 && y === 1) ? 'arterial' : 'desert').ok === false);
+ok('buildBig refuses invented / non-buildable types',
+  CE.buildBig(CE.makeEdits(), 0, 0, 2, 2, 'atlantis', D, curDesert).ok === false
+  && CE.buildBig(CE.makeEdits(), 0, 0, 2, 2, 'freeway', D, curDesert).ok === false);
+ok('big buildings will not overlap an existing one',
+  (() => { const e = CE.makeEdits(); CE.buildBig(e, 5, 5, 2, 2, 'suburb', D, curDesert);
+    return CE.buildBig(e, 6, 6, 2, 2, 'commercial', D, (x, y) => CE.resolve(e, x, y, 'desert')).ok === false; })());
+const eb2 = CE.makeEdits(); CE.buildBig(eb2, 8, 8, 2, 2, 'casino', D, curDesert);
+const backb = CE.parse(CE.serialize(eb2));
+ok('big buildings survive the save round-trip (span carried, not just the lots)',
+  CE.spans(backb).length === 1 && CE.spanAt(backb, 9, 9) && CE.spanAt(backb, 9, 9).type === 'casino');
+ok('a pre-4-lot save (no spans key) still parses clean',
+  (() => { const legacy = CE.parse('{"v":1,"cells":{"2,2":"desert"}}'); return CE.count(legacy) === 1 && CE.spans(legacy).length === 0; })());
+
 // 5. category law on the live enum
 let catOk = true;
 for (const k of Object.keys(D)) {

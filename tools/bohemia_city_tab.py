@@ -60,38 +60,62 @@ function draw(){
   var x0=Math.max(0,Math.floor(px-w/Z/2)), x1=Math.min(N-1,Math.ceil(px+w/Z/2));
   var y0=Math.max(0,Math.floor(py-h/Z/2)), y1=Math.min(N-1,Math.ceil(py+h/Z/2));
   for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+    if(CE.spanAt(edits,x,y)) continue;   // big-building lots draw as one mass below, not per-cell
     var c=COL[CE.cat(distAt(x,y))];
     var g=(hsh(x,y)%17)-8;
     ctx.fillStyle='rgb('+Math.max(0,Math.min(255,c[0]+g))+','+Math.max(0,Math.min(255,c[1]+g))+','+Math.max(0,Math.min(255,c[2]+g))+')';
     ctx.fillRect(Math.round((x-px)*Z+w/2), Math.round((y-py)*Z+h/2), Math.ceil(Z), Math.ceil(Z));
   }
+  // BIG BUILDINGS (4-lot masses): one building across its whole footprint, so a
+  // 2x2 reads as ONE mass on the aerial, never four separate tiles.
+  var sp=CE.spans(edits);
+  for(var i=0;i<sp.length;i++){ var s=sp[i];
+    if(s.ax+s.w<x0||s.ax>x1||s.ay+s.h<y0||s.ay>y1) continue;
+    var SX=Math.round((s.ax-px)*Z+w/2), SY=Math.round((s.ay-py)*Z+h/2);
+    var SW=Math.ceil(s.w*Z), SH=Math.ceil(s.h*Z);
+    ctx.fillStyle='rgba(20,17,14,0.5)'; ctx.fillRect(SX+2,SY+3,SW,SH);        // dropped shadow = it stands up
+    ctx.fillStyle='#6f5a3c'; ctx.fillRect(SX,SY,SW,SH);                       // structure mass
+    ctx.fillStyle='#8a7048'; ctx.fillRect(SX+Math.ceil(Z*0.18),SY+Math.ceil(Z*0.18),SW-Math.ceil(Z*0.36),SH-Math.ceil(Z*0.36)); // lit roof
+    ctx.strokeStyle='#241d14'; ctx.lineWidth=Math.max(1,Z*0.12); ctx.strokeRect(SX,SY,SW,SH);
+  }
   if(sel){
+    var ss=CE.spanAt(edits,sel[0],sel[1]);         // highlight the WHOLE mass if the tap landed on a big building
+    var hx=ss?ss.ax:sel[0], hy=ss?ss.ay:sel[1], hw=ss?ss.w:1, hh=ss?ss.h:1;
     ctx.strokeStyle='#f0cd78'; ctx.lineWidth=2;
-    ctx.strokeRect(Math.round((sel[0]-px)*Z+w/2), Math.round((sel[1]-py)*Z+h/2), Math.ceil(Z), Math.ceil(Z));
+    ctx.strokeRect(Math.round((hx-px)*Z+w/2), Math.round((hy-py)*Z+h/2), Math.ceil(hw*Z), Math.ceil(hh*Z));
   }
 }
 function refreshHUD(){
   var n=CE.count(edits);
   var tail=n?(' · '+n+' edit'+(n>1?'s':'')+' on this device'):'';
   if(sel){ var d=distAt(sel[0],sel[1]), k=CE.cat(d);
-    HUD.textContent='('+sel[0]+','+sel[1]+') '+d.toUpperCase()+' - '+(k==='sand'?'buildable plot':(d==='desert'?'empty desert (buildable land)':'skeleton: '+k))+tail;
+    var sp=CE.spanAt(edits,sel[0],sel[1]);
+    var label = sp ? (d.toUpperCase()+' - big building ('+sp.w+'x'+sp.h+', '+(sp.w*sp.h)+' lots)')
+      : (d.toUpperCase()+' - '+(k==='sand'?'buildable plot':(d==='desert'?'empty desert (buildable land)':'skeleton: '+k)));
+    HUD.textContent='('+sel[0]+','+sel[1]+') '+label+tail;
     ACT.innerHTML='';
     if(CE.isSkeleton(d)){ ACT.innerHTML='<span style="font:11px sans-serif;color:#8f8770">the skeleton is sacred - streets, water, rail and mountains cannot be touched</span>'; }
     else if(d!=='desert'){
-      var b=document.createElement('button'); b.textContent='✕ DEMOLISH TO DESERT';
+      var b=document.createElement('button'); b.textContent= sp?('✕ DEMOLISH THE WHOLE BUILDING'):'✕ DEMOLISH TO DESERT';
       b.style.cssText='padding:8px 12px;border-radius:8px;background:#8c3f3f;color:#fff;border:0';
       b.onclick=function(){ var r=CE.demolish(edits,sel[0],sel[1],d);
         if(r.ok){ persist(); refreshHUD(); draw(); } };
       ACT.appendChild(b);
     } else {
       var s=document.createElement('select');
-      s.style.cssText='padding:8px;border-radius:8px;background:#111;color:#ddd;border:1px solid #555;max-width:46%';
+      s.style.cssText='padding:8px;border-radius:8px;background:#111;color:#ddd;border:1px solid #555;max-width:40%';
       BUILDABLE.forEach(function(t){ var o=document.createElement('option'); o.value=t; o.textContent=t.toUpperCase(); s.appendChild(o); });
       var b2=document.createElement('button'); b2.textContent='⚒ BUILD';
-      b2.style.cssText='padding:8px 12px;border-radius:8px;background:#3f8c3f;color:#fff;border:0;margin-left:6px';
+      b2.style.cssText='padding:8px 10px;border-radius:8px;background:#3f8c3f;color:#fff;border:0;margin-left:6px';
       b2.onclick=function(){ var r=CE.build(edits,sel[0],sel[1],distAt(sel[0],sel[1]),s.value,BohemiaOvermap.DISTRICT);
         if(r.ok){ persist(); refreshHUD(); draw(); } };
-      ACT.appendChild(s); ACT.appendChild(b2);
+      // BUILD BIG (Paolo 7/18: a building can span 4 lots) - one 2x2 mass from here, extending right+down
+      var b3=document.createElement('button'); b3.textContent='⛭ BUILD BIG 2×2';
+      b3.style.cssText='padding:8px 10px;border-radius:8px;background:#2f6f8c;color:#fff;border:0;margin-left:6px';
+      b3.onclick=function(){ var r=CE.buildBig(edits,sel[0],sel[1],2,2,s.value,BohemiaOvermap.DISTRICT,distAt);
+        if(r.ok){ persist(); refreshHUD(); draw(); }
+        else { HUD.textContent='cannot build big here: '+r.why+' (needs a clear 2x2 of empty desert down-right)'; } };
+      ACT.appendChild(s); ACT.appendChild(b2); ACT.appendChild(b3);
     }
   } else {
     HUD.textContent='The valley. Skeleton draws as itself; every buildable plot is desert until grown on. Tap a plot to demolish it to desert or build on empty desert. Drag to pan, pinch or wheel to zoom.'+tail;
