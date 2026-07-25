@@ -572,7 +572,7 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   // v54: the MOBILITY TOOLKIT -- stamina spine + suppress + hand-peek + dash + vault
   ok('V54 STAMINA SPINE: STAM_MAX=3, full at fight start, +1 regenerated at the turn-end choke, shown as pips -- a stamina action does not end the turn',
     demo.includes('const STAM_MAX=3;') &&
-    demo.includes('G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; updStam();') &&
+    demo.includes('G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; updStam();') &&
     demo.includes('G.stam=Math.min(STAM_MAX,(G.stam||0)+1); updStam();') &&
     demo.includes("function spendStam(n){ if((G.stam||0)<n)return false;"));
   ok('V54 SUPPRESS: baked into peeking()/firing() (a suppressed head reads not-out), doSuppress spends 1 and pins out/coverable enemies, no turn end (V56: ~2 beats)',
@@ -617,10 +617,21 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   ok('V56 DASH AIMABLE: doDash arms and you tap a ring direction (doMove routes an armed dash to doDashMove); no more auto-placed destination; dashArm resets each fight',
     demo.includes('if(G.dashArm){ G.dashArm=false;') &&
     demo.includes('function doDashMove(d){') &&
-    demo.includes('G.dashArm=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56'));
+    demo.includes('G.dashArm=false; G._oneStreak=0; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56'));
   ok('V56 SUPPRESS CLARITY: the pin lasts ~2 beats and the readout says POP NOW so the window is usable',
     demo.includes('e._suppr=now+2200;') &&
     demo.includes('down — POP NOW while they are pinned'));
+  // v57: coordinate the pop-out button to the downbeat (the beat the bass doubles on), + on-the-one reward
+  ok('V57 ON THE ONE: the pop-out button breathes HARD on beat one of the bar (soft on 2-4)',
+    demo.includes("const _bn=beatNow(), _bp=_bn%1, _one=(Math.floor(_bn)%4===0)") &&
+    demo.includes("const amp = _one ? (green?0.22:0.14) : (green?0.06:0.03);") &&
+    demo.includes("G._onePop=false;   /* V57: the downbeat bonus is per-engagement */"));
+  ok('V58 ON-BEAT STREAK: on-beat pops COMPOUND (1,2,3...) shown as ON THE ONE xN, an off-beat pop breaks it, the dial reward grows 12%->30%, fresh fight resets',
+    demo.includes("const _obn=beatNow()%4, _onOne=(_obn<0.25||_obn>3.75);") &&
+    demo.includes("G._oneStreak=(G._oneStreak||0)+1; showVerd('ON THE ONE'+(G._oneStreak>1?' x'+G._oneStreak:'')") &&
+    demo.includes("else { G._onePop=false; G._oneStreak=0; }") &&
+    demo.includes("*(1+(G._onePop?Math.min(0.30,0.12+(Math.max(1,G._oneStreak||1)-1)*0.06):0));") &&
+    demo.includes("G._oneStreak=0; updStam();"));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',
