@@ -8,6 +8,25 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## THE PAOLO TASTE CANON LANDED (7/25, taste-canon session) — merged to main
+Built the thing no lane had: laws/BOHEMIA_PAOLO_TASTE_CANON.md, Paolo's flavor
+distilled from every recorded verdict (records/), the graveyard + post-mortems,
+the reaction-born laws, and quoted reactions in CLAUDE.md/handoff/laws (swept by
+six parallel readers). Organized by category (buildings, districts, clothing,
+music, animation, props, UI copy) with CITED NEVERs, CITED LIKES, and honest
+UNKNOWN gaps; newest ruling wins. tools/bohemia_taste_filter.py is a pre-judge
+KILL pass (flat side-on, purple outside the Amalgamation, black outline,
+tan-ratio, recolor-as-shape, pavement-dominant, em dash / cache-buster / .json,
+graveyard reuse) that reuses the purity allowlist + graveyard registry; it KILLS,
+never APPROVES, survivors still need Paolo's real thumbs. All 7 standing factories
+document a TASTE CHECK. gates/taste_gate.py (registered, gate TASTE) locks it:
+canon exists, every NEVER/LIKE cites a source, factories carry the TASTE CHECK,
+filter self-test passes. Full suite green. NOTE: this is tooling/canon, no
+alpha-visible change, so no new build to view.
+NOTE for the RUN lane (paused, safe on branch claude/connected-run): main's
+bohemia_loop.js is now BQ/BQRT-wired with ctx.quests reconciled in — the earlier
+loop-reconciliation worry is being handled on main by parallel sessions.
+
 ## MAP APP FIXED — "LOOKS LIKE DOG SHIT" WAS MY BUG FROM THE LAST ENTRY (7/25,
 ## world-model session, Paolo: "In the Phone app, the map itself looks kind of
 ## like dog shit, bro")
