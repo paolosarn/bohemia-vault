@@ -4187,6 +4187,31 @@ def patch57(demo):
         "  G.stam=Math.min(STAM_MAX,(G.stam||0)+1); updStam();   /* V54: a pip back each turn */\n  G._onePop=false;   /* V57: the downbeat bonus is per-engagement */",
         'v57-onepop-reset')
 
+def patch58(demo):
+    """v58 (Paolo 7/24, "why not both?"): the green window is the TACTICAL
+    gate (when it's safe to pop); the on-beat pop is the RHYTHM skill on top.
+    They layer -- so make the rhythm half BUILD. Consecutive on-the-downbeat
+    pops stack an ON-BEAT STREAK that grows the dial reward (12% -> 30% cap),
+    shown as ON THE ONE x2/x3. Popping OFF the downbeat breaks the streak.
+    Green still gates safety; the beat still rewards timing; now the timing
+    COMPOUNDS. Both, stacked."""
+    if 'V58 ON-BEAT STREAK' in demo:
+        print('v58 already applied, skipping')
+        return demo
+
+    demo = sub1(demo,
+        "  { const _obn=beatNow()%4; G._onePop=(_obn<0.25||_obn>3.75); if(G._onePop)showVerd('ON THE ONE','#8fe89a'); }   /* V57 ON THE ONE: popped on the downbeat -> the dial opens up (rhythm reward) */",
+        "  { const _obn=beatNow()%4, _onOne=(_obn<0.25||_obn>3.75);   /* V58 ON-BEAT STREAK: on-beat pops COMPOUND, an off-beat pop breaks the run */\n    if(_onOne){ G._onePop=true; G._oneStreak=(G._oneStreak||0)+1; showVerd('ON THE ONE'+(G._oneStreak>1?' x'+G._oneStreak:''),'#8fe89a'); if(G._oneStreak>1&&typeof sndGreen==='function')try{sndGreen();}catch(_e){} }\n    else { G._onePop=false; G._oneStreak=0; } }",
+        'v58-onebeat-streak')
+    demo = sub1(demo,
+        "*(1+(G._onePop?0.12:0));   /* V39 STREAK MOMENTUM ... V57 ON THE ONE: popping on the downbeat widens the dial 12% */",
+        "*(1+(G._onePop?Math.min(0.30,0.12+(Math.max(1,G._oneStreak||1)-1)*0.06):0));   /* V39 STREAK MOMENTUM ... V57/58 ON THE ONE: on-beat pops widen the dial 12%, +6% per streak, capped 30% */",
+        'v58-streak-reward')
+    demo = sub1(demo,
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash */",
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak */",
+        'v58-streak-reset')
+
     return demo
 
 
@@ -4196,7 +4221,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
