@@ -14,6 +14,11 @@ research partner. He DECIDES, you PRODUCE.
 - ONE question max per response, bolded. He answers from farthest-back first.
 - When he corrects something: fix it immediately, root cause, move on.
 - Ship A LOT per turn. Small timid turns are a standing complaint.
+- END EVERY RESPONSE with a TWO-SENTENCE plain-English bottom line (Paolo 7/25,
+  LOCKED): sentence 1 = what you just did, sentence 2 = what he should do with it
+  and why it matters. No jargon, not a big deal, just those two sentences at the
+  very end, every time. (The play link, when one ships, still goes on its own
+  last line after.)
 
 ## THE LAWS THAT GOVERN EVERYTHING (full text in /laws)
 - FACTORY LAW: every system is a mass-production factory: typed spec, generator,
