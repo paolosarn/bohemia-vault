@@ -8,6 +8,38 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## MAP APP FIXED — "LOOKS LIKE DOG SHIT" WAS MY BUG FROM THE LAST ENTRY (7/25,
+## world-model session, Paolo: "In the Phone app, the map itself looks kind of
+## like dog shit, bro")
+Direct consequence of wiring the real world model into the MAP app (previous
+entry, same session): the real `wm.districts` is one entry per individual
+building LOT (3709 of them on this seed), but drawMap() was written for the
+old abstract system's tiny curated handful (~10-30) of notable-location pins.
+Two places that assumption broke:
+- Per-district "signal glow" (a radial gradient per district) x3709 washed the
+  whole canvas green. Removed — glow is now strip + real hubs only (sparse,
+  meaningful), never per-building-lot.
+- Every district drawn as a bold 6.5px outlined square at ~40% grid density
+  merged into one solid red blob (no legible map, just red mud with a black-line
+  mesh from the strokes). Now: 1.3px no-stroke low-alpha (.5) dots — reads as
+  ground TEXTURE, not individual pins, which is the right register for
+  thousands of real lots on a phone-sized canvas.
+- Also swapped the color key from `d.texture` (never real — 'recovering'/
+  'modern' was old-system flavor with no equivalent on real districts) to
+  `d.zone==='residential'` (real data every district already carries) so the
+  green/red split in the legend is still honest.
+Verified visually (Playwright screenshot, not just data-in-console-no-errors
+like the prior entry): now reads as an actual GPS-style map — visible Strip
+corridor, green/red city texture, dark mountain-border corners, dam/quest
+landmarks legible. Full gate suite green (including CURRENT SLICE). Stamp:
+BUILD 7/25e.
+NEXT SESSION: same d.zone-not-d.texture gap as before still applies to the
+hardcoded 3-item legend text (Strip/apocalypse/recovering) — it happens to
+still read true with the 2-color zone mapping, but if zone categories grow
+beyond a residential/everything-else split later, the legend text needs a
+matching update. wm.hubs/wm.routes are still empty (undefined "what counts as
+a hub" on the real valley) — Paolo's call if he wants those back.
+
 ## WALK-THIS-GAME REDIRECT, ALL THREE STEPS NOW SHIPPED (7/25, LIFE+CITY
 ## session, branch claude/bohemia-life-session-9fbnyj). Paolo: "I'm about to
 ## actually WALK this game, so the street-level experience is the product now."
