@@ -1,0 +1,97 @@
+BOHEMIA MARATHON COOK — WAVE 3: THE WOMAN RIG (v1 CANDIDATE)
+==============================================================================
+Part of the marathon cook (Paolo 7/25, "The WOMAN RIG: ruled and locked
+(laws/BOHEMIA_ADDENDUM_WOMAN_RIG_7_21_26.md), the pose functions are
+skeleton-relative, build the full carryover... Painted regions SACROSANCT,
+never reshape").
+
+THE RULING, re-read in full before touching anything: Paolo does not paint
+the female rig -- Claude produces her as a CANDIDATE through the standard
+verdict pipeline (thumbs, not auto-canon). The male paint stays sacrosanct:
+the female body is DERIVED via a documented, regeneratable TRANSFORM, never
+hand-repainted. Timing was his call ("we don't even have to do it now") --
+the marathon's own menu is what activates it this turn.
+
+THE HARD TECHNICAL QUESTION, answered by direct code read before writing
+anything: seg() (the bone transform every pose/animation runs through) is
+explicitly ANISOTROPIC -- "WIDTH LAW (Paolo 7/2/26): the perpendicular axis
+NEVER scales (width never changes)." This means feeding a different
+skeleton through the EXISTING skinner can restretch bone LENGTHS but can
+NEVER change torso WIDTH -- the addendum's own build plan (narrower
+shoulders, waist taper, wider hips) is architecturally impossible through
+skeleton changes alone. It requires reshaping the PAINTED REST-SPACE PIXELS
+themselves before they ever reach the skinner. Also confirmed by direct
+code read: the body's actual RGB color is never stored per-pixel at all --
+BAKED.layers[dir][partId] is just an array of PIXEL INDICES (which part
+each rest-space pixel belongs to); color comes procedurally from
+skinRampFor()+bshade at render time, keyed off part id + skinTone. This
+made the transform tractable: no texture to preserve, only the WHICH-PART-
+OWNS-THIS-PIXEL index sets need reshaping.
+
+THE TRANSFORM (documented, regeneratable, per the addendum's own spec):
+for each of the 8 directions, every torso (part 4) pixel at (x,y) is
+remapped to x' = round(cx + (x-cx)*scale(t)), where cx = that direction's
+own waC (waist-center) skeleton joint x, and t = the pixel's normalized
+position from the torso's top row (shoulder, t=0) to its bottom row (hip,
+t=1). scale(t) is a 4-point piecewise-linear profile taken straight from
+the addendum's build plan: shoulder 0.82 (narrower), chest 0.92 (adjusted),
+waist 0.72 (a real taper -- the tightest point), hip 1.18 (wider). The
+shoulder/arm chain (parts 5+7 for the left arm, 6+8 for the right, plus
+the shL/elL/handL and shR/elR/handR skeleton joints in both BAKED-shape
+skeleton AND pose) is rigidly translated by the same shoulder-row delta so
+the arms reattach at the new torso edge with no seam -- deltas came out
+tiny (0 to +-1px per direction, since the profile at t=0 is a modest 0.82).
+Nothing else moves: same 56px frame, same skeleton joint SET, same part
+ids, same pose-delta clip functions (they're skeleton-relative, confirmed
+by an earlier direct read of applyPose() -- rotations/translations/
+compression fractions, nothing hardcoded to an absolute pixel).
+
+WIRING: BODY_RIGS gained FEMALE:1. rebuildFromRig() (the ONE PACKAGE LAW
+function -- single source of truth for RIG/exp/SKINNERS/REST_GRID) now
+reads bakedFor(G.bodyRig) instead of a hardcoded BAKED, so it can source
+from either the male paint (BAKED, still the only thing the rig tool ever
+edits) or the derived FEMALE_BAKED. The CHARACTER tab's BODY row picker
+calls rebuildFromRig() on click so switching bodies actually re-skins
+everything live, not just a label change.
+
+VERIFIED LIVE, not just gate numbers: headless Playwright screenshots of
+the real CHARACTER tab canvas, bare-chested (no shirt, so the raw
+silhouette is honest), MALE vs FEMALE side by side -- a real, visible
+hourglass difference: narrower shoulders, a genuine waist curve inward,
+flared hips, no gap or seam at the shoulder/arm join. All 8 directions
+screenshotted with a canon jacket equipped -- every facing renders clean,
+no missing limbs, no holes, arms attach correctly everywhere.
+
+GATE (FACTORY LAW, new machinery ships its own gate): gates/
+woman_rig_gate.js, 14 checks, wired into gates/bohemia_gates.py --
+FEMALE_BAKED present, BODY_RIGS.FEMALE wired end to end (picker ->
+rebuildFromRig -> bakedFor), all 8 directions carry the complete 12-part
+set with nothing emptied, same skeleton joint set as the male, every
+direction's shoulders no wider / hips no narrower than the male (the
+addendum silhouette, machine-locked so a future edit can't flatten her
+back into a recolor), at least one direction shows a real waist taper, the
+shoulder joints sit at the reshaped torso edge (no floating seam), and a
+representative sweep of canon garment generators (top/pants/coat/shoes/
+poncho/gear/bag/apron/coverall/cape/hat/acc, including this session's own
+new shapes) render on the FEMALE part-id grid without error -- the
+FEMALE-RIG GUARANTEE the addendum promised (wardrobe carries for free)
+holds.
+
+SCOPE, HONEST: this is v1 exactly as the addendum's own build plan phases
+it -- "derived silhouette... same skeleton joints... generated per
+direction... then hand-tuned only via Paolo's notes." Shipped as a
+CANDIDATE (BODY_RIGS.FEMALE, picker labeled "candidate v1, awaiting
+thumbs"), NOT claimed canon -- only Paolo can canonize her, per the
+addendum's own verdict-pipeline language. Not yet done, left for whenever
+he points at it next: hair defaults for the female silhouette, a dedicated
+judge surface (the addendum calls for "a BODY section in the wardrobe/anim
+flow... full 8 facings, through the approved animations, wearing canon
+clothes"), and any hand-tuning from his notes once he actually looks at
+her. Interior/exterior contract law does not apply here (that is a
+DISTRICT law, buildings only) -- noted so it is not mistaken for a missed
+gate.
+
+Gates: gates/woman_rig_gate.js 14/14 (new, wired into bohemia_gates.py).
+Full suite green except the pre-existing CITY TAB failure (unrelated
+system, already broken on main before this session touched anything).
+Stamp: BUILD 7/25p.

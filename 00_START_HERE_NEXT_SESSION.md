@@ -8,6 +8,61 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## MARATHON WAVE 3 SHIPPED — THE WOMAN RIG, v1 CANDIDATE (7/25, same session,
+## continuing the marathon cook below)
+The biggest, riskiest item on the menu. Read laws/
+BOHEMIA_ADDENDUM_WOMAN_RIG_7_21_26.md in full first: Paolo does not paint
+her, Claude produces a CANDIDATE through the standard verdict pipeline
+(thumbs, not auto-canon), male paint stays sacrosanct, she is DERIVED via a
+documented regeneratable transform.
+Confirmed by direct code read (not the earlier research agent's summary --
+re-verified myself since it gates the whole approach): seg()'s WIDTH LAW
+(Paolo 7/2/26) makes the bone transform anisotropic -- width never scales
+through the skinner, no matter what skeleton you feed it. So "narrower
+shoulders, waist taper, wider hips" (the addendum's own build plan) is
+architecturally impossible via a new skeleton alone; it needed a real pixel
+-region reshape of the painted rest-space layers before they hit the
+skinner. Also confirmed: body color is procedural (skinRampFor + bshade
+off part-id + skinTone) -- BAKED.layers[dir][part] is just pixel INDICES,
+no RGB texture to preserve, which is what made the transform tractable in
+one turn.
+Built: a per-row width-transform on the torso (part 4) only, profile
+0.82(shoulder)/0.92(chest)/0.72(waist)/1.18(hip) relative to each
+direction's own waC.x, all 8 directions. Shoulder/arm chain (parts 5+7,
+6+8, plus shL/elL/handL and shR/elR/handR joints in skeleton AND pose)
+rigidly shifted by the same shoulder-row delta so arms reattach with no
+seam (deltas came out 0 to +-1px). BODY_RIGS.FEMALE wired end to end:
+rebuildFromRig() now sources bakedFor(G.bodyRig) instead of a hardcoded
+BAKED, and the CHARACTER tab BODY picker calls rebuildFromRig() on click.
+Verified LIVE (not just gate math): headless Playwright screenshot of the
+real CHARACTER tab canvas, bare-chested MALE vs FEMALE side by side -- a
+real, visible hourglass difference, no seam/gap at the shoulders. All 8
+directions screenshotted with a jacket on, all clean.
+New gate: gates/woman_rig_gate.js (14 checks, wired into bohemia_gates.py)
+-- part-id completeness per direction, the addendum silhouette machine-
+locked (shoulders narrower/hips wider than male, every direction), the
+seam check, and a representative sweep of canon garment generators
+rendering on her without error (the FEMALE-RIG GUARANTEE holds, zero new
+clothing code needed).
+SCOPE, honest: this is v1 exactly as the addendum phases it (derived
+silhouette candidate, hand-tuned later via his notes). NOT claimed canon --
+picker labeled "candidate v1, awaiting thumbs." Not done yet: hair
+defaults for her, the dedicated judge surface (full 8 facings through
+approved anim clips wearing canon clothes) the addendum calls for, any
+hand-tuning once Paolo actually looks at her.
+Full record: records/BOHEMIA_MARATHON_WAVE3_WOMAN_RIG_7_25_26.txt. Full
+suite green except the pre-existing CITY TAB failure (unrelated system).
+Stamp: BUILD 7/25p.
+NEXT: marathon menu items 1-3 (clothing volume, woman rig, music volume)
+are now all shipped in some form. District hero volume (item 4) was
+explicitly skipped this session (other parallel sessions are actively
+shipping that exact work -- see the ONE-SYSTEM-ONE-SESSION note further
+below). THE ENDING is still pending: one consolidated judge surface
+stacking everything from this marathon (new clothing, the woman rig
+candidate, new songs) with thumbs/comments/sun-mode/export, per Paolo's
+explicit closing spec ("I come back, rule the whole thing in one
+sitting"). Not built yet -- start there if resuming this marathon.
+
 ## MARATHON WAVE 2 SHIPPED — WARDROBE VOLUME, 29 ITEMS + 3 NEW SHAPES (7/25,
 ## same session, continuing the marathon cook below)
 20 colorway-filler items (2nd colorway on every under-served genGear/genBag/
