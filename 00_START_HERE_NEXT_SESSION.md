@@ -8,6 +8,41 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## WOMAN RIG v1 KILLED, v2 REBUILT (7/25, same session -- Paolo: "its dogshit
+## and doesnt look like a female body at all")
+He was right and it was not just taste -- THREE REAL DEFECTS:
+(1) THE SHELF: v1 reshaped only the torso, but in this rig the HIPS ARE THE
+LEG TOPS (parts 9/10), which v1 left fully male -- so the flare shelved out
+over an unchanged male lower body.
+(2) THE OCCLUSION: v1 put the flare at rows 31-34, but the arms hang 17-34
+and hands sit at 34, so head-on the outer silhouette in that entire band IS
+THE ARMS. The one female cue was invisible. Anything below row 35 is seen;
+anything between 17 and 34 is not.
+(3) A COVERAGE BUG the gate caught, not the eye: the source parts genuinely
+OVERLAP (torso and both legs claim the same hip-row pixels, draw order
+resolves it), so collapsing a row into one {x:part} map let the legs clobber
+the torso and THE TORSO LOST ITS WHOLE BOTTOM ROW on S/E/N/W. Garments key
+off part 4 -- that was real, not cosmetic. Fix: per-part membership, shared
+row EXTENTS only.
+v2: torso+legs reshaped as one continuous silhouette, flare moved BELOW the
+hands, hard waist pinch (the best head-on cue -- it opens a visible gap
+against the hanging arms), and DIRECTION-AWARE front-edge BUST + back-edge
+GLUTE on the 6 facings with a readable depth axis (v1 had neither). Arms are
+NOT thinned and shoulders barely narrow -- an earlier pass did both and read
+as a CHILD, because shrinking uniformly is scaling, not feminising.
+Now a real checked-in tool: tools/bohemia_female_rig_transform.py (--inject),
+every control point named and tunable at the top; the gate asserts it exists
+so shipped data can never drift from a spec nobody can rerun.
+HONEST CEILING, [PENDING Paolo]: after four visual passes on the real render
+surface v2 is clearly better and the bugs are fixed, but width-tuning a 56px
+male body with a featureless box torso and arm-occluded sides has a low
+ceiling -- it reads as a slim figure with a waist and hips, not unmistakably
+a woman. The capping constraint is the addendum's own "derive from the male
+paint by transform" clause. Lifting it (letting her be AUTHORED as her own
+painted 8-direction body -- still Claude producing her, not Paolo painting
+her) is canon-level and is HIS call. Do NOT lift it unilaterally.
+Gate: woman_rig_gate.js 15/15. Stamp: BUILD 7/25r.
+
 ## VERDICT: V-NECK TEES GRAVEYARDED (7/25, same session, right after wave 3
 ## shipped -- Paolo looked at the live build and sent a screenshot)
 Paolo: "Delete these terrible" (screenshot of the CLOTHES tab pointing at

@@ -95,3 +95,65 @@ Gates: gates/woman_rig_gate.js 14/14 (new, wired into bohemia_gates.py).
 Full suite green except the pre-existing CITY TAB failure (unrelated
 system, already broken on main before this session touched anything).
 Stamp: BUILD 7/25p.
+
+
+==============================================================================
+v2 REBUILD (7/25/26, same day) — PAOLO KILLED v1 ON SIGHT
+==============================================================================
+Paolo, looking at the live build: "What if i told u its dogshit and doesnt
+look like a female body at all." He was right. Rebuilt from scratch, and
+THREE REAL DEFECTS came out of it -- this was not just a taste miss:
+
+1. THE SHELF. v1 reshaped ONLY the torso (part 4). But in this rig the HIPS
+   ARE THE LEG TOPS (parts 9/10 rows 32-38), which v1 left 100% male. So the
+   "wider hips" only widened the torso's bottom two rows and then snapped back
+   to an unchanged male lower body -- a shelf, not a hip.
+2. THE OCCLUSION. v1 put its hip flare at rows 31-34. The arms hang at rows
+   17-34 and the hands sit at 34. Head-on, the outer silhouette in that whole
+   band IS THE ARMS -- so the single female cue v1 had was completely hidden
+   behind them in every arms-down pose. Nothing you do to torso width between
+   rows 17 and 34 is visible from S or N. The flare has to live BELOW the
+   hands (row 35+) to be seen at all.
+3. THE COVERAGE BUG (caught by the gate, not by eye). The parts genuinely
+   OVERLAP in the source data -- on the hip row the torso and both legs claim
+   the same pixels and draw order resolves it at render time. The first rebuild
+   collapsed each row into one {x: part} map, so the legs clobbered the torso
+   and THE TORSO SILENTLY LOST ITS ENTIRE BOTTOM ROW on S/E/N/W. Garments key
+   off part 4, so that was a real garment-coverage bug, not a cosmetic one.
+   Fixed by tracking membership per part and sharing only the row EXTENTS.
+
+WHAT v2 DOES DIFFERENTLY:
+ - reshapes torso AND both legs as one continuous silhouette, rows 16->48
+ - puts the hip/thigh flare at rows 35-42, BELOW the hands, where it is seen
+ - hard waist pinch (0.66) -- the cue that reads best head-on, because it
+   opens a visible gap between the torso and the hanging arms
+ - DIRECTION-AWARE: on profiles and diagonals the depth axis is on screen, so
+   it adds a real front-edge BUST bulge and a back-edge GLUTE bulge. v1 had
+   neither, and these are the strongest cues available on those 6 facings.
+   Front side is detected from the face centroid vs the torso centroid, so it
+   is correct per direction without hardcoding.
+ - does NOT thin the arms and barely narrows the shoulders. An earlier pass
+   did both and the result read as a SMALLER PERSON (a child), not a woman --
+   shrinking everything uniformly is not feminising, it is just scaling.
+
+NOW A REAL TOOL: the derivation lives at tools/bohemia_female_rig_transform.py
+(`--inject` writes FEMALE_BAKED straight into the alpha), with every control
+point named and tunable at the top of the file. That satisfies the addendum's
+own requirement -- "a TRANSFORM with a spec, so it can be regenerated, tuned
+by his notes, and gated" -- which the v1 scratch script did not. The gate now
+asserts the tool is checked in, so the shipped data can never drift from a
+spec nobody can re-run.
+
+HONEST CEILING (flagged for Paolo, not worked around): after four visual
+passes on the REAL render surface, v2 is clearly better than v1 and the bugs
+are genuinely fixed, but width-tuning a 56px male body whose torso is a
+featureless box and whose sides are occluded by hanging arms has a low
+ceiling. It reads as a slim figure with a waist and hips; it does not read as
+UNMISTAKABLY a woman. The constraint doing the capping is the addendum's own
+"derive her from the male paint by transform" clause. Lifting that -- letting
+her be authored as her own painted 8-direction body, which is still Claude
+producing her, not Paolo painting her -- is a CANON-LEVEL change and is
+[PENDING, Paolo's call]. Do not lift it unilaterally.
+
+Gate: gates/woman_rig_gate.js 15/15. Full suite green except the pre-existing
+CITY TAB failure. Stamp: BUILD 7/25r.

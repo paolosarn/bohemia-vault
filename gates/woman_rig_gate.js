@@ -30,6 +30,11 @@ const bakedStr = grabConst('BAKED'), femaleStr = grabConst('FEMALE_BAKED');
 ok('BAKED (male, painted) present', !!bakedStr);
 ok('FEMALE_BAKED (derived candidate) present', !!femaleStr);
 ok('BODY_RIGS carries FEMALE', /const BODY_RIGS=\{MALE:1,FEMALE:1\}/.test(src));
+// REGENERATABLE-BY-SPEC (the addendum: "a TRANSFORM with a spec, so it can be
+// regenerated, tuned by his notes, and gated"). The shipped FEMALE_BAKED must
+// come from a real checked-in tool, not a one-off scratch script nobody can rerun.
+ok('the derivation tool is checked in (tools/bohemia_female_rig_transform.py)',
+  fs.existsSync(path.join(__dirname, '../tools/bohemia_female_rig_transform.py')));
 ok('the body picker rebuilds from the rig on switch (rebuildFromRig wired to the click)', /G\.bodyRig=rn;rebuildFromRig\(\);/.test(src));
 ok('rebuildFromRig sources from G.bodyRig, not hardcoded to the male paint', /const src=bakedFor\(G\.bodyRig\);/.test(src));
 
