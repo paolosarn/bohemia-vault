@@ -572,7 +572,7 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   // v54: the MOBILITY TOOLKIT -- stamina spine + suppress + hand-peek + dash + vault
   ok('V54 STAMINA SPINE: STAM_MAX=3, full at fight start, +1 regenerated at the turn-end choke, shown as pips -- a stamina action does not end the turn',
     demo.includes('const STAM_MAX=3;') &&
-    demo.includes('G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; G._endSent=false; updStam();') &&
+    demo.includes('G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; G._endSent=false; G.grenade=null; G._grenadeBlast=null; updStam();') &&
     demo.includes('G.stam=Math.min(STAM_MAX,(G.stam||0)+1); updStam();') &&
     demo.includes("function spendStam(n){ if((G.stam||0)<n)return false;"));
   ok('V54 SUPPRESS: baked into peeking()/firing() (a suppressed head reads not-out), doSuppress spends 1 and pins out/coverable enemies, no turn end (V56: ~2 beats)',
@@ -617,7 +617,7 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   ok('V56 DASH AIMABLE: doDash arms and you tap a ring direction (doMove routes an armed dash to doDashMove); no more auto-placed destination; dashArm resets each fight',
     demo.includes('if(G.dashArm){ G.dashArm=false;') &&
     demo.includes('function doDashMove(d){') &&
-    demo.includes('G.dashArm=false; G._oneStreak=0; G._endSent=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56'));
+    demo.includes('G.dashArm=false; G._oneStreak=0; G._endSent=false; G.grenade=null; G._grenadeBlast=null; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56'));
   ok('V56 SUPPRESS CLARITY: the pin lasts ~2 beats and the readout says POP NOW so the window is usable',
     demo.includes('e._suppr=now+2200;') &&
     demo.includes('down — POP NOW while they are pinned'));
@@ -631,7 +631,7 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes("G._oneStreak=(G._oneStreak||0)+1; showVerd('ON THE ONE'+(G._oneStreak>1?' x'+G._oneStreak:'')") &&
     demo.includes("else { G._onePop=false; G._oneStreak=0; }") &&
     demo.includes("*(1+(G._onePop?Math.min(0.30,0.12+(Math.max(1,G._oneStreak||1)-1)*0.06):0));") &&
-    demo.includes("G._oneStreak=0; G._endSent=false; updStam();"));
+    demo.includes("G._oneStreak=0; G._endSent=false; G.grenade=null; G._grenadeBlast=null; updStam();"));
   // v59: the RUN HANDOFF -- BOHEMIA_ENCOUNTER clean-slates, BOHEMIA_COMBAT_END reports the outcome, one send per fight
   ok('V59 RUN HANDOFF enter: BOHEMIA_ENCOUNTER clean-slates every fight (no state/corpse leak), applies optional playerHP + roster, reports errors on the bus',
     demo.includes('V59 RUN HANDOFF: a fresh encounter is a CLEAN SLATE') &&
@@ -646,6 +646,21 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes("type:'BOHEMIA_COMBAT_END',victory:!!win,result:win?'win':'loss',kills:o.dead,dead:o.dead,spared:o.spared,fled:o.fled,fates:o.fates") &&
     demo.includes('sendCombatEnd(true);   /* V59 RUN HANDOFF: one clean outcome */') &&
     demo.includes('sendCombatEnd(false);   /* V59 RUN HANDOFF: one clean outcome */'));
+  // v60: two big swings -- the facing fix and grenades (the movement-forcer)
+  ok('V60 FACING FIX: the stance faces the SINGLE most dangerous enemy (max threatWeight), not the cancelling vector sum that pointed sideways under a flank',
+    demo.includes('V60 FACING FIX') &&
+    demo.includes('let best=pool[0], bw=-1;') &&
+    demo.includes('for(const e of pool){ const w=threatWeight(e); if(w>bw){bw=w;best=e;} }') &&
+    demo.includes('return best?best.ea:G.faceAng;') &&
+    !demo.includes('for(const e of pool){ const w=threatWeight(e); sx+=Math.cos(e.ea)*w'));
+  ok('V60 GRENADE: grenadeTurn ticks/throws at the turn-end choke, the grenade is world-anchored (a move carries you off it), graded blast (stand=full, step=clip, dash/vault=clear), telegraph + fuse rendered',
+    demo.includes('function grenadeTurn(){') &&
+    demo.includes('bleedTick(); grenadeTurn();') &&
+    demo.includes('if(G.grenade)mv(G.grenade,0.02);') &&
+    demo.includes('if(d<0.9)dmg=40+Math.floor(Math.random()*12); else if(d<1.5)dmg=18+Math.floor(Math.random()*8);') &&
+    demo.includes("G.grenade={ea:a,edist:dd,fuse:2,r:1.5") &&
+    demo.includes('if(!aimo&&G.grenade){') &&
+    demo.includes('const _hadG=!!G.grenade;'));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',

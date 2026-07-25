@@ -4295,6 +4295,96 @@ def patch59(demo):
         "function newEncounter(){ audio(); G._endSent=false;   /* V59 */\n  if(G.factionShuffle) pickRandomFaction();",
         'v59-endsent-newenc')
 
+def patch60(demo):
+    """v60 (Paolo 7/24, "take BIG swings and have me judge"): two real swings.
+    (1) FACING FIX -- the stance-facing summed enemy directions into one
+    vector, so flankers on opposite sides cancelled and you faced sideways at
+    nobody. Now you face the SINGLE most dangerous enemy, always a real gun.
+    (2) GRENADES -- the RF4 movement-forcer. A gunman lobs a grenade onto
+    your tile; a pulsing danger marker counts down 2 beats; if you're still
+    on/near it when it blows you eat heavy damage, if you MOVED off (a dash/
+    vault/sprint clears it clean, a step softens it) you dodge. Fights stop
+    being a static cover camp -- the board makes you move."""
+    if 'V60 GRENADE' in demo:
+        print('v60 already applied, skipping')
+        return demo
+
+    # (1) FACING FIX: face the single most dangerous threat, not the cancelling vector sum
+    demo = sub1(demo,
+        """  const pool = exposed.length ? exposed : threats;
+  let sx=0,sy=0;
+  for(const e of pool){ const w=threatWeight(e); sx+=Math.cos(e.ea)*w; sy+=Math.sin(e.ea)*w; }
+  if(sx===0&&sy===0) return G.faceAng;
+  return Math.atan2(sy,sx);
+}""",
+        """  const pool = exposed.length ? exposed : threats;
+  /* V60 FACING FIX (Paolo: "not facing the right way depending on the amount of enemies"):
+     the old weighted vector SUM cancelled to a sideways angle when enemies flanked you on
+     opposite sides. Face the SINGLE most dangerous enemy -- it always points at a real gun. */
+  let best=pool[0], bw=-1;
+  for(const e of pool){ const w=threatWeight(e); if(w>bw){bw=w;best=e;} }
+  return best?best.ea:G.faceAng;
+}""",
+        'v60-facing-fix')
+
+    # (2a) the grenade turn logic + call it at the turn-end choke
+    demo = sub1(demo,
+        "function tickTurnEnd(){ meleeTurnRun(); updateGeomCover(); coverSeekAI(); updateGeomCover(); bleedTick();",
+        """function grenadeTurn(){ if(G.over)return;   /* V60 GRENADE: the RF4 movement-forcer */
+  const _hadG=!!G.grenade;   /* only the air being clear at the START of a turn lets a new one fly (no same-turn re-throw after a blast) */
+  if(G.grenade){ G.grenade.fuse--;
+    if(G.grenade.fuse<=0){ const d=G.grenade.edist||0;   /* your tile's distance from the blast NOW -- you moved = you dodged */
+      let dmg=0; if(d<0.9)dmg=40+Math.floor(Math.random()*12); else if(d<1.5)dmg=18+Math.floor(Math.random()*8);   /* V60: stand=full, 1-tile step=clip, a 2-tile dash/vault/sprint clears it */
+      G._grenadeBlast={ea:G.grenade.ea,edist:d,t:performance.now()}; G.grenade=null;
+      if(dmg>0){ G.pHP=Math.max(0,G.pHP-dmg); try{updPlayer();}catch(_e){} try{addWound(G);}catch(_e){} G.steady=0;
+        onOffbeat(()=>{ try{hurtFlash();}catch(_e){} try{sndReturn();}catch(_e){} setRead('CAUGHT THE BLAST','-'+dmg+' — too close to the tile','#e8593a'); });
+        try{parent.postMessage({type:'BOHEMIA_PLAYER_HIT',dmg:dmg,hp:G.pHP},'*');}catch(_e){}
+        if(G.pHP<=0){ try{loseGame();}catch(_e){} return; } }
+      else onOffbeat(()=>{ try{sndMiss();}catch(_e){} setRead('DODGED THE BLAST','you cleared the tile in time','#8fe89a'); }); }
+    else setRead('GRENADE — '+G.grenade.fuse,'MOVE off the marked tile or eat it','#e8593a'); }
+  if(!_hadG && !G.grenade && !G.over){
+    const throwers=G.e.filter(e=>!e.dead&&!e.downed&&!e.broken&&!e.fleeing&&!e.melee&&e.stun<=0&&(e.edist||0)>3);
+    if(throwers.length && Math.random()<0.42){ const a=Math.random()*Math.PI*2, dd=0.3+Math.random()*0.45;
+      G.grenade={ea:a,edist:dd,fuse:2,r:1.5,_at:performance.now()};
+      onOffbeat(()=>{ try{sndShot();}catch(_e){} });
+      setRead('GRENADE IN!','2 beats — MOVE off the marked tile (a dash or vault clears it clean)','#e8593a'); } } }
+function tickTurnEnd(){ meleeTurnRun(); updateGeomCover(); coverSeekAI(); updateGeomCover(); bleedTick(); grenadeTurn();""",
+        'v60-grenade-turn')
+
+    # (2b) the grenade rides the world when you move (so moving off the tile = dodge)
+    demo = sub1(demo,
+        "  for(const P of (G.pillars||[]))mv(P,0.02);",
+        "  for(const P of (G.pillars||[]))mv(P,0.02);\n  if(G.grenade)mv(G.grenade,0.02);   /* V60 GRENADE: anchored to its tile, so a move carries you off it */",
+        'v60-grenade-carry')
+
+    # (2c) the danger-tile telegraph, drawn on the field
+    demo = sub1(demo,
+        "    x.strokeStyle='#241f18'; x.lineWidth=1; x.strokeRect(pxs-s*0.55,_ty,s*1.1,_h); }\n  // my 3x3 self-cover ring (never during the dial — the scene stays clean)",
+        """    x.strokeStyle='#241f18'; x.lineWidth=1; x.strokeRect(pxs-s*0.55,_ty,s*1.1,_h); }
+  if(!aimo&&G.grenade){   /* V60 GRENADE: the pulsing danger tile + fuse count */
+    const gp=fieldPos(G.grenade,W,H,cx,cy), gx2=gp[0], gy2=gp[1], rr=ring*1.35, pu=0.5+0.5*Math.sin(performance.now()*0.012);
+    x.save(); x.fillStyle='rgba(232,60,40,'+(0.13+pu*0.13).toFixed(3)+')'; x.beginPath(); x.arc(gx2,gy2,rr*0.72,0,7); x.fill();
+    x.strokeStyle='rgba(232,60,40,'+(0.55+pu*0.35).toFixed(3)+')'; x.lineWidth=3; x.setLineDash([7,5]);
+    x.beginPath(); x.arc(gx2,gy2,rr*(0.66+pu*0.16),0,7); x.stroke(); x.setLineDash([]);
+    x.fillStyle='#ffe0d8'; x.font='bold '+Math.round(ring*0.85)+'px Space Grotesk,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillText(String(G.grenade.fuse),gx2,gy2); x.textAlign='left'; x.textBaseline='alphabetic'; x.restore(); }
+  if(!aimo&&G._grenadeBlast&&performance.now()-G._grenadeBlast.t<500){   /* V60: the blast pop */
+    const bp=fieldPos(G._grenadeBlast,W,H,cx,cy), bt=(performance.now()-G._grenadeBlast.t)/500;
+    x.save(); x.strokeStyle='rgba(255,180,90,'+((1-bt)*0.8).toFixed(3)+')'; x.lineWidth=4;
+    x.beginPath(); x.arc(bp[0],bp[1],ring*(0.4+bt*2.2),0,7); x.stroke(); x.restore(); }
+  // my 3x3 self-cover ring (never during the dial — the scene stays clean)""",
+        'v60-grenade-render')
+
+    # (2d) fresh grenade state on every encounter reset
+    demo = sub1(demo,
+        "    G.e=[]; G.corpses=[]; G.bloodSpots=[]; G.litter=[]; G.coverHoles=[]; G._walkout=null; G.inc=null;   /* V59: clear the dead too, so no bodies harvest into the next quest encounter */",
+        "    G.e=[]; G.corpses=[]; G.bloodSpots=[]; G.litter=[]; G.coverHoles=[]; G._walkout=null; G.inc=null; G.grenade=null; G._grenadeBlast=null;   /* V59: clear the dead too. V60: no live grenade carries in */",
+        'v60-grenade-reset-enc')
+    demo = sub1(demo,
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; G._endSent=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak. V59: fresh end-guard */",
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; G._endSent=false; G.grenade=null; G._grenadeBlast=null; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak. V59: fresh end-guard. V60: no live grenade */",
+        'v60-grenade-reset-setup')
+
     return demo
 
 
@@ -4304,7 +4394,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
