@@ -8,6 +8,31 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## *** NO PULL REQUESTS, EVER + ONE GATE PASS PER SHIP (Paolo 7/25, LOCKED) ***
+Paolo tapped a PR badge on the character/sound session and landed on PR #10 --
+a MERGED RAGDOLL PR FROM 7/17, eight days stale and about somebody else's work:
+"it's so annoying and it seems like it takes double the amount of time fr."
+TWO SEPARATE THINGS, both now fixed in CLAUDE.md's SHIP FLOW:
+1. THE STALE BADGE. Root cause: the session branch name (claude/game-progress-
+   analysis-qnwuq7) is REUSED across sessions, so PRs #10-#20 opened on it back
+   on 7/17-7/18 stay badged to every future session using that name. This
+   session opened ZERO PRs -- everything went straight to main -- but the badge
+   is attached to the branch, not the session, so it shows anyway and always
+   points at old work. FIX: NO PULL REQUESTS, EVER. The 7/17 "PRs exist for the
+   record only" clause is DEAD; the commit message and the records/ file are the
+   record. GitHub cannot delete merged PRs, so the old ones are permanent
+   history -- there is nothing to clean up, only a rule to stop making more.
+2. "DOUBLE THE TIME" WAS REAL AND SELF-INFLICTED. The old flow ran the full
+   ~95s gate suite, THEN cherry-picked onto a fresh origin/main, THEN ran the
+   whole suite AGAIN, plus three pushes -- literally double the wall clock to
+   ship one thing. FIX: branch from origin/main BEFORE starting, run the suite
+   ONCE at the end, re-fetch, and push straight to main if main has not moved.
+   Only re-run the suite if main actually moved (then it is verifying a real
+   merge instead of re-verifying an unchanged tree). One gate pass, one deploy.
+   Tonight main moved 4+ times under me from parallel sessions, which is what
+   made the old flow so expensive -- the new flow only pays that cost when a
+   collision genuinely happens.
+
 ## *** THE FEMALE RIG IS DEAD — ONE RIG + VARIATION SLIDERS (Paolo 7/25, LOCKED) ***
 ## READ laws/BOHEMIA_ADDENDUM_ONE_RIG_VARIATIONS_7_25_26.md BEFORE TOUCHING BODIES
 Paolo, after four rejected versions in one session: "We're actually gonna

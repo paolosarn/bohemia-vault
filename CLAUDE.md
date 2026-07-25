@@ -147,9 +147,32 @@ rarely as one mega-session.
   re-thumb his own words. Thumbs are for fresh unseen candidates only.
   (laws/BOHEMIA_ADDENDUM_NOTES_ARE_RULINGS_7_19_26.md)
 
-## SHIP FLOW (Paolo 7/17/26, standing law)
+## SHIP FLOW (Paolo 7/17/26, standing law; AMENDED 7/25/26)
 - A finished update MERGES TO MAIN THE SAME TURN, by Claude, without asking.
-  Paolo never clicks merge buttons. PRs exist for the record only.
+  Paolo never clicks merge buttons.
+- NO PULL REQUESTS. EVER. (Paolo 7/25/26, LOCKED, amends the 7/17 "PRs exist
+  for the record only" clause, which is now DEAD.) He opened #10 off a session
+  badge and landed on a week-old merged ragdoll PR: "it's so annoying." The
+  session branch name is REUSED across sessions, so every PR ever opened on it
+  stays badged to every future session on that name -- the badge is always
+  stale and always points at somebody else's old work. The commit message and
+  the records/ file ARE the record; a PR adds nothing and costs him a wrong
+  turn every time he taps it. Commit straight to main. Never call
+  create_pull_request. (GitHub cannot delete the old ones -- they are permanent
+  history. Nothing to clean up; just stop making them.)
+- ONE GATE PASS PER SHIP (Paolo 7/25/26: "it seems like it takes double the
+  amount of time fr" -- he was right, and it was self-inflicted). The old flow
+  ran the full ~95s suite, THEN cherry-picked onto a fresh origin/main, THEN
+  ran the whole suite again, plus three pushes. That is double the wall clock
+  for one ship. THE FLOW:
+    1. `git fetch origin main` and branch from it BEFORE starting work.
+    2. Do the work. Run the full suite ONCE, at the end.
+    3. `git fetch origin main` again. If main has NOT moved, push straight to
+       main -- the gates you already ran are still valid, do not re-run them.
+    4. ONLY if main moved: rebase onto it and re-run the suite (that second run
+       is now earning its keep -- it is verifying a real merge, not re-verifying
+       your own unchanged tree).
+    5. Push the same SHA to the session branch. One gate pass, one deploy.
 - Every turn that ships to main ends with the play link as the LAST LINE of
   the reply, always: https://paolosarn.github.io/bohemia/slices/BOHEMIA_ALPHA_0_9.html
   (GitHub Pages auto-redeploys main in ~2 minutes; the link never changes.)
