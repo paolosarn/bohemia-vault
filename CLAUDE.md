@@ -208,6 +208,18 @@ danger; wardrobe + LIFE + COMBAT in parallel = the design). Stay inside your
 session's systems; a rebase conflict inside the alpha means a boundary was
 crossed -- stop and check before pushing.
 
+## THE COORDINATOR SESSION (Paolo 7/24/26, "master coordinator of all the
+## sessions"): if Paolo tells a session "you are the coordinator" (or
+## similar), that session is DIFFERENT from every lane above — it does not
+## build the game. Read laws/BOHEMIA_SESSION_BRIEF_COORDINATOR_7_24_26.md
+## FIRST, before anything else, and follow it exactly: read-only across every
+## lane, plain-English status rollups, flags collisions the individual lanes
+## can't see each other to catch, drafts (never sends) next-prompts on
+## request. Never writes engine/tools/gates/slices code, never pushes to
+## main. A trigger named "Bohemia Coordinator Check-In" exists (see
+## `list_triggers`) that fires a fresh session into exactly this role on
+## demand.
+
 ## WHAT'S PENDING PAOLO (never decide these yourself)
 See laws/BOHEMIA_STATE_OF_PLAY and the shelf in records/. Flag anything needing
 an unset direction as [PENDING, Paolo's call].
