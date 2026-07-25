@@ -4153,6 +4153,40 @@ function doDashMove(d){ if(G.phase!=='cover'||G.over)return;   /* V56: the armed
         "  setRead('SUPPRESSING',n+' head'+(n===1?'':'s')+' down — POP NOW while they are pinned','#e8c88a');",
         'v56-suppress-msg')
 
+def patch57(demo):
+    """v57 (Paolo 7/24, "why havent u coordinated the action button for pop
+    out from cover the same way?"): the beat-one double-volume request makes
+    the DOWNBEAT the audio metronome for the dial. This makes the POP-OUT
+    button the VISUAL half of that same beat: instead of an even tick every
+    beat, the button breathes HARD on beat one of the bar (the downbeat the
+    doubled bass will land on) and softly on 2-3-4 -- so you feel 'pop on the
+    ONE.' And it MEANS something: popping on the downbeat widens the dial
+    12% (a real rhythm reward) with an 'ON THE ONE' flourish. Pop in time,
+    shoot easier."""
+    if 'V57 ON THE ONE' in demo:
+        print('v57 already applied, skipping')
+        return demo
+
+    # the button breathes on the downbeat, hard on beat one
+    demo = sub1(demo,
+        "    const ph=beatNow()%1, pulse=Math.max(0,1-ph*4);                 // a tick at the top of every song beat\n    const base = green?1.08 : (exp.length>0)?1.0 : 0.95;            // pop-now window is biggest, dead lulls smallest\n    fb.style.transform='scale('+(base+pulse*(green?0.10:0.05)).toFixed(3)+')'; }",
+        "    const _bn=beatNow(), _bp=_bn%1, _one=(Math.floor(_bn)%4===0), pulse=Math.max(0,1-_bp*4);   /* V57 ON THE ONE: the button breathes on the DOWNBEAT, the same beat the bass doubles on */\n    const base = green?1.08 : (exp.length>0)?1.0 : 0.95;            // pop-now window is biggest, dead lulls smallest\n    const amp = _one ? (green?0.22:0.14) : (green?0.06:0.03);       // beat one pops HARD, beats 2-4 a soft tick\n    fb.style.transform='scale('+(base+pulse*amp).toFixed(3)+')';\n    if(_one&&pulse>0.45)fb.style.boxShadow=glow+', 0 0 26px 9px '+(green?'rgba(95,200,110,'+(pulse*0.55).toFixed(2)+')':'rgba(210,186,120,'+(pulse*0.32).toFixed(2)+')');   /* V57: a ring flash ON the one */ }",
+        'v57-button-downbeat')
+
+    # popping ON the downbeat = a rhythm reward
+    demo = sub1(demo,
+        "function doPop(){ if(G.phase!=='cover'||G.over)return; if(G.inc)return;   /* CUTSCENE LAW (Paolo 7/3/26): they play out, short, no skipping */ audio();",
+        "function doPop(){ if(G.phase!=='cover'||G.over)return; if(G.inc)return;   /* CUTSCENE LAW (Paolo 7/3/26): they play out, short, no skipping */ audio();\n  { const _obn=beatNow()%4; G._onePop=(_obn<0.25||_obn>3.75); if(G._onePop)showVerd('ON THE ONE','#8fe89a'); }   /* V57 ON THE ONE: popped on the downbeat -> the dial opens up (rhythm reward) */",
+        'v57-onepop-flag')
+    demo = sub1(demo,
+        "*(1+Math.min(0.15,(JUICE.AW?(G.killStreak||0):0)*0.03));   /* V39 STREAK MOMENTUM: a hot streak widens the window for real, capped +15% at 5, a miss zeroes it (killStreak resets on miss elsewhere) */",
+        "*(1+Math.min(0.15,(JUICE.AW?(G.killStreak||0):0)*0.03))*(1+(G._onePop?0.12:0));   /* V39 STREAK MOMENTUM ... V57 ON THE ONE: popping on the downbeat widens the dial 12% */",
+        'v57-onepop-reward')
+    demo = sub1(demo,
+        "  G.stam=Math.min(STAM_MAX,(G.stam||0)+1); updStam();   /* V54: a pip back each turn */",
+        "  G.stam=Math.min(STAM_MAX,(G.stam||0)+1); updStam();   /* V54: a pip back each turn */\n  G._onePop=false;   /* V57: the downbeat bonus is per-engagement */",
+        'v57-onepop-reset')
+
     return demo
 
 
@@ -4162,7 +4196,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')

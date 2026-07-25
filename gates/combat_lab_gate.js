@@ -621,6 +621,13 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   ok('V56 SUPPRESS CLARITY: the pin lasts ~2 beats and the readout says POP NOW so the window is usable',
     demo.includes('e._suppr=now+2200;') &&
     demo.includes('down — POP NOW while they are pinned'));
+  // v57: coordinate the pop-out button to the downbeat (the beat the bass doubles on), + on-the-one reward
+  ok('V57 ON THE ONE: the pop-out button breathes HARD on beat one of the bar (soft on 2-4), and popping on the downbeat sets _onePop which widens the dial 12%',
+    demo.includes("const _bn=beatNow(), _bp=_bn%1, _one=(Math.floor(_bn)%4===0)") &&
+    demo.includes("const amp = _one ? (green?0.22:0.14) : (green?0.06:0.03);") &&
+    demo.includes("G._onePop=(_obn<0.25||_obn>3.75); if(G._onePop)showVerd('ON THE ONE'") &&
+    demo.includes("*(1+(G._onePop?0.12:0));") &&
+    demo.includes("G._onePop=false;   /* V57: the downbeat bonus is per-engagement */"));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',
