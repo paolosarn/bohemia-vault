@@ -4385,6 +4385,30 @@ function tickTurnEnd(){ meleeTurnRun(); updateGeomCover(); coverSeekAI(); update
         "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; G._endSent=false; G.grenade=null; G._grenadeBlast=null; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak. V59: fresh end-guard. V60: no live grenade */",
         'v60-grenade-reset-setup')
 
+def patch61(demo):
+    """v61 (Paolo 7/24: "I told you for this purpose, only one grenade per
+    encounter"): v60 threw grenades repeatedly (42% every clear turn). For
+    judging it clean he wants exactly ONE grenade per encounter. Gate the
+    throw on a per-encounter G._grenadeThrown flag, reset each fight."""
+    if 'V61 ONE GRENADE' in demo:
+        print('v61 already applied, skipping')
+        return demo
+
+    demo = sub1(demo,
+        "  if(!_hadG && !G.grenade && !G.over){\n    const throwers=G.e.filter(e=>!e.dead&&!e.downed&&!e.broken&&!e.fleeing&&!e.melee&&e.stun<=0&&(e.edist||0)>3);\n    if(throwers.length && Math.random()<0.42){ const a=Math.random()*Math.PI*2, dd=0.3+Math.random()*0.45;\n      G.grenade={ea:a,edist:dd,fuse:2,r:1.5,_at:performance.now()};",
+        "  if(!_hadG && !G.grenade && !G.over && !G._grenadeThrown){   /* V61 ONE GRENADE: exactly one per encounter, for judging it clean */\n    const throwers=G.e.filter(e=>!e.dead&&!e.downed&&!e.broken&&!e.fleeing&&!e.melee&&e.stun<=0&&(e.edist||0)>3);\n    if(throwers.length && Math.random()<0.42){ const a=Math.random()*Math.PI*2, dd=0.3+Math.random()*0.45;\n      G.grenade={ea:a,edist:dd,fuse:2,r:1.5,_at:performance.now()}; G._grenadeThrown=true;",
+        'v61-one-grenade')
+
+    # reset the per-encounter flag wherever the grenade state resets
+    demo = sub1(demo,
+        "G.grenade=null; G._grenadeBlast=null; updStam();",
+        "G.grenade=null; G._grenadeBlast=null; G._grenadeThrown=false; updStam();",
+        'v61-reset-setup')
+    demo = sub1(demo,
+        "G.grenade=null; G._grenadeBlast=null;   /* V59: clear the dead too. V60: no live grenade carries in */",
+        "G.grenade=null; G._grenadeBlast=null; G._grenadeThrown=false;   /* V59: clear the dead too. V60: no live grenade carries in. V61: one per encounter */",
+        'v61-reset-enc')
+
     return demo
 
 
@@ -4394,7 +4418,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
