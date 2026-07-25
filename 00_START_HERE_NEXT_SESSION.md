@@ -8,6 +8,73 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## *** THE FEMALE RIG IS DEAD — ONE RIG + VARIATION SLIDERS (Paolo 7/25, LOCKED) ***
+## READ laws/BOHEMIA_ADDENDUM_ONE_RIG_VARIATIONS_7_25_26.md BEFORE TOUCHING BODIES
+Paolo, after four rejected versions in one session: "We're actually gonna
+remove the whole female rig. I'm not gonna be doing this horse shit with you.
+It's all really bad. I go through the animations, it's all fucked up.
+Everything is gonna be off the male rig. However I would like to see options
+for the rig for people to be shorter or taller, maybe their stomach's a little
+wider or skinnier, their arms and stuff... this two-rig, male and female shit
+you're doing is really bad and I'm really unimpressed. And we're actually gonna
+create a new session for that."
+THE RULING: separate female rig DEAD (graveyard-final, nobody re-pitches "author
+a second body"). ONE rig, Paolo's painted male. Body variety = VARIATION SLIDERS
+on that one rig: height, belly, arms, "and stuff". A NEW SESSION builds it.
+The 7/21 woman-rig addendum is SUPERSEDED and moved to /archive (registry:
+gates/bohemia_superseded.txt); canon index regenerated.
+HE SAID "DON'T CODE, JUST WRITE IT DOWN" -- so this turn is documentation only.
+THE CODE IS STILL IN THE ALPHA, UNREMOVED, ON PURPOSE.
+
+CLEANUP OWED (whoever picks it up):
+ - strip FEMALE_BAKED, bakedFor()'s fork, BODY_RIGS.FEMALE, the CHARACTER tab's
+   FEMALE picker button, tools/bohemia_female_rig_transform.py, and
+   gates/woman_rig_gate.js (+ its line in gates/bohemia_gates.py)
+ - KEEP rigSkel(d) and its three call sites. Those fixed a REAL latent bug on
+   the male body's own contracts -- nipple placement, the shoulder blend, and
+   the GARMENT CONTACT LAW were all reading hardcoded BAKED landmarks. Correct
+   for sliders too. Do not revert it with the rest.
+ - SEQUENCING TRAP: add the graveyard tombstone line IN THE SAME COMMIT as the
+   code removal, never before. The graveyard gate greps the tree for live uses
+   of dead tokens, so registering the token while the code still references it
+   turns the gate RED.
+
+FOR THE SLIDER SESSION -- lessons paid for in blood, do not rediscover:
+ 1. BUILD THE ANIMATED-CAPTURE HARNESS FIRST, before tuning anything. The last
+    attempt died because I verified IDLE POSES and he watched ANIMATIONS. My
+    one animated capture attempt failed (phase-forcing didn't take, all frames
+    came back identical) and I moved on to analysing data numerically instead
+    of fixing the harness. Everything he rejected lived in motion.
+ 2. GREEN GATES NEVER PREDICTED HIS VERDICT. 14/14, 15/15, 15/15, 19/19 green
+    -> all four rejected. Gates prove a thing matches MY model; they cannot
+    rescue a wrong approach. Four green ships rejected = the gates measure the
+    wrong thing, and adding a fifth check is the wrong reflex.
+ 3. HEIGHT AND WIDTH ARE DIFFERENT MACHINERY. seg()'s WIDTH LAW (Paolo 7/2/26)
+    is anisotropic: along-bone scales with bone length, perpendicular NEVER
+    scales. So a HEIGHT dial can ride the skeleton natively (cheap). A WIDTH
+    dial (belly, arm thickness) cannot ride it AT ALL -- it must reshape
+    rest-space pixels before the skinner. Plan that split up front.
+ 4. HEIGHT is first on his list and it is the hard one: it moves foot placement,
+    which touches the ground plane and the occupancy contract. Also: scale the
+    BODY, barely scale the HEAD (real height varies ~0.92x where head size
+    varies ~0.96x) -- uniform sprite scaling reads as a CHILD, not a short adult.
+ 5. THE ANATOMY BORDER RULE WILL BITE ANY WIDTH DIAL. The renderer outlines any
+    body pixel with empty space above it, so if a widened part juts past the
+    part above it you get a hard dark line across the join that reads as the
+    limb detaching. Keep silhouettes continuous at every join, at every value.
+ 6. PARTS OVERLAP IN THE SOURCE (torso + both legs claim the same hip-row
+    pixels; draw order resolves it). Any per-row remap must track membership
+    PER PART or the torso silently loses a row -- and garments key off the
+    torso part, so that corrupts CLOTHING, not just the body.
+ 7. NEVER CULL THIN ART. A lone-pixel de-speckle eats the neck (4x2 strip,
+    corners legitimately have one neighbour) and the profile torso apex. Scope
+    any cull to solid parts; never let it empty a row.
+ 8. NEUTRAL DIALS MUST RENDER BYTE-IDENTICAL to today's canon body. The
+    existing character cannot shift one pixel when the feature lands.
+ 9. DON'T INVENT DIALS HE DIDN'T NAME. He said height, belly, arms, "and
+    stuff". The rest is UNRULED -- ask, don't guess. Same for dial ranges,
+    whether they're per-NPC-random or player-chosen, and any faction coding.
+Post-mortem with the full arc: records/BOHEMIA_WOMAN_RIG_POSTMORTEM_7_25_26.txt
 ## THE CASTING BRIDGE + THE 9 REAL QUESTS ARE LIVE IN THE PHONE (7/25,
 ## world-model session, Paolo: "you gotta take big swings... take a long-term
 ## [view]... if you create new assets or something for me to judge thumbs up
