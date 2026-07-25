@@ -4012,13 +4012,81 @@ function shoveTarget(){ let best=null;""",
     return demo
 
 
+def patch55(demo):
+    """v55 (Paolo 7/24: "when i play the combat just shuffles the whole
+    overworld options on shuffle morning dusk and night please"): combat
+    already shuffles faction + music per fight; now it also shuffles the
+    TIME OF DAY. Each encounter (and each SHUFFLE) rolls morning / dusk /
+    night and washes the whole combat scene in that light -- morning a warm
+    golden lift, dusk an orange-to-purple sunset, night a deep-blue darken
+    with a vignette so the clustered power lights pop (LIGHT=TERRITORY). The
+    phase name flashes for a couple seconds after each roll so the shuffle
+    is visible. Gated on G.factionShuffle, same as the faction shuffle --
+    'on shuffle' like he asked."""
+    if 'V55 DAY PHASE' in demo:
+        print('v55 already applied, skipping')
+        return demo
+
+    # default so it's never undefined
+    demo = sub1(demo,
+        "faction:0,factionShuffle:true,",
+        "faction:0,factionShuffle:true,dayPhase:'night',_dayPhaseAt:0,",
+        'v55-g-init')
+
+    # the functions (inject before screenOverlays)
+    demo = sub1(demo,
+        "function screenOverlays(ctx,W,H){",
+        """function pickDayPhase(){ G.dayPhase=['morning','dusk','night'][Math.floor(Math.random()*3)]; G._dayPhaseAt=performance.now(); }   /* V55 DAY PHASE: shuffle the time of day */
+function applyDayPhase(x,W,H){
+  const p=G.dayPhase||'night'; x.save();
+  if(p==='morning'){ const g=x.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'rgba(255,214,150,0.15)'); g.addColorStop(1,'rgba(255,190,140,0.05)');
+    x.fillStyle=g; x.fillRect(0,0,W,H); }
+  else if(p==='dusk'){ const g=x.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'rgba(255,138,58,0.22)'); g.addColorStop(0.55,'rgba(176,74,112,0.17)'); g.addColorStop(1,'rgba(58,40,92,0.26)');
+    x.fillStyle=g; x.fillRect(0,0,W,H); }
+  else { x.fillStyle='rgba(12,16,40,0.30)'; x.fillRect(0,0,W,H);
+    const vg=x.createRadialGradient(W/2,H*0.5,Math.min(W,H)*0.30,W/2,H*0.5,Math.min(W,H)*0.72);
+    vg.addColorStop(0,'rgba(4,6,20,0)'); vg.addColorStop(1,'rgba(4,6,20,0.38)');
+    x.fillStyle=vg; x.fillRect(0,0,W,H); }
+  if(G._dayPhaseAt){ const dt=(performance.now()-G._dayPhaseAt)/2600;
+    if(dt<1){ const a=Math.min(1,(1-dt)*2)*0.85; x.globalAlpha=a; x.textAlign='center';
+      x.font='700 13px Space Grotesk, sans-serif';
+      x.fillStyle=(p==='morning')?'#ffe6b0':(p==='dusk')?'#ff9a6a':'#9fc0f0';
+      x.fillText(p.toUpperCase(),W/2,30); x.globalAlpha=1; x.textAlign='left'; } }
+  x.restore(); }
+function screenOverlays(ctx,W,H){
+  applyDayPhase(ctx,W,H);   /* V55 DAY PHASE: the time-of-day wash sits over the scene, under the wound/flash/HUD */""",
+        'v55-dayphase-functions')
+
+    # roll it wherever the faction rolls: startGame, setupCombat, newEncounter, SHUFFLE button
+    demo = sub1(demo,
+        "function setupCombat(){ if(G.factionShuffle)try{pickRandomFaction();}catch(_e){}   /* V15: the FIRST fight shuffles too */",
+        "function setupCombat(){ if(G.factionShuffle)try{pickRandomFaction();}catch(_e){}   /* V15: the FIRST fight shuffles too */\n  if(G.factionShuffle)try{pickDayPhase();}catch(_e){}   /* V55: and the time of day */",
+        'v55-roll-setup')
+    demo = sub1(demo,
+        "function newEncounter(){ audio();\n  if(G.factionShuffle) pickRandomFaction();",
+        "function newEncounter(){ audio();\n  if(G.factionShuffle) pickRandomFaction();\n  if(G.factionShuffle) pickDayPhase();   /* V55 */",
+        'v55-roll-newenc')
+    demo = sub1(demo,
+        "  if(G.factionShuffle) pickRandomFaction();\n  try{",
+        "  if(G.factionShuffle) pickRandomFaction();\n  if(G.factionShuffle) pickDayPhase();   /* V55 */\n  try{",
+        'v55-roll-startgame')
+    demo = sub1(demo,
+        "  sh.addEventListener('click',()=>{ audio(); G.factionShuffle=true; row.querySelectorAll('button').forEach(x=>x.classList.remove('on')); sh.classList.add('on'); pickRandomFaction(); });",
+        "  sh.addEventListener('click',()=>{ audio(); G.factionShuffle=true; row.querySelectorAll('button').forEach(x=>x.classList.remove('on')); sh.classList.add('on'); pickRandomFaction(); pickDayPhase(); });   /* V55: SHUFFLE re-rolls the time of day too */",
+        'v55-roll-shufbtn')
+
+    return demo
+
+
 def main():
     src = open(ALPHA, encoding='utf-8').read()
     m = re.search(r"const COMBAT_B64='([^']+)'", src)
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
