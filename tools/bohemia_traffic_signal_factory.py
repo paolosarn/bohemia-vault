@@ -33,6 +33,15 @@ Standing contract (unchanged): palette SAMPLED from the blessed lamp bank;
 THE 45 DEGREE LAW (ellipse tops, sky-lit faces, bowed bands, gate art_45);
 DEAD is the act-1 default; sign plates ILLEGIBLE; no purple; deterministic.
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK:
 used BOHEMIA_LAMP_DARK_VARIANTS_7_14_26.txt (the blessed lamp's tone/
 luminance ramp is sampled into this cook's paint kit - no new palette

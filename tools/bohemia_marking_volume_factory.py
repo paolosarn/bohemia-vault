@@ -24,6 +24,15 @@ status APPROVED-VOLUME. The candidates stay banked as the judged record.
 Run from repo root: python3 tools/bohemia_marking_volume_factory.py [width]
 Default width: 16 variants per class (6 approved + 10 cooked).
 
+TASTE CHECK: this factory's candidate batch is run through
+tools/bohemia_taste_filter.py (the pre-judge KILL pass over
+laws/BOHEMIA_PAOLO_TASTE_CANON.md) BEFORE anything reaches Paolo's thumbs.
+The machine-checkable NEVERs kill obvious violators (flat side-on, purple
+outside the Amalgamation, hard black outline, tan-ratio, recolor-posing-as-
+new-shape, pavement-dominant, graveyard reuse). The filter KILLS, it never
+APPROVES; survivors still require Paolo's real verdict. Call
+bohemia_taste_filter.prefilter(candidates) at the bank-emit step to adopt it live.
+
 REUSE CHECK:
 used BOHEMIA_TURN_MARKING_CANDIDATES_7_14_26.txt (approved line geometry,
 paint masks lifted verbatim).

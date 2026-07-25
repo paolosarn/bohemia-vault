@@ -61,6 +61,25 @@ yet (deliberately — which resolutions count as map-shaking story beats is a
 content/pacing call, not mine to make solo). If Paolo wants a specific quest
 to actually move territory, that's a one-line tag on the right stage.
 
+## THE PAOLO TASTE CANON LANDED (7/25, taste-canon session) — merged to main
+Built the thing no lane had: laws/BOHEMIA_PAOLO_TASTE_CANON.md, Paolo's flavor
+distilled from every recorded verdict (records/), the graveyard + post-mortems,
+the reaction-born laws, and quoted reactions in CLAUDE.md/handoff/laws (swept by
+six parallel readers). Organized by category (buildings, districts, clothing,
+music, animation, props, UI copy) with CITED NEVERs, CITED LIKES, and honest
+UNKNOWN gaps; newest ruling wins. tools/bohemia_taste_filter.py is a pre-judge
+KILL pass (flat side-on, purple outside the Amalgamation, black outline,
+tan-ratio, recolor-as-shape, pavement-dominant, em dash / cache-buster / .json,
+graveyard reuse) that reuses the purity allowlist + graveyard registry; it KILLS,
+never APPROVES, survivors still need Paolo's real thumbs. All 7 standing factories
+document a TASTE CHECK. gates/taste_gate.py (registered, gate TASTE) locks it:
+canon exists, every NEVER/LIKE cites a source, factories carry the TASTE CHECK,
+filter self-test passes. Full suite green. NOTE: this is tooling/canon, no
+alpha-visible change, so no new build to view.
+NOTE for the RUN lane (paused, safe on branch claude/connected-run): main's
+bohemia_loop.js is now BQ/BQRT-wired with ctx.quests reconciled in — the earlier
+loop-reconciliation worry is being handled on main by parallel sessions.
+
 ## MAP APP FIXED — "LOOKS LIKE DOG SHIT" WAS MY BUG FROM THE LAST ENTRY (7/25,
 ## world-model session, Paolo: "In the Phone app, the map itself looks kind of
 ## like dog shit, bro")
@@ -126,6 +145,28 @@ a hub" on the real valley) — Paolo's call if he wants those back.
   of engine/bohemia_loop.js (reconcile/world-model session owns it); surface is
   slice/city/life tabs + district engines; sync = re-run the city patch + gate
   on any embedded-engine edit.
+- CITY TOOLBAR TIDIED (stamp 7/25g): Paolo's shot showed the isometric CITY
+  view's top toolbar (MUSIC/SAVE/REROLL/UNDER/KEY) STACKED/overlapping - each
+  chip was absolute-positioned with hardcoded left/right offsets that collide on
+  a phone, and the "move on the streets" hint sat in the same corner so its words
+  bled through the gaps. FIX: tools/bohemia_city_toolbar_patch.py (idempotent,
+  marker TOOLBAR TIDY, decode->replace->re-encode of CITY_B64) reflows the five
+  chips into one wrapping flex row and drops the hint bottom-left clear of the
+  pad. Chrome only. Verified on the real surface (headless: chip rects never
+  overlap). Full suite green.
+- RULING LOCKED - CITYBUILDER IS TOP-DOWN ONLY (Paolo 7/25, laws/BOHEMIA_
+  ADDENDUM_CITYBUILDER_TOP_DOWN_ONLY_7_25_26.md, canon index regenerated): build/
+  demolish/BUILD BIG happen looking straight DOWN at the plots; the isometric
+  CITY view (CITY_B64) is ROAMING only, never building. THE DISCONNECT IT NAMES:
+  the alpha's CITY tab opens the isometric roam app (CITY_B64) and the MAP tab
+  opens the top-down valley aerial (BOHEMIA_MAP_CURRENT.html); the 4-lot
+  city-builder (BOHEMIA_CITY_CURRENT.html, BUILD BIG) is wired to NEITHER - it is
+  ORPHANED, which is why Paolo tapped CITY and could not find where to build.
+  NEXT CITY STEP (supersedes 3b in priority): give the top-down builder a
+  reachable top-down HOME. It shares the top-down map family with the MAP tab
+  (another lane's BOHEMIA_MAP_CURRENT.html), so this is a cross-surface wire that
+  must be coordinated (one-system-one-session), NOT jammed in blind. Do NOT fold
+  it into the isometric view (ruling). Leave the isometric CITY view intact.
 
 ## THE LIVE PHONE WAS RUNNING A FAKE WORLD — NOW RUNS THE REAL ONE (7/25,
 ## world-model session, "World model things. Do what you have to do next and
