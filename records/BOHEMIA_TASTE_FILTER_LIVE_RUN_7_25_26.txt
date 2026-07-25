@@ -1,0 +1,82 @@
+BOHEMIA TASTE FILTER — LIVE RUN ON THE REAL UNJUDGED BANKS (7/25/26)
+The filter KILLS, it never APPROVES. Passing means 'not obviously wrong',
+never 'approved' — only Paolo's real thumbs approve.
+
+FINDING THAT MATTERED: the first version of the black-outline check killed 12 of
+21 APPROVED district heroes. Cause: an anti-aliased sprite's edge pixels are
+semi-transparent and their RGB blends toward transparent black, so a naive
+near-black-edge test reads normal AA as a hand-drawn keyline. Fixed to judge only
+SOLIDLY OPAQUE pixels, and locked in the self-test in both directions (AA fringe
+must pass, a solid keyline must die). A filter that kills approved work is worse
+than no filter.
+
+house skins: 30 candidates, 0 killed | district heroes: 21 candidates, 0 killed
+
+### BOHEMIA_HOUSE_SKIN_CANDIDATES_7_21_26.txt
+BOHEMIA TASTE REPORT — pre-judge KILL pass
+(the filter KILLS, it never APPROVES; survivors still need Paolo's thumbs)
+candidates: 30 | KILLED: 0 | passed pre-filter: 30
+
+== KILLED == (none)
+
+== PASSED PRE-FILTER (still require Paolo's real thumbs) ==
+  [ ok ] roof_shingle_0
+  [ ok ] roof_shingle_1
+  [ ok ] roof_shingle_2
+  [ ok ] roof_shingle_3
+  [ ok ] roof_shingle_4
+  [ ok ] roof_shingle_5
+  [ ok ] roof_gravel_6
+  [ ok ] roof_gravel_7
+  [ ok ] wall_plain_8
+  [ ok ] wall_plain_9
+  [ ok ] wall_plain_10
+  [ ok ] wall_plain_11
+  [ ok ] wall_window_12
+  [ ok ] wall_window_13
+  [ ok ] wall_window_14
+  [ ok ] wall_boarded_15
+  [ ok ] wall_boarded_16
+  [ ok ] wall_boarded_17
+  [ ok ] wall_door_18
+  [ ok ] wall_door_19
+  [ ok ] wall_door_20
+  [ ok ] roof_stile_terracotta_21
+  [ ok ] roof_stile_terracotta_22
+  [ ok ] roof_stile_desertbrown_23
+  [ ok ] roof_stile_desertbrown_24
+  [ ok ] roof_stile_graybrown_25
+  [ ok ] roof_stile_graybrown_26
+  [ ok ] yard_deserttan_27
+  [ ok ] yard_mojavegold_28
+  [ ok ] yard_rebelred_29
+
+### BOHEMIA_DISTRICT_HERO_CANDIDATES_7_23_26.txt
+BOHEMIA TASTE REPORT — pre-judge KILL pass
+(the filter KILLS, it never APPROVES; survivors still need Paolo's thumbs)
+candidates: 21 | KILLED: 0 | passed pre-filter: 21
+
+== KILLED == (none)
+
+== PASSED PRE-FILTER (still require Paolo's real thumbs) ==
+  [ ok ] cityhall/iconic
+  [ ok ] battery/iconic
+  [ ok ] terminal/iconic
+  [ ok ] downtown/iconic
+  [ ok ] industrial/iconic
+  [ ok ] medical/iconic
+  [ ok ] mall/iconic
+  [ ok ] park/iconic
+  [ ok ] warehouse/iconic
+  [ ok ] commercial/iconic
+  [ ok ] school/iconic
+  [ ok ] courthouse/iconic
+  [ ok ] library/iconic
+  [ ok ] farm/iconic
+  [ ok ] firestation/iconic
+  [ ok ] policestation/iconic
+  [ ok ] solar/iconic
+  [ ok ] stadium/iconic
+  [ ok ] storage/iconic
+  [ ok ] truckstop/iconic
+  [ ok ] swapmeet/iconic
