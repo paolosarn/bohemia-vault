@@ -35,6 +35,17 @@ var html = fs.readFileSync(SRC, 'utf8');
 // .json (a bare {...} at script top level parses as a block, not an object).
 if (html.indexOf('__FACTION_GRAPH_JSON__') < 0) throw new Error('missing __FACTION_GRAPH_JSON__ placeholder');
 html = html.replace('__FACTION_GRAPH_JSON__', fs.readFileSync('engine/BOHEMIA_faction_graph.json', 'utf8').trim());
+
+// THE NINE REAL CANON QUESTS, verbatim. Inlined as a JSON array of source
+// strings (JSON.stringify escapes every quote/newline safely) so the phone
+// ships the SAME bytes gates/bohemia_canon_quests_gate.js proves playable —
+// there is no second, drifting copy of a quest anywhere.
+if (html.indexOf('__CANON_QUESTS_JSON__') < 0) throw new Error('missing __CANON_QUESTS_JSON__ placeholder');
+var BQ_DIR = 'quests/bq';
+var bqFiles = fs.readdirSync(BQ_DIR).filter(function(f){ return /\.bq$/.test(f); }).sort();
+if (!bqFiles.length) throw new Error('no .bq canon quests found in ' + BQ_DIR);
+var bqTexts = bqFiles.map(function(f){ return fs.readFileSync(BQ_DIR + '/' + f, 'utf8'); });
+html = html.replace('__CANON_QUESTS_JSON__', JSON.stringify(bqTexts));
 MODS.forEach(function(m){
   var tag = '<script src="../engine/' + m + '.js"></' + 'script>';
   if (html.indexOf(tag) < 0) throw new Error('missing module tag: ' + m);

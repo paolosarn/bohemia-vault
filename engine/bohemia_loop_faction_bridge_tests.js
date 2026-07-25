@@ -84,5 +84,80 @@ var threw = false;
 try { rtBare.choose(pick(rtBare.view(), 'resolve it').i); } catch (e) { threw = true; }
 ok(!threw, 'a quest with faction effects never throws when ctx.factions is empty (bare/legacy boot)');
 
+/* ===========================================================================
+   THE CASTING BRIDGE — a quest places itself into the real valley by reading
+   its OWN @ROLE declarations. Before this the only way a quest reached the
+   world was a hand-typed literal coordinate, so the nine gate-proven canon
+   quests could not ship into a playable surface without inventing geography.
+   =========================================================================== */
+var fs = require('fs'), path = require('path');
+var BQ = require('./bohemia_bq.js');
+var BQ_DIR = path.join(__dirname, '..', 'quests', 'bq');
+var bqFiles = fs.existsSync(BQ_DIR)
+  ? fs.readdirSync(BQ_DIR).filter(function (f) { return /\.bq$/.test(f); }).sort() : [];
+ok(bqFiles.length > 0, 'canon .bq quests exist to cast');
+
+var ctxC = Loop.boot({ seed: 'casting-bridge' });
+var cast = {};
+bqFiles.forEach(function (f) {
+  var text = fs.readFileSync(path.join(BQ_DIR, f), 'utf8');
+  var rec = ctxC.quests.cast(text);
+  cast[f] = rec;
+  ok(!!rec && rec.at && typeof rec.at.x === 'number' && typeof rec.at.y === 'number',
+    f + ': cast to a real tile (x/y are real numbers, not undefined)');
+});
+
+/* a quest lands on ground the faction it NAMES actually holds — the whole
+   point: the placement comes from the quest's own text, not from a guess. */
+bqFiles.forEach(function (f) {
+  var Q = BQ.parse(fs.readFileSync(path.join(BQ_DIR, f), 'utf8'));
+  var wants = (Q.roles || []).map(function (r) {
+    var m = /(?:^|\s)faction=([A-Za-z_]+)/.exec(r.cond || '');
+    return m ? m[1] : null;
+  }).filter(function (x) { return x && x.toUpperCase() !== 'ANY'; });
+  if (!wants.length) return;                       // no faction demand: any real district is correct
+  var rec = cast[f];
+  if (!rec.at.faction) return;                     // that faction holds nothing yet — falls back, still real
+  var f2 = ctxC.factions.factions.get(rec.at.faction);
+  ok(!!f2 && f2.territory.has(rec.at.x + ',' + rec.at.y),
+    f + ': landed on ground ' + rec.at.faction + ' really holds (from its own @ROLE faction=' + wants[0] + ')');
+});
+
+/* THE PHONELESS (Paolo 7/20, his own cited example): a homeless-faction quest
+   cannot be picked up over the phone — you have to pull up on them. Everything
+   else defaults to feed; WHICH other npcs are phoneless stays Paolo's call. */
+var homelessQuest = bqFiles.filter(function (f) {
+  return /faction=HOMELESS/.test(fs.readFileSync(path.join(BQ_DIR, f), 'utf8'));
+})[0];
+if (homelessQuest) {
+  ok(cast[homelessQuest].at.channel === 'inperson',
+    'PHONELESS: the homeless-faction quest auto-cast to in-person (not phone-pickable)');
+}
+var nonHomeless = bqFiles.filter(function (f) { return f !== homelessQuest; });
+ok(nonHomeless.every(function (f) { return cast[f].at.channel === 'feed'; }),
+  'every other quest defaults to the feed channel (no invented in-person content)');
+
+/* DETERMINISM: same seed + same quest -> same tile forever (stable hash, no
+   live RNG), so a quest never wanders between reloads and saved placements
+   stay true. A different seed must genuinely re-place them. */
+function castAll(seed) {
+  var c = Loop.boot({ seed: seed });
+  return bqFiles.map(function (f) {
+    var r = c.quests.cast(fs.readFileSync(path.join(BQ_DIR, f), 'utf8'));
+    return f + ':' + r.at.x + ',' + r.at.y + ',' + r.at.channel;
+  }).join('|');
+}
+ok(castAll('determinism-seed') === castAll('determinism-seed'),
+  'DETERMINISTIC: the same seed casts every quest to the exact same tile twice');
+ok(castAll('determinism-seed') !== castAll('a-different-seed'),
+  'seed-sensitive: a different valley really re-places the quests');
+
+/* casting never throws with no world at all (bare boot) */
+var ctxNoWorld = Loop.makeContext();
+var mgr = Loop.makeQuestManager({});
+var threwCast = false;
+try { mgr.cast(fs.readFileSync(path.join(BQ_DIR, bqFiles[0]), 'utf8')); } catch (e) { threwCast = true; }
+ok(!threwCast, 'cast() never throws when there is no world/factions to cast into');
+
 console.log('LOOP FACTION BRIDGE TESTS: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -55,6 +55,9 @@
 <script src="../engine/bohemia_world.js"></script>
 <script>/* inlined: engine/BOHEMIA_faction_graph.json */
 var BOHEMIA_FACTION_GRAPH = __FACTION_GRAPH_JSON__;
+/* inlined: every quests/bq/*.bq — the real canon quests, verbatim source text.
+   They cast themselves into the valley below; nothing here edits their content. */
+var CANON_QUESTS = __CANON_QUESTS_JSON__;
 </script>
 <script src="../engine/bohemia_loop.js"></script>
 <style>
@@ -475,18 +478,13 @@ function demoQuest(id,title,who,l1,o1,l2,l3,clout){
     '@END'
   ].join('\n');
 }
-ctx.quests.place(demoQuest('waterrun','Water Run','trader',
-  '"my hauler cracked a valve near the wash. cap it and the block drinks tonight."',
-  'Cap the valve at the wash','how bad is it?','i will cap it','quiet'),
-  { x:40,y:40, speaker:'trader', channel:'feed' });
-ctx.quests.place(demoQuest('rooftop','Rooftop Antenna','signalman',
-  '"the feed goes dead on the east blocks. help me raise the antenna."',
-  'Raise the east antenna','what is out there?','lets raise it','risky'),
-  { x:44,y:41, speaker:'signalman', channel:'feed' });
-ctx.quests.place(demoQuest('tunnelfavor','Tunnel Favor','king_hobo',
-  '"no phones down here, kid. thats why you had to walk. carry a word up for me."',
-  'Carry the tunnel word up','who are you?','ill carry it','reckless'),
-  { x:90,y:90, speaker:'king_hobo', channel:'inperson' });
+/* THE NINE REAL CANON QUESTS (7/25). These replaced the three throwaway demo
+   quests that used to sit here at hand-typed coordinates. Each one CASTS ITSELF
+   into the real valley off its own @ROLE declarations (ctx.quests.cast -> the
+   casting bridge in bohemia_loop.js): a quest that needs faction=TRADES lands on
+   ground the Trades really hold, and the phoneless (homeless) automatically
+   become 'inperson' pickups. No coordinate is typed here, by anyone, ever. */
+CANON_QUESTS.forEach(function(text){ ctx.quests.cast(text); });
 
 /* ---- helpers ----------------------------------------------------------------- */
 var TAB='feed', openQuestId=null, online=true;

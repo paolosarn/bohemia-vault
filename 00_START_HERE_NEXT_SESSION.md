@@ -8,6 +8,68 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## THE CASTING BRIDGE + THE 9 REAL QUESTS ARE LIVE IN THE PHONE (7/25,
+## world-model session, Paolo: "you gotta take big swings... take a long-term
+## [view]... if you create new assets or something for me to judge thumbs up
+## thumbs down then make sure I'm able to do that")
+THE FIND: the playable phone was still running THREE THROWAWAY DEMO QUESTS
+(Water Run / Rooftop Antenna / Tunnel Favor) at hand-typed coordinates
+({x:40,y:40} etc). The nine gate-proven canon quests rescued earlier this
+session existed, passed every check, and were in NO playable surface at all.
+The blocker was real, not laziness: placing a quest meant inventing a
+coordinate for it, which is designing map content (MAP LAW: Claude never
+designs map layouts).
+THE SWING — quests place themselves, from their own text:
+- **THE CASTING BRIDGE** (engine/bohemia_loop.js, ctx.quests.cast/castTarget).
+  A .bq file ALREADY declares who it needs: `@ROLE lineman REQ faction=TRADES
+  block=browned`. Factions now really hold real districts (the world bridge,
+  previous entry). So "where does this quest happen" has an answer the quest
+  itself already gave. cast() reads the quest's own @ROLE faction demand,
+  resolves it against real faction territory, and binds the quest there.
+  Nothing invents geography — this picks WHICH already-generated, already-
+  faction-owned district a quest lands on, the same class of mechanical
+  placement bootFactions already does zipping faction bases onto districts.
+- **THE PHONELESS RULING APPLIED, AND ONLY THAT ONE.** Paolo 7/20 (CLAUDE.md,
+  his own cited example): 'inperson' is "reserved for the phoneless, e.g.
+  homeless faction." So a HOMELESS-faction quest auto-casts to inperson and
+  every other faction defaults to feed. WHICH other npcs are phoneless stays
+  his content call — nothing else guessed. S04 (What Cries in the Deep) is
+  correctly the one quest you cannot get over the phone.
+- **DETERMINISTIC**: stable hash into a SORTED candidate list, no live RNG, so
+  a quest never wanders between reloads and saved placements stay true. Proven
+  both ways (same seed identical twice, different seed really re-places).
+- **THE 9 REAL QUESTS SHIPPED INTO THE PHONE**, replacing the demos. The build
+  tool now inlines every quests/bq/*.bq VERBATIM (JSON array of source
+  strings), so the phone ships the exact bytes the CANON QUESTS gate proves
+  playable — there is no second, drifting copy of a quest anywhere. Zero
+  coordinates are typed in the phone source by anyone, ever.
+  Result on the real surface: 8 quests on the feed + 1 in-person, spread
+  across the whole valley (Trades/Reds/Colorful/Homeless/Remnants/Church/
+  Caravans ground), instead of 3 fakes clustered in one corner.
+- **PAOLO CAN JUDGE THEM** (his explicit ask): tools/bohemia_quest_judge.py ->
+  slices/BOHEMIA_QUEST_JUDGE_7_25_26.html, reached from the alpha's LIFE tab
+  hub. Per verdict law: thumbs per quest, per-quest comment, global comment
+  box, SUN MODE, export .txt (never .json). Each card shows the quest's real
+  premise, its real endings colour-coded by CLOUT tag, the REAL tile the
+  engine cast it to (computed by actually booting the loop, not re-derived —
+  two implementations of one rule is how drift becomes canon), and a genuinely
+  PLAYABLE runner using the real shipped bq/runtime engines inlined. Verified
+  headless: a real playthrough reaches ">> COMPLETE #quiet", zero errors.
+  A judge-tool UX fix fell out of that playthrough: a quest's entry nodes stay
+  legally re-enterable while their stage gate holds, so the intro could be
+  re-tapped forever; already-heard talks are now marked/dimmed so the NEW
+  thread is obvious (display only, quest content untouched).
+Gate: LOOP BRIDGES (was LOOP FACTION BRIDGE) grew 10 -> 32 checks covering
+casting, the phoneless rule, determinism, and no-world safety. Full suite
+green. Stamp: BUILD 7/25j.
+NEXT SESSION: the quest judge is the live ask — Paolo's thumbs on the 9 decide
+what the quest lane cooks next, and rejects go to the graveyard with
+post-mortems per law. Still untagged deliberately: no quest carries @DO
+advance_territory yet (which resolutions are map-shaking story beats is his
+call, one line on the right stage). Also: the phone lists quests but you still
+cannot WALK to one — the walk surface (LIFE+CITY lane) and these real quest
+placements have not been introduced to each other yet.
+
 ## THE WORLD BRIDGE — QUESTS ACTUALLY MOVE THE FACTIONS NOW (7/25, world-model
 ## session, Paolo: "I need you to do what you need to do but you gotta take
 ## big swings... take a long-term [view]... I can't just be judging shit one

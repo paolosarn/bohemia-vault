@@ -444,6 +444,7 @@
     const sink = typeof opts.record === 'function' ? opts.record : null;
     const factions = opts.factions || null;                 // ctx.factions — real FactionWorld, or null (bare/legacy boot)
     const factionAdjacency = opts.factionAdjacency || null;  // ctx.factionAdjacency — real 4-way grid, or null
+    const worldMap = opts.worldMap || null;                  // ctx.worldMap — the real valley, or null
 
     /* THE WORLD BRIDGE (7/25, closes the loop the pacing law described but
        nothing ever fired): a quest's own accumulated @DO effects, applied to
@@ -482,6 +483,86 @@
       if (s.advanceTerritory && factionAdjacency) {
         factions.advanceRound(function (id) { return factionAdjacency.get(id) || []; });
       }
+    }
+
+    /* ------------------------------------------------------------------------
+       THE CASTING BRIDGE (7/25) — a quest PLACES ITSELF into the real valley by
+       reading its OWN declared requirements. Nothing here invents geography or
+       content: a .bq file already says who it needs
+         @ROLE lineman REQ faction=TRADES block=browned
+       and factions now really hold real districts, so "where does this quest
+       happen" has an answer the quest itself already gave. Before this, the
+       only way a quest reached the world was a hand-typed literal {x:40,y:40}
+       (which is what the live phone's three throwaway demo quests still used) —
+       so the nine gate-proven canon quests could not be placed at all without
+       someone inventing coordinates for each, i.e. designing map content.
+
+       MAP LAW HELD: Claude never designs map layouts. This picks WHICH already-
+       generated, already-faction-owned district a quest binds to, from the
+       quest's own text — the same class of mechanical placement bootFactions
+       already does when it zips faction bases onto real districts.
+
+       DETERMINISTIC: same seed + same quest id -> same tile, forever (stable
+       hash into a SORTED candidate list, no live RNG), so a quest does not
+       wander between reloads and a save's placements stay true.
+       ---------------------------------------------------------------------- */
+
+    // the faction a role demands, straight out of its own condition string
+    // ('faction=TRADES  block=browned' -> 'TRADES'). 'faction_any' is a real
+    // authored value meaning "anyone", and is deliberately NOT a faction name.
+    function roleFaction(role) {
+      const m = /(?:^|\s)faction=([A-Za-z_]+)/.exec((role && role.cond) || '');
+      return m ? m[1] : null;
+    }
+
+    /* CHANNEL (Paolo 7/20): 'inperson' — you cannot get it over the phone, you
+       must pull up on them — is "reserved for the phoneless, e.g. homeless
+       faction" (CLAUDE.md, his own cited example). That one ruling is applied
+       here and nothing else is guessed: every other faction defaults to 'feed'.
+       WHICH other npcs are phoneless stays Paolo's content call. */
+    const PHONELESS = { HOMELESS: true };
+
+    function castTarget(Q) {
+      if (!worldMap || !worldMap.districts || !worldMap.districts.length) return null;
+      const roles = Q.roles || [];
+      // the REQ roles carry the quest's real demands; OPT roles are garnish.
+      const req = roles.filter(function (r) { return r.req; });
+      const withFaction = req.concat(roles).filter(function (r) {
+        const f = roleFaction(r);
+        return f && f.toUpperCase() !== 'ANY';
+      });
+      const speakerRole = withFaction[0] || req[0] || roles[0] || null;
+      const wanted = speakerRole ? roleFaction(speakerRole) : null;
+
+      let candidates = null, factionId = null;
+      if (wanted && factions) {
+        factionId = resolveFactionId(wanted);
+        const f = factionId ? factions.factions.get(factionId) : null;
+        if (f && f.territory && f.territory.size) candidates = Array.from(f.territory).sort();
+      }
+      // no faction demand (or that faction holds nothing yet): any real district,
+      // still deterministic. The quest happens SOMEWHERE real rather than nowhere.
+      if (!candidates) candidates = worldMap.districts.map(function (d) { return d.id; }).sort();
+      if (!candidates.length) return null;
+
+      const pick = candidates[hashStr(Q.id || '') % candidates.length];
+      const parts = String(pick).split(',');
+      const channel = (wanted && PHONELESS[String(wanted).toUpperCase()]) ? 'inperson' : 'feed';
+      return { x: parseInt(parts[0], 10), y: parseInt(parts[1], 10),
+               speaker: speakerRole ? speakerRole.name : null,
+               channel: channel, faction: factionId || null };
+    }
+
+    /* Start a quest AND bind it to the real valley in one call — the canon path
+       for shipping real quests into a playable surface. Returns place()'s record
+       (with .at.faction added) so a caller can show who owns the ground. */
+    function cast(text) {
+      if (!BQ) return null;
+      const Q = BQ.parse(text);
+      const at = castTarget(Q);
+      const rec = place(text, at || {});
+      if (rec && at) rec.at.faction = at.faction;
+      return rec;
     }
 
     // Wrap a runtime so its plays fan out to the ledger sink and the world
@@ -554,13 +635,15 @@
       // recall — the player posts about the in-person deed). The channel is
       // MECHANISM; WHICH npcs are 'inperson' (homeless) is content, Paolo's call.
       const channel = at.channel === 'inperson' ? 'inperson' : 'feed';
-      placed[id] = { x: at.x, y: at.y, layer: at.layer || 'npc', speaker: at.speaker || null, channel: channel };
+      placed[id] = { x: at.x, y: at.y, layer: at.layer || 'npc', speaker: at.speaker || null,
+                     channel: channel, faction: at.faction || null };
       return { questId: id, at: placed[id] };
     }
     function placements() {
       return Object.keys(placed).map(function (id) {
         return { questId: id, x: placed[id].x, y: placed[id].y,
-                 layer: placed[id].layer, speaker: placed[id].speaker, channel: placed[id].channel };
+                 layer: placed[id].layer, speaker: placed[id].speaker,
+                 channel: placed[id].channel, faction: placed[id].faction || null };
       });
     }
 
@@ -628,8 +711,8 @@
         if (blob[id].at) placed[id] = blob[id].at;
       }
     }
-    return { start, get, ids, place, placements, feedOffers, journal, activeObjectives,
-             serialize, restore, _active: active, _placed: placed };
+    return { start, get, ids, place, cast, castTarget, placements, feedOffers, journal,
+             activeObjectives, serialize, restore, _active: active, _placed: placed };
   }
 
   /* the generation to stamp on a recorded quest choice: the live dynasty gen if
@@ -650,6 +733,7 @@
     ctx.quests = makeQuestManager({
       factions: ctx.factions,                    // THE WORLD BRIDGE: quest outcomes reach real faction standing
       factionAdjacency: ctx.factionAdjacency,     // and, opt-in per quest, the territory AI
+      worldMap: ctx.worldMap,                     // THE CASTING BRIDGE: a quest places itself into the real valley
       record: function (evt) {
         if (!ctx.save || !E.Save || typeof E.Save.recordChoice !== 'function') return;
         const beat = ctx.clock ? ctx.clock.snapshot().beat : (ctx.save.beat || 0);
