@@ -141,3 +141,55 @@ _Fire station — matched: quarters + a bay block with RED apparatus doors + a H
 - hose/drying tower — the tall hose tower landmark (code 7 "hose / drying tower")
 - fire engine (canon BUS) — a RED rig pulled onto the apron (code 8 "fire engine")
 - staff car (canon CAR) — an abandoned staff car (code 10); the paved apron/drive (code 1)
+
+## POLICESTATION  (266x195, anchor 133,118)
+_Police station — matched: a station building + a SALLY PORT + a PATROL-CAR fleet + an impound wreck + a roof antenna + a fence._
+
+- station building — the main station mass (code 2 "building (station)"), windows + a door
+- sally port — the secure vehicle-bay block (code 6 "sally port")
+- roof antenna/dish — the comms mast + dish on the roof (code 10 "roof antenna / dish")
+- patrol-car fleet x3 (canon CAR) — white cruisers (code 7 "patrol car (fleet)")
+- impound wreck (canon CAR) — a towed wreck (code 8 "impound wreck")
+- perimeter fence posts x4 (code 12 "fence / wall"); paved lot + drive (code 1)
+
+## SOLAR  (259x161, anchor 129,86)
+_Solar — matched: a FIELD of tilted PV panel rows + a control building + inverter pads + substation switchgear._
+
+- PV panel field — rows of tilted photovoltaic panels on posts (code 7 "panel"), the hero mass
+- control building — the monitoring building (code 2 "control building"), windows
+- inverter/transformer pad — the inverter pad (code 4 "inverter / transformer pad")
+- substation switchgear — the grid-tie switchgear (code 6 "substation switchgear"); desert/gravel pad (code 1)
+
+## STADIUM  (252x191, anchor 126,118)
+_Stadium — matched: the oval seating BOWL + facade + a field + four LIGHT TOWERS + a scoreboard + a parking field._
+
+- seating bowl — the oval bowl (facade wall + seating top) (code 2 facade + code 6 "seating / stands")
+- field — the oval playing field in the center (code 4)
+- light towers x4 — the floodlight masts with light banks (code 12 "light tower / floodlight mast")
+- scoreboard — the jumbotron/scoreboard mast (code 9 "scoreboard / jumbotron")
+- abandoned car (canon CAR) — a car in the lot (code 11); parking field (codes 1)
+
+## STORAGE  (266x162, anchor 133,85)
+_Self-storage — matched: unit rows wall-to-wall with ORANGE roll-up doors + a leasing office + a fortress fence._
+
+- unit rows x3 — self-storage bays wall-to-wall (code 2 "storage-unit building") w/ a roof ridge (code 4)
+- roll-up doors — ORANGE closed roll-up doors along each row (code 6 "roll-up door (closed)")
+- office — the leasing office (code 12 "office"), windows
+- fortress fence posts x4 (code 8 "perimeter fence") + an abandoned vehicle (canon CAR, code 10); drive (code 1)
+
+## TRUCKSTOP  (252x162, anchor 126,89)
+_Truck stop — matched: a store/diner + a big FUEL CANOPY over pumps + a wash bay + a tall PYLON sign + parked rigs._
+
+- store/diner — the store + diner building (code 2), windows + a door
+- fuel canopy — the big overhead fuel canopy on posts (code 4 "fuel canopy roof") over pumps
+- wash bay — the car/truck wash bay (code 7 "wash bay")
+- pylon sign — the tall price pylon (code 8 "pylon / price sign")
+- parked rigs x2 (canon TRAILER) — dead rigs (code 10); the paved apron (vehicular venue, code 1)
+
+## SWAPMEET  (252x161, anchor 126,88)
+_Swap meet — matched: a food hall + rows of colorful STALL TENTS (the market) + a pylon sign + gravel lot._
+
+- food hall/office — the permanent building (code 2 "building (food hall / office)"), windows
+- stall tents — rows of market stall canopies in three colors (code 4 tan + code 13 red + code 14 teal, overhead)
+- market pylon sign — the market sign (code 8 "market pylon sign")
+- abandoned car (canon CAR) — a car by the entrance (code 10); the gravel market lot (code 1)
