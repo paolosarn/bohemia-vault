@@ -4645,13 +4645,59 @@ def patch64(demo):
     return demo
 
 
+def patch65(demo):
+    """v65 (Paolo 7/25, correcting v64: "I just only wanted to be two kills and
+    then four kills at ramps"). TWO RAMPS, that is the ruling and it stands.
+
+    v64 added rungs at 1, 3 and 6+ kills. Wrong -- his 7/3 law said two steps,
+    hats at 2 and bass at 4, and two steps is what he wants. Those extra rungs
+    are removed.
+
+    What STAYS from v64 is the actual defect fix, which was never about how many
+    ramps there are: the layers used to ride the SONG'S OWN LEAD voice, and on
+    the v63 overworld creepers that lead is an ambient voice hard-capped to a
+    whisper (solarhymn, signalfade). So the two ramps were real but inaudible.
+    They now play on the ladder's own aggressive voices, so 2 kills and 4 kills
+    are the only two steps and you can actually HEAR both of them.
+
+      2 KILLS -> hats/war percussion (the 7/3 "hats at 2")
+      4 KILLS -> the bass drive       (the 7/3 "bass at 4")"""
+    if 'V65 TWO RAMPS' in demo:
+        print('v65 already applied, skipping')
+        return demo
+
+    OLD = (
+        "  if(_sk>=1){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('conga',AC,MAST,t); }   /* 1 KILL: the floor leans in */\n"
+        "  if(_sk>=2){ if(s===4||s===12)drumV('clap',AC,MAST,t); if(s%8===6)drumV('shakerh',AC,MAST,t); }   /* 2 KILLS: war percussion (the LOCKED 7/3 hats-at-2) */\n"
+        "  if(_sk>=3&&f.bass.includes(s)){ synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); }   /* 3 KILLS: an acid bass answer */\n"
+        "  if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);\n"
+        "    if(f.bass.includes(s))synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12); }   /* 4 KILLS: full drive (the LOCKED 7/3 bass-at-4) */\n"
+        "  if(_sk>=6){ if(s%2===0)drumV('tight',AC,MAST,t);\n"
+        "    if(s%4===0)synthV('stab',AC,MAST,noteHz,stepDur(),f.root-19+f.scale[(s/4)%f.scale.length],t,0.09); }   /* 6+: slaughter */"
+    )
+    NEW = (
+        "  /* V65 TWO RAMPS (Paolo 7/25, correcting v64: \"I just only wanted to be two kills\n"
+        "     and then four kills at ramps\"). TWO steps, exactly where his 7/3 law put them.\n"
+        "     They ride the ladder's OWN aggressive voices rather than the song's lead, because\n"
+        "     the overworld creepers' leads are whisper-capped ambient voices (solarhymn,\n"
+        "     signalfade) -- that was the real defect, and it was never about the rung count. */\n"
+        "  if(_sk>=2){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('clap',AC,MAST,t);\n"
+        "    if(s%8===6)drumV('shakerh',AC,MAST,t); }   /* RAMP 1 -- 2 KILLS: the hats (7/3 law) */\n"
+        "  if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);\n"
+        "    if(f.bass.includes(s)){ synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12);\n"
+        "      synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); } }   /* RAMP 2 -- 4 KILLS: the bass (7/3 law) */"
+    )
+    demo = sub1(demo, OLD, NEW, 'v65-two-ramps')
+    return demo
+
+
 def main():
     src = open(ALPHA, encoding='utf-8').read()
     m = re.search(r"const COMBAT_B64='([^']+)'", src)
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch64(patch63(patch62(patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch65(patch64(patch63(patch62(patch61(patch60(patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')

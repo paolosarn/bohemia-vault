@@ -693,15 +693,16 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('const _bi=(f.inst&&f.inst.b)||\'osc\'; const _db=(s===0)?2:1;') &&
     demo.includes('synthV(_bi,AC,MAST,noteHz,_fsd,semi,t,0.13*_db);') &&
     demo.includes('g.gain.linearRampToValueAtTime(0.12*_db,t+0.01);'));
-  // v64: the kill ladder -- EVERY kill audibly steps the music up, on any song
-  ok('V64 KILL LADDER: every kill from 1 to 6+ adds its own rung, on the ladder\'s OWN aggressive voices (not the song\'s lead, which is a capped whisper on the ambient overworld creepers), so intensity can never be inaudible',
-    demo.includes('V64 KILL LADDER') &&
-    demo.includes("if(_sk>=1){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('conga',AC,MAST,t); }") &&
-    demo.includes("if(_sk>=2){ if(s===4||s===12)drumV('clap',AC,MAST,t); if(s%8===6)drumV('shakerh',AC,MAST,t); }") &&
-    demo.includes("if(_sk>=3&&f.bass.includes(s)){ synthV('acid'") &&
+  // v65 (supersedes v64): Paolo's ruling -- EXACTLY TWO RAMPS, 2 kills and 4 kills
+  ok('V65 TWO RAMPS (Paolo: "I just only wanted to be two kills and then four kills at ramps"): exactly two rungs, at 2 and at 4, where his 7/3 law put them -- no rung at 1, 3 or 6',
+    demo.includes('V65 TWO RAMPS') &&
+    demo.includes("if(_sk>=2){ if(s%4===2)drumV('tight',AC,MAST,t); if(s===4||s===12)drumV('clap',AC,MAST,t);") &&
     demo.includes("if(_sk>=4){ if(s%2===1)drumV('clickh',AC,MAST,t); if(s===0||s===8)drumV('ride',AC,MAST,t);") &&
-    demo.includes("synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12); }") &&
-    demo.includes("if(_sk>=6){ if(s%2===0)drumV('tight',AC,MAST,t);") &&
+    // the v64 over-reach is GONE: no rungs anywhere but 2 and 4
+    !demo.includes('_sk>=1') && !demo.includes('_sk>=3') && !demo.includes('_sk>=6'));
+  ok('V65 the two ramps are AUDIBLE: they play the ladder\'s own aggressive voices (growl/acid bass, clickh/ride/clap/tight percussion), never the song\'s lead -- which on the v63 overworld creepers is a whisper-capped ambient voice (solarhymn, signalfade). That was the real defect behind "the music doesn\'t change"',
+    demo.includes("synthV('growl',AC,MAST,noteHz,stepDur(),f.root-55+f.scale[s%f.scale.length],t,0.12);") &&
+    demo.includes("synthV('acid',AC,MAST,noteHz,stepDur(),f.root-43+f.scale[s%f.scale.length],t,0.10); } }") &&
     // the LOCKED 7/3 law survives: layers key off KILLS THIS ENCOUNTER, and area-clear goes calm
     demo.includes("const _sk=(G._demo&&G._demo.k==='J')?4:((JUICE.J&&!G.over)?(G.e?G.e.filter(e=>e.dead).length:0):0);"));
 }
