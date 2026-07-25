@@ -8,6 +8,31 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## VERDICT: V-NECK TEES GRAVEYARDED (7/25, same session, right after wave 3
+## shipped -- Paolo looked at the live build and sent a screenshot)
+Paolo: "Delete these terrible" (screenshot of the CLOTHES tab pointing at
+STEEL V-NECK TEE / SAGE V-NECK HENLEY / BRICK V-NECK TEE from wave 2).
+NOTES ARE RULINGS -- acted same turn, no re-confirm. Removed all 3 from
+GARMENTS. POST-MORTEM (gates/bohemia_graveyard.txt): genTop's neck:'v'
+carve is only a few pixels wide near the collar (0 to +-3px by the 4th
+row) -- at this sprite's resolution it reads as visually IDENTICAL to a
+plain crew neck in the screenshot, no perceptible V. A "new shape" nobody
+can tell apart from its neighbor is a recolor wearing a new name, exactly
+what STRUCTURE-NOT-COLOR exists to catch. GRAVEYARD FINAL for these 3
+names; the neck:'v' code path stays in genTop for whoever fixes the
+geometry later, just never fronted as a headline shape again unfixed.
+Also caught and fixed while refreshing the wardrobe bank after the
+deletion: tools/bohemia_wardrobe_extract.py's regex needs a trailing `,`
+or `]` directly after a GARMENTS entry's closing brace -- my own edit had
+left a bare comment between the last entry and the closing `]` with no
+comma, which silently dropped that entry from the extracted bank (220 vs
+the raw 221 st:'canon' count). Fixed by restoring the comma before the
+comment. Lesson: always re-run the extractor's own count against a raw
+grep count after any GARMENTS edit, not just its exit code.
+Verified live: CLOTHES tab, all 3 names confirmed gone, zero errors.
+Gates: dress_gate.js 43/43 (221 canon items), full suite green except the
+pre-existing CITY TAB failure. Stamp: BUILD 7/25q.
+
 ## MARATHON WAVE 3 SHIPPED — THE WOMAN RIG, v1 CANDIDATE (7/25, same session,
 ## continuing the marathon cook below)
 The biggest, riskiest item on the menu. Read laws/

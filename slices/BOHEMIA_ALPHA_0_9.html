@@ -812,7 +812,7 @@ WHAT THIS ALPHA CONTAINS:
   <!-- BUILD STAMP LAW (Paolo 7/20, "I didn't see nothing new" twice): the build
        identifies ITSELF so stale-vs-fresh is never a guess. Every ship updates
        this line (CLAUDE.md ship flow); the gate checks it exists. -->
-  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25p · MARATHON WAVE 3: WOMAN RIG v1 CANDIDATE (CHARACTER: BODY)</div>
+  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25q · V-NECK TEES GRAVEYARDED (PAOLO VERDICT: "DELETE THESE TERRIBLE")</div>
 
 </div>
 <div id="app">
@@ -10532,9 +10532,12 @@ window.CLO=(function(){
     {n:'DUST HALF APRON',st:'canon',fresh:true,layer:'outer',gen:function(g){return wear(genApron(g,{ramp:DUSTSAND,bibless:true}),DUSTSAND,10);}},
     {n:'DENIM SHORTALLS',st:'canon',fresh:true,layer:'base',gen:function(g){return genCoverall(g,{ramp:DENIM,bib:true,short:true});}},
     {n:'FIELD SHORTALLS',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genCoverall(g,{ramp:TACV,bib:true,short:true}),TACV,10);}},
-    {n:'STEEL V-NECK TEE',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:STEELB,sleeves:'short',neck:'v'}),STEELB,12);}},
-    {n:'SAGE V-NECK HENLEY',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:SAGE,sleeves:'long',neck:'v'}),SAGE,12);}},
-    {n:'BRICK V-NECK TEE',st:'canon',fresh:true,layer:'base',gen:function(g){return wear(genTop(g,{ramp:BRICK,sleeves:'short',neck:'v'}),BRICK,12);}}
+    /* V-NECK TEES: GRAVEYARD FINAL (Paolo 7/25, "delete these terrible" --
+       verdict, not a request, acted same turn). STEEL V-NECK TEE, SAGE V-NECK
+       HENLEY, BRICK V-NECK TEE removed. Post-mortem in gates/
+       bohemia_graveyard.txt; the neck:'v' carve itself stays in genTop
+       (other callers may use it), just never fronted as a headline shape
+       again without a real visual fix. */
   ];
   /* THUMBS PERSIST (Paolo 7/19: "some of the previous ones already thumbed up
      didn't get transferred"): his taps were memory-only and died on reload.

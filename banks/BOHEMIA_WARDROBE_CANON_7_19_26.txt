@@ -4,7 +4,7 @@
 #   4th field added 7/21 for dress-code-by-rank -- bohemia_dress.js parse()
 #   widened to p.length>=3 the same turn; regenerate any embedded slice
 #   copy (tools/bohemia_life_slice.py) so its stamped parser matches)
-# count: 224
+# count: 221
 RED SHIRT|base|#963c36|
 WHITE TEE|base|#d4d0c8|
 BLACK TANK|base|#2a2a32|
@@ -226,6 +226,3 @@ LEATHER HALF APRON|outer|#5c422c|
 DUST HALF APRON|outer|#806e50|
 DENIM SHORTALLS|base|#40506e|
 FIELD SHORTALLS|base|#3c4230|
-STEEL V-NECK TEE|base|#4c5a6a|
-SAGE V-NECK HENLEY|base|#5a6856|
-BRICK V-NECK TEE|base|#703a30|
