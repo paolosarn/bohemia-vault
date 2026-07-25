@@ -572,21 +572,22 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   // v54: the MOBILITY TOOLKIT -- stamina spine + suppress + hand-peek + dash + vault
   ok('V54 STAMINA SPINE: STAM_MAX=3, full at fight start, +1 regenerated at the turn-end choke, shown as pips -- a stamina action does not end the turn',
     demo.includes('const STAM_MAX=3;') &&
-    demo.includes('G.stam=STAM_MAX; G.handPeek=false; updStam();') &&
+    demo.includes('G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; updStam();') &&
     demo.includes('G.stam=Math.min(STAM_MAX,(G.stam||0)+1); updStam();') &&
     demo.includes("function spendStam(n){ if((G.stam||0)<n)return false;"));
-  ok('V54 SUPPRESS: baked into peeking()/firing() (a suppressed head reads not-out), doSuppress spends 1 and pins out/coverable enemies ~1 beat, no turn end',
+  ok('V54 SUPPRESS: baked into peeking()/firing() (a suppressed head reads not-out), doSuppress spends 1 and pins out/coverable enemies, no turn end (V56: ~2 beats)',
     demo.includes('if(e._suppr&&performance.now()<e._suppr)return false;   /* V54 SUPPRESS: pinned head, not out */') &&
     demo.includes('if(e._suppr&&performance.now()<e._suppr)return false;   /* V54 SUPPRESS: pinned, gun down */') &&
     demo.includes('function doSuppress(){') &&
-    demo.includes('e._suppr=now+1100;'));
+    demo.includes('e._suppr=now+2200;'));
   ok('V54 HAND-PEEK: a free stance toggle -- return fire cut to firing-only, your dial one tier harder',
     demo.includes('function toggleHandPeek(){') &&
     demo.includes('+(G.handPeek?1:0)') &&
     demo.includes('if(G.handPeek)pool=pool.filter(e=>firing(e));'));
-  ok('V54 DASH: doDash spends 2, repositions toward the nearest pillar via worldShift, breaks crossed locks, takes one reduced opportunity-fire crack, no turn end',
+  ok('V54/56 DASH: doDash ARMS (V56 -- you steer with the ring), doDashMove fires in the tapped direction, spends 2, breaks crossed locks, one reduced opportunity-fire crack, no turn end',
     demo.includes('function doDash(){') &&
-    demo.includes('const P=nearestPillar(false);') &&
+    demo.includes('G.dashArm=!G.dashArm;') &&
+    demo.includes('function doDashMove(d){') &&
     demo.includes('if(mobExposeFire(0.5))return;'));
   ok('V54 VAULT: doVault needs a LOW pillar within 1.9 tiles (tall pillars refuse), spends 1, hops 2 tiles across it, no turn end -- pillars roll tall/low at spawn',
     demo.includes('function doVault(){') &&
@@ -607,6 +608,19 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('if(G.factionShuffle)try{pickDayPhase();}catch(_e){}') &&
     demo.includes('if(G.factionShuffle) pickDayPhase();   /* V55 */') &&
     demo.includes('pickRandomFaction(); pickDayPhase(); });'));
+  // v56: structured safe-area so the dial never lands under the SHOOT button, + dash-aim + suppress clarity
+  ok('V56 SAFE AREA: in the dial phase the scene anchors up-left with a smaller RAD and full zoom so the dial clears the bottom-right SHOOT button for any aim direction',
+    demo.includes("const _aimP=(G.phase==='aim'||!!G.ks);") &&
+    demo.includes("const cx=_aimP?W*0.42:W/2, cy=_aimP?H*0.46:H*0.56;") &&
+    demo.includes("const RAD=Math.min(W,H)*(_aimP?0.34:0.42);") &&
+    demo.includes("if(G.phase==='aim'&&!G.ks)G._uzE=(G._uzE==null)?1:G._uzE+(1-G._uzE)*0.22;"));
+  ok('V56 DASH AIMABLE: doDash arms and you tap a ring direction (doMove routes an armed dash to doDashMove); no more auto-placed destination; dashArm resets each fight',
+    demo.includes('if(G.dashArm){ G.dashArm=false;') &&
+    demo.includes('function doDashMove(d){') &&
+    demo.includes('G.dashArm=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56'));
+  ok('V56 SUPPRESS CLARITY: the pin lasts ~2 beats and the readout says POP NOW so the window is usable',
+    demo.includes('e._suppr=now+2200;') &&
+    demo.includes('down — POP NOW while they are pinned'));
 }
 /* ---- 4. alpha wiring ---- */
 ok('alpha bakes the walk frames the demo plays (player 4-phase, enemies 2-phase)',
