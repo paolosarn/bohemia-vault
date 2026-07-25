@@ -8,6 +8,59 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## THE WORLD BRIDGE — QUESTS ACTUALLY MOVE THE FACTIONS NOW (7/25, world-model
+## session, Paolo: "I need you to do what you need to do but you gotta take
+## big swings... take a long-term [view]... I can't just be judging shit one
+## thing at a time")
+The big swing: closed the loop between two major systems built this session
+(the real territory-AI faction machinery, and the rescued quest system) that
+had never actually been connected — AND fixed why the faction system was
+totally inert in the live game to begin with. Two separate bugs, one root
+cause (a wire that was drawn on the map but never actually run):
+- **THE REAL FACTION GRAPH NEVER LOADED, ANYWHERE, IN THE LIVE GAME.**
+  bootFactions required an explicit `opts.factionGraph` to load Paolo's own
+  canon (BOHEMIA_faction_graph.json, GDD v2 §9, 18 factions) — no caller in
+  the live game ever passed one, so `ctx.factions` was PERMANENTLY EMPTY on
+  main and in the shipped phone, despite loop.js's own field comment already
+  claiming "canon-loaded from BOHEMIA_faction_graph.json." Only the gate ever
+  passed a real graph. Fixed: bootFactions now defaults to the real canon
+  graph unless a caller explicitly opts out (`factionGraph: null`, what tests
+  use for isolation) — every boot() gets real factions now, everywhere.
+  Inlined the JSON into the phone build too (tools/build_current_slice.js +
+  the dev source) so the browser gets the same real graph as Node.
+- **QUEST FACTION EFFECTS WERE WRITE-ONLY.** Every canon quest already had
+  real `@DO faction TRADES +8` / `@DO faction_posture NETWORK +1` directives —
+  the quest lane wrote them expecting them to matter — but the runtime only
+  ever recorded them into the QUEST'S OWN scratch state (rt.state.faction),
+  never applied them anywhere. Built THE WORLD BRIDGE in makeQuestManager: the
+  moment a quest resolves, its accumulated faction deltas hit the REAL
+  ctx.factions.shiftStanding. Caught a real, silent bug doing this: quests
+  write faction ids ALL-CAPS ('TRADES'), the canon graph's ids are Title Case
+  ('Trades') — two vocabularies authored independently for the same 18
+  factions. Without a case-fold the bridge would have silently no-op'd for
+  EVERY existing quest. Added case-insensitive resolution.
+- **TERRITORY gets its own, much higher bar** (the 7/24 PACING LAW: factions
+  are never at war 24/7, advanceRound fires only when "the narrative calls for
+  it"). Standing shifts always apply (the author's number IS the content
+  decision already made) but the territory AI's advanceRound does NOT fire
+  from an ordinary faction bump, no matter the size. New opt-in-per-quest
+  directive: `@DO advance_territory` — a quest must explicitly mark its own
+  resolution as a real story beat. Verified both the positive (fires) and
+  negative (an ordinary quest never touches it) cases with a spy test.
+- Verified via a fresh dedicated test file (engine/bohemia_loop_faction_bridge_
+  tests.js, 10 checks) AND by hand-playing S01 through to its #notable ending
+  and watching TRADES standing move 0 -> 8 for real.
+- CLOSED ANOTHER real gap found in passing: the 9 loop-subsystem test files
+  ported earlier this session (channel/clout/entities/feed/ledger/profile/
+  quests/slice/talk) were never registered in bohemia_gates.py at all — they
+  only ever ran if someone happened to `node` them by hand. Registered all 9
+  plus the new bridge test as real gate entries (11 new rows total).
+Full gate suite green (including all 11 new entries). Buildstamp bumped.
+NEXT SESSION: no existing quest has been tagged with @DO advance_territory
+yet (deliberately — which resolutions count as map-shaking story beats is a
+content/pacing call, not mine to make solo). If Paolo wants a specific quest
+to actually move territory, that's a one-line tag on the right stage.
+
 ## MAP APP FIXED — "LOOKS LIKE DOG SHIT" WAS MY BUG FROM THE LAST ENTRY (7/25,
 ## world-model session, Paolo: "In the Phone app, the map itself looks kind of
 ## like dog shit, bro")
