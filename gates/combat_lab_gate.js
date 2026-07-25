@@ -192,8 +192,8 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
     demo.includes('V18 DIRS: whole-field scope'));
   ok('the chain skill speaks Paolo (KILLSHOTS/TURN)',
     demo.includes('KILLSHOTS/TURN: '));
-  ok('the aim readout shows SHOT n/cap (V62: weapon-gated cap)',
-    demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()"));
+  ok('the aim readout shows SHOT n/skill (V62: weapon-gated via wpnCap(), not a flat chainSkill)',
+    demo.includes("SHOT '+(G._chainN||1)+'/'+wpnCap()") && demo.includes('function wpnCap(){'));
   ok('obsolete DIAL FACING menu removed', !demo.includes('data-f="0"'));
   // v13: cover AI + loop armor + compact UI
   ok('COVER AI: nobody spawns behind magic cover; gunmen run for the real thing',

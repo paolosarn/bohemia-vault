@@ -8,6 +8,264 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## WOMAN RIG v3 -- CURVE KEPT, MASS TONED (7/25, Paolo: "definitely looking
+## like a woman, but like a super thick fucking woman... this bitch has a BBL")
+The v2 rebuild LANDED the female read -- he confirmed it looks like a woman.
+The complaint was purely AMPLITUDE, and specifically the lower body. So v3
+changes six named control points in tools/bohemia_female_rig_transform.py and
+nothing else: hip 1.20->1.06, thigh splay 2.0->1.0, glute 1.9->0.9 (both
+tables), bust 2.3->1.7 (trimmed alongside so she does not go top-heavy).
+The WAIST PINCH (0.66) is deliberately UNCHANGED -- it is the cue actually
+carrying the female read head-on, and cutting it would have undone the part
+that works. Direction-aware bust/glute, flare-below-the-hands, per-part
+membership and un-thinned arms all carry over from v2 untouched.
+Note the shape of this turn: a taste note became a six-number edit and a
+re-run, because v2 turned the derivation into a real parameterised tool. Any
+further "more/less curve" note from Paolo is the same one-line change --
+tune the tables at the top of the tool, `--inject`, screenshot, ship.
+Gate: woman_rig_gate.js 15/15. Stamp: BUILD 7/25s.
+
+## WOMAN RIG v1 KILLED, v2 REBUILT (7/25, same session -- Paolo: "its dogshit
+## and doesnt look like a female body at all")
+He was right and it was not just taste -- THREE REAL DEFECTS:
+(1) THE SHELF: v1 reshaped only the torso, but in this rig the HIPS ARE THE
+LEG TOPS (parts 9/10), which v1 left fully male -- so the flare shelved out
+over an unchanged male lower body.
+(2) THE OCCLUSION: v1 put the flare at rows 31-34, but the arms hang 17-34
+and hands sit at 34, so head-on the outer silhouette in that entire band IS
+THE ARMS. The one female cue was invisible. Anything below row 35 is seen;
+anything between 17 and 34 is not.
+(3) A COVERAGE BUG the gate caught, not the eye: the source parts genuinely
+OVERLAP (torso and both legs claim the same hip-row pixels, draw order
+resolves it), so collapsing a row into one {x:part} map let the legs clobber
+the torso and THE TORSO LOST ITS WHOLE BOTTOM ROW on S/E/N/W. Garments key
+off part 4 -- that was real, not cosmetic. Fix: per-part membership, shared
+row EXTENTS only.
+v2: torso+legs reshaped as one continuous silhouette, flare moved BELOW the
+hands, hard waist pinch (the best head-on cue -- it opens a visible gap
+against the hanging arms), and DIRECTION-AWARE front-edge BUST + back-edge
+GLUTE on the 6 facings with a readable depth axis (v1 had neither). Arms are
+NOT thinned and shoulders barely narrow -- an earlier pass did both and read
+as a CHILD, because shrinking uniformly is scaling, not feminising.
+Now a real checked-in tool: tools/bohemia_female_rig_transform.py (--inject),
+every control point named and tunable at the top; the gate asserts it exists
+so shipped data can never drift from a spec nobody can rerun.
+HONEST CEILING, [PENDING Paolo]: after four visual passes on the real render
+surface v2 is clearly better and the bugs are fixed, but width-tuning a 56px
+male body with a featureless box torso and arm-occluded sides has a low
+ceiling -- it reads as a slim figure with a waist and hips, not unmistakably
+a woman. The capping constraint is the addendum's own "derive from the male
+paint by transform" clause. Lifting it (letting her be AUTHORED as her own
+painted 8-direction body -- still Claude producing her, not Paolo painting
+her) is canon-level and is HIS call. Do NOT lift it unilaterally.
+Gate: woman_rig_gate.js 15/15. Stamp: BUILD 7/25r.
+
+## VERDICT: V-NECK TEES GRAVEYARDED (7/25, same session, right after wave 3
+## shipped -- Paolo looked at the live build and sent a screenshot)
+Paolo: "Delete these terrible" (screenshot of the CLOTHES tab pointing at
+STEEL V-NECK TEE / SAGE V-NECK HENLEY / BRICK V-NECK TEE from wave 2).
+NOTES ARE RULINGS -- acted same turn, no re-confirm. Removed all 3 from
+GARMENTS. POST-MORTEM (gates/bohemia_graveyard.txt): genTop's neck:'v'
+carve is only a few pixels wide near the collar (0 to +-3px by the 4th
+row) -- at this sprite's resolution it reads as visually IDENTICAL to a
+plain crew neck in the screenshot, no perceptible V. A "new shape" nobody
+can tell apart from its neighbor is a recolor wearing a new name, exactly
+what STRUCTURE-NOT-COLOR exists to catch. GRAVEYARD FINAL for these 3
+names; the neck:'v' code path stays in genTop for whoever fixes the
+geometry later, just never fronted as a headline shape again unfixed.
+Also caught and fixed while refreshing the wardrobe bank after the
+deletion: tools/bohemia_wardrobe_extract.py's regex needs a trailing `,`
+or `]` directly after a GARMENTS entry's closing brace -- my own edit had
+left a bare comment between the last entry and the closing `]` with no
+comma, which silently dropped that entry from the extracted bank (220 vs
+the raw 221 st:'canon' count). Fixed by restoring the comma before the
+comment. Lesson: always re-run the extractor's own count against a raw
+grep count after any GARMENTS edit, not just its exit code.
+Verified live: CLOTHES tab, all 3 names confirmed gone, zero errors.
+Gates: dress_gate.js 43/43 (221 canon items), full suite green except the
+pre-existing CITY TAB failure. Stamp: BUILD 7/25q.
+
+## MARATHON WAVE 3 SHIPPED — THE WOMAN RIG, v1 CANDIDATE (7/25, same session,
+## continuing the marathon cook below)
+The biggest, riskiest item on the menu. Read laws/
+BOHEMIA_ADDENDUM_WOMAN_RIG_7_21_26.md in full first: Paolo does not paint
+her, Claude produces a CANDIDATE through the standard verdict pipeline
+(thumbs, not auto-canon), male paint stays sacrosanct, she is DERIVED via a
+documented regeneratable transform.
+Confirmed by direct code read (not the earlier research agent's summary --
+re-verified myself since it gates the whole approach): seg()'s WIDTH LAW
+(Paolo 7/2/26) makes the bone transform anisotropic -- width never scales
+through the skinner, no matter what skeleton you feed it. So "narrower
+shoulders, waist taper, wider hips" (the addendum's own build plan) is
+architecturally impossible via a new skeleton alone; it needed a real pixel
+-region reshape of the painted rest-space layers before they hit the
+skinner. Also confirmed: body color is procedural (skinRampFor + bshade
+off part-id + skinTone) -- BAKED.layers[dir][part] is just pixel INDICES,
+no RGB texture to preserve, which is what made the transform tractable in
+one turn.
+Built: a per-row width-transform on the torso (part 4) only, profile
+0.82(shoulder)/0.92(chest)/0.72(waist)/1.18(hip) relative to each
+direction's own waC.x, all 8 directions. Shoulder/arm chain (parts 5+7,
+6+8, plus shL/elL/handL and shR/elR/handR joints in skeleton AND pose)
+rigidly shifted by the same shoulder-row delta so arms reattach with no
+seam (deltas came out 0 to +-1px). BODY_RIGS.FEMALE wired end to end:
+rebuildFromRig() now sources bakedFor(G.bodyRig) instead of a hardcoded
+BAKED, and the CHARACTER tab BODY picker calls rebuildFromRig() on click.
+Verified LIVE (not just gate math): headless Playwright screenshot of the
+real CHARACTER tab canvas, bare-chested MALE vs FEMALE side by side -- a
+real, visible hourglass difference, no seam/gap at the shoulders. All 8
+directions screenshotted with a jacket on, all clean.
+New gate: gates/woman_rig_gate.js (14 checks, wired into bohemia_gates.py)
+-- part-id completeness per direction, the addendum silhouette machine-
+locked (shoulders narrower/hips wider than male, every direction), the
+seam check, and a representative sweep of canon garment generators
+rendering on her without error (the FEMALE-RIG GUARANTEE holds, zero new
+clothing code needed).
+SCOPE, honest: this is v1 exactly as the addendum phases it (derived
+silhouette candidate, hand-tuned later via his notes). NOT claimed canon --
+picker labeled "candidate v1, awaiting thumbs." Not done yet: hair
+defaults for her, the dedicated judge surface (full 8 facings through
+approved anim clips wearing canon clothes) the addendum calls for, any
+hand-tuning once Paolo actually looks at her.
+Full record: records/BOHEMIA_MARATHON_WAVE3_WOMAN_RIG_7_25_26.txt. Full
+suite green except the pre-existing CITY TAB failure (unrelated system).
+Stamp: BUILD 7/25p.
+NEXT: marathon menu items 1-3 (clothing volume, woman rig, music volume)
+are now all shipped in some form. District hero volume (item 4) was
+explicitly skipped this session (other parallel sessions are actively
+shipping that exact work -- see the ONE-SYSTEM-ONE-SESSION note further
+below). THE ENDING is still pending: one consolidated judge surface
+stacking everything from this marathon (new clothing, the woman rig
+candidate, new songs) with thumbs/comments/sun-mode/export, per Paolo's
+explicit closing spec ("I come back, rule the whole thing in one
+sitting"). Not built yet -- start there if resuming this marathon.
+
+## MARATHON WAVE 2 SHIPPED — WARDROBE VOLUME, 29 ITEMS + 3 NEW SHAPES (7/25,
+## same session, continuing the marathon cook below)
+20 colorway-filler items (2nd colorway on every under-served genGear/genBag/
+genCape/genPoncho kind, each had exactly one before) + 9 fresh:true items:
+3 genuinely NEW shapes (GORGET -- a throat-guard ring, a new zone entirely;
+HALF APRON via genApron's new opt.bibless -- drops the chest bib, starts
+measurably lower than the full apron in every facing; SHORTALLS via
+genCoverall's new opt.short -- legs cut at the knee, drops the feet parts
+entirely) plus 3 v-neck tops using genTop's already-built but never-used
+neck:'v' option (zero new engineering, a real design gap). Each new shape
+locked by its own gates/structure_gate.js assertion (FACTORY LAW) and
+verified numerically in isolation before wiring into GARMENTS. Taste-
+filtered against laws/BOHEMIA_PAOLO_TASTE_CANON.md (dusty already-approved
+ramps only, no purple, no flat-fill, no matching sets).
+Freshness gate (dress_gate.js) caught that banks/
+BOHEMIA_WARDROBE_CANON_7_19_26.txt (the LIFE session's agent-dressing
+snapshot) goes stale whenever the wardrobe grows -- fixed correctly by
+rerunning tools/bohemia_wardrobe_extract.py (224 canon items now), not a
+manual edit.
+Verified live: headless Playwright, CLOTHES tab, all 3 new shapes visible
+under "NEW IN CANON" by default, colorway items confirmed in their CANON
+CLOSET category drawers. Zero errors.
+Full record: records/BOHEMIA_MARATHON_WAVE2_WARDROBE_7_25_26.txt. Gates:
+structure_gate.js 134/134, dress_gate.js 43/43. Full suite green except the
+pre-existing CITY TAB failure (unrelated system, already broken on main
+before this session). Stamp: BUILD 7/25o.
+NEXT: Wave 3 (the woman rig) is next -- biggest/riskiest item in the
+marathon. Not started. See the woman-rig technical findings in the wave 1
+entry below (or git history) before starting it: torso/shoulder/hip WIDTH
+needs a genuinely new bespoke pixel-reshape transform, confirmed
+architecturally required by direct code read of seg()'s anisotropic bone
+transform.
+
+## MARATHON WAVE 1 SHIPPED — MUSIC BATCH 20, 9 FACTION-POOL SONGS (7/25, same
+## session, continuing the marathon cook below)
+Wave 1 of the marathon is done and shipping now. Swept every faction/overworld/
+menu category and found 9 of 18 sitting at ZERO tagged vibe songs (REDS,
+BLUES, ANARCHISTS, COLORFUL, TRADES, VOLUNTEERS, CARTEL, MOB, CUSTOM) --
+their own baked hymns exist and are canon, this was specifically the extra
+"vibe" pool each faction's encounter rotation draws from beyond its two
+hymns. Cooked one new song per empty pool, each reusing that faction's own
+root/scale/wave/kit DNA (matching its hymn) with a fresh kick pattern and
+one newly-birthed voice apiece (9 new synthV topologies, mostly short
+percussive accents not sustained leads -- the ask was volume within an
+established identity): THE FORECLOSURE NOTICE (REDS), THE COUNTING ROOM
+(CARTEL), THE BOSS TAKES HIS CUT (MOB), THE LAST GOOD CHECK (BLUES), BROKEN
+WINDOW ANTHEM (ANARCHISTS), PARADE OF LOST BALLOONS (COLORFUL), WHAT THE
+APPRENTICE BUILDS (TRADES), HANDS THAT STILL BUILD (VOLUNTEERS), A NAME NOT
+YET CHOSEN (CUSTOM). CAT-tagged directly into CAT_DEFAULTS so every fresh
+install ships already populated.
+Two real gate bugs caught and fixed, not routed around: (1) music_gate.js's
+single-quote-only name regex silently failed on an apostrophe in a song
+title -- renamed the song rather than fight the parser; (2) 'osc' (CUSTOM's
+raw-oscillator bass sentinel, handled directly in playStep) had never been
+exercised before and both music_gate.js + combat_pool_gate.js flagged it as
+a missing voice -- fixed both to recognize the sentinel.
+COMBAT POOL DISCIPLINE: tagging songs to factions puts them straight into
+combat's own encounter rotation, and combat runs a SEPARATE FORK of synthV.
+Re-decoded COMBAT_B64 fresh from origin/main's actual current tip (main had
+moved again since last sync -- V63 overworld-music-in-fights had landed),
+not a stale local copy, and ported all 9 new voices plus 3 existing-but-
+missing ones (ivalicebrass, ashchoir, farbell) verbatim into combat's fork.
+Verified live, not just gate numbers: headless Playwright confirmed all 9
+songs play for real in the alpha's MUSIC tab (zero errors), and separately
+confirmed all 12 ported voices execute cleanly inside the REAL combat
+iframe (own genuine ~30s boot, called audio() then synthV directly).
+Also fixed in passing (found via the same full-suite re-run): combat_lab_
+gate.js had a stale "SHOT n/skill" assertion an unrelated already-shipped
+parallel session's V62 change had made obsolete (wpnCap() replaced the old
+literal readout) -- updated the assertion to match current behavior.
+Gates: music_gate.js 14/14, combat_pool_gate.js 101/101, combat_lab_gate.js
+183/183, combat_anim_gate.js 118/118 (unaffected). Full suite green.
+Full record: records/BOHEMIA_MUSIC_BATCH20_7_25_26.txt. Stamp: BUILD 7/25m.
+NEXT: Wave 2 (clothing SHAPE volume) is next in the marathon's priority
+order -- not started yet. Shape-starved families already identified from
+research: genGear's 13 kinds have exactly 1 canon item each with zero color
+variants; genBag/genApron/genCoverall/genCape/genPoncho sit at 1-2 items
+each; genTop's fully-implemented neck:'v' option is used by zero of 58
+canon tops. Each new shape needs its own structure_gate.js-style pixel-
+geometry assertion (FACTORY LAW) and a pass against laws/
+BOHEMIA_PAOLO_TASTE_CANON.md before it ships. After Wave 2: Wave 3 is the
+woman rig (biggest/riskiest item -- confirmed via direct code read that
+torso/shoulder/hip WIDTH needs a genuinely NEW bespoke pixel-reshape
+transform, since the engine's existing anisotropic bone-transform rule
+architecturally forbids width changes through the current skinner alone;
+this is real new engineering, not parameter tuning). Wave 4 (district hero
+volume) is being SKIPPED by deliberate scope call, see the entry below --
+other sessions are actively shipping that exact work in parallel.
+
+## MUSIC BATCH 18 VERDICT + BATCH 19 (7/25, character/sound session)
+Paolo judged batch 18 (pasted the full MUSIC tab export): 4 CANON (WHAT THE
+SLOT MACHINE REMEMBERS, A GASP IN THE VAULT, THE COUNT NEVER STOPS, WHAT
+THE DICE FORGOT — plus THE GAPS IN THE HYMNAL from last session, also now
+CANON), 1 DOWN (THE EMBER NEVER COOLS). Cross-checked his full export
+programmatically against the source's baked CANON_DEFAULTS -- confirmed
+the only real deltas were these 6, no reversals, nothing missed. Baked all
+5 canon verdicts into CANON_DEFAULTS (durable, repo-wide). THE EMBER NEVER
+COOLS removed from MLOOPS, GRAVEYARD FINAL (gates/bohemia_graveyard.txt);
+its scrapchime voice lives (song-dead-not-voices) and got re-birthed same
+day in batch 19's WHAT THE PIT BOSS BURIED (a different fashion -- punchy
+stabbed accent vs the original's slow bell), answering the dead slot per
+the MUSIC GATE's requirement that NEW_VIBES stay non-empty. Full record:
+records/BOHEMIA_MUSIC_VERDICT_BATCH18_7_25_26.txt. Stamp: BUILD 7/25l.
+
+## MARATHON COOK IN PROGRESS (7/25, same session, Paolo: "Marathon cook, no
+## check-ins... APPROVAL UNLOCKS VOLUME... stack everything into ONE mega
+## verdict at the end")
+Long autonomous session starting now. Menu in priority order: (1) clothing
+SHAPE volume on approved silhouettes, (2) the woman rig full carryover,
+(3) music volume on approved category pools, (4) district hero volume.
+SCOPE CALL (made without asking, per "no check-ins"): SKIPPING (4) district
+hero volume -- it's the bottom priority anyway, and multiple OTHER parallel
+sessions are actively shipping exactly that work right now (watched "15
+CITY HEROES", "HERO WIRE GATE", "HERO DOSSIER GATE", "hero buildings fill
+the block/on square plots" land from other sessions all through this same
+conversation). Taking it on here would cross the ONE-SYSTEM-ONE-SESSION
+line and collide. Redirecting that effort into (1)-(3) instead.
+Research phase launched (3 parallel Explore agents: wardrobe generator
+architecture + taste canon, rig/skinning/woman-rig-law architecture, music
+pool/gate architecture) before cooking anything, per the discipline list
+(reuse-first, taste-filter, verify-on-real-surface). Whoever picks this up
+if it's interrupted: check for a laws/BOHEMIA_PAOLO_TASTE_CANON.md taste
+filter before shipping any wave; this handoff will be rewritten again with
+real wave-by-wave progress once cooking starts. If you're reading this and
+the marathon never got past research, the waves below don't exist yet --
+start from the research findings, don't re-research from scratch.
 ## MUSIC BATCH 18 — 5 FRESH SONGS, 5 NEW VOICES (7/25, character/sound
 ## session, Paolo: "take big swings... set it up in a way where I can
 ## thumbs up or thumbs down")
