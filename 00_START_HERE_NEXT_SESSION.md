@@ -8,6 +8,41 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## MUSIC BATCH 18 — 5 FRESH SONGS, 5 NEW VOICES (7/25, character/sound
+## session, Paolo: "take big swings... set it up in a way where I can
+## thumbs up or thumbs down")
+Answered honestly first: I cannot listen to audio files Paolo sends (no
+audio ingestion/transcription tool exists in this toolset) -- flagged that
+directly rather than pretending. He said proceed anyway ("do what you
+have to do"), so this batch is my own creative direction, not derived
+from his inspo tracks. If he wants to steer the NEXT batch by describing
+tracks in words (artist/mood/instrumentation), that's the way in.
+Cooked 5 new MLOOPS songs, each birthing its own lead voice (NEW VOICES
+LAW) -- cracklewire (a plucked wire that snaps then detunes DOWN as it
+dies), scrapchime (inharmonic bell partials that DRIFT APART over the
+sustain, vs shatterbell's staggered attack-cloud), paperlung (pitch-
+tracked filtered-noise breath/gasp), choirstatic (vowel choir that HARD-
+CUTS between two vowels instead of faythchoir's smooth walk), emberdrone
+(two triangles at independent slow vibrato rates, natural uncorrelated
+beating). Bass/am reuse the canon dread bank per established convention.
+Five distinct scales (phrygian dominant/locrian/harmonic-minor/whole-
+tone/octatonic) satisfy VARIETY LAW trivially.
+NO NEW UI BUILT -- this lands directly in the MUSIC tab's EXISTING thumbs
+pipeline (MLOOPS + NEW_VIBES badge + MUS.V verdicts), which already does
+exactly what Paolo asked for (thumbs up/down per song, persists, exports
+to a verdict .txt). That mechanism has existed since early in the repo;
+nothing new needed building for the judging surface itself.
+VERIFIED LIVE, not just gate-green: headless Playwright against the real
+alpha, opened the MUSIC tab, confirmed all 5 rows render, played each one
+for real (AudioContext state 'running', MUS.uiStep advancing, multiple
+bars/many trigger conditions each), zero console/window errors across
+all 5. Also unit-tested all 5 synthV bodies directly (mocked WebAudio
+nodes) before wiring them into songs.
+Gate: music_gate.js (14/14: screech law, voice bodies exist, VARIETY LAW,
+NEW VOICES LAW) + combat_pool_gate.js (47/47, unaffected). Full suite
+green. Stamp: BUILD 7/25a.
+NEXT: Paolo judges via the MUSIC tab same as every batch (thumbs, or CAT
+to tag a faction/overworld slot). No further action needed until he does.
 ## THE WORLD BRIDGE — QUESTS ACTUALLY MOVE THE FACTIONS NOW (7/25, world-model
 ## session, Paolo: "I need you to do what you need to do but you gotta take
 ## big swings... take a long-term [view]... I can't just be judging shit one

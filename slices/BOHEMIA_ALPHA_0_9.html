@@ -812,7 +812,7 @@ WHAT THIS ALPHA CONTAINS:
   <!-- BUILD STAMP LAW (Paolo 7/20, "I didn't see nothing new" twice): the build
        identifies ITSELF so stale-vs-fresh is never a guess. Every ship updates
        this line (CLAUDE.md ship flow); the gate checks it exists. -->
-  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25j · ONE ISO CITY VIEW (ZOOM: WALK → BUILD → WORLD) + WORLD BRIDGE + COMBAT FIXES</div>
+  <div id="buildstamp" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font:10px ui-monospace,monospace;color:#6a5a3e;letter-spacing:2px">BUILD 7/25k · MUSIC BATCH 18 (5 SONGS) + ONE ISO CITY VIEW + COMBAT FIXES</div>
 </div>
 <div id="app">
   <div id="tabs">
@@ -4680,6 +4680,76 @@ function drumV(kind,AC,MAST,t){
     b.connect(fl);fl.connect(g);g.connect(MAST);b.start(t); return; }
 }
 function synthV(kind,AC,MAST,hz,sd,semi,t,g0){
+  /* === NEW VOICES LAW BATCH 18 (7/25/26, character/sound session, Paolo:
+     "take big swings"): FIVE fresh leads, one per fresh song, bass/accent
+     reuse the canon dread bank (undertowbass/abyssbass/nightpad/gravechoir/
+     ashchoir/dreadbed/coldpiano/chapelbreath) per the established pattern --
+     VARIETY LAW lives in the song tuples (5 distinct scales: phrygian
+     dominant/locrian/harmonic-minor/whole-tone/octatonic), not in re-proving
+     every instrument slot. SCREECH LAW: no delay/convolver, nothing feeds
+     back, everything excited-and-decaying. Five topologies the catalog had
+     never run:
+       cracklewire  -- a plucked wire that snaps sharp then detunes DOWN as
+                        it dies (bandpass sweep collapsing onto the pitch,
+                        not opening away from it like every existing pluck)
+       scrapchime   -- inharmonic bell where the partials DRIFT APART over
+                        the sustain (heat-warped metal), vs shatterbell's
+                        staggered grain-cloud ATTACK -- same family, opposite
+                        end of the note
+       paperlung    -- filtered noise with a pitch-tracked bandpass sweep,
+                        a breath/gasp texture that still follows the melody
+                        line instead of sitting outside the harmony
+       choirstatic  -- vowel choir that HARD-CUTS between two vowels (a
+                        broken-radio jump) instead of faythchoir's smooth
+                        formant WALK -- same rig, discontinuous instead of
+                        continuous
+       emberdrone   -- two triangles at independent slow vibrato rates,
+                        natural uncorrelated beating/drift instead of a
+                        single shared LFO -- a breathing swell, not a wobble
+     === */
+  if(kind==='cracklewire'){ const f0=hz(semi),o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();
+    o.type='sawtooth'; o.frequency.setValueAtTime(f0*1.08,t); o.frequency.exponentialRampToValueAtTime(f0*0.97,t+sd*0.9);
+    fl.type='bandpass'; fl.Q.value=6; fl.frequency.setValueAtTime(f0*3.5,t); fl.frequency.exponentialRampToValueAtTime(f0*1.2,t+sd*1.1);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.7,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*1.3);
+    o.connect(fl); fl.connect(g); g.connect(MAST); o.start(t); o.stop(t+sd*1.4);
+    const o2=AC.createOscillator(),g2=AC.createGain(); o2.type='triangle';
+    o2.frequency.setValueAtTime(f0*2.63,t); o2.frequency.exponentialRampToValueAtTime(f0*2.2,t+sd*0.8);
+    g2.gain.setValueAtTime(0.0001,t); g2.gain.linearRampToValueAtTime(g0*0.22,t+0.006); g2.gain.exponentialRampToValueAtTime(0.0001,t+sd*0.7);
+    o2.connect(g2); g2.connect(MAST); o2.start(t); o2.stop(t+sd*0.8); return; }
+  if(kind==='scrapchime'){ const f0=hz(semi),parts=[1,1.79,2.63,3.41],drift=[1,-1,1,-1];
+    for(let k=0;k<4;k++){ const o=AC.createOscillator(),g=AC.createGain();
+      o.type=k%2?'triangle':'sine'; o.frequency.setValueAtTime(f0*parts[k],t);
+      o.frequency.linearRampToValueAtTime(f0*parts[k]*(1+drift[k]*0.012),t+sd*3.4);
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*(0.34/(k+1)),t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+sd*(2.2-k*0.25));
+      o.connect(g); g.connect(MAST); o.start(t); o.stop(t+sd*3.5); } return; }
+  if(kind==='paperlung'){ const f0=hz(semi),_n=Math.floor(AC.sampleRate*sd*1.6),bf=AC.createBuffer(1,_n,AC.sampleRate),d=bf.getChannelData(0);
+    for(let i=0;i<_n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/_n,0.6);
+    const src=AC.createBufferSource(); src.buffer=bf;
+    const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=3.2;
+    bp.frequency.setValueAtTime(f0*0.7,t); bp.frequency.linearRampToValueAtTime(f0*2.1,t+sd*1.3);
+    const g=AC.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.6,t+sd*0.3); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*1.5);
+    src.connect(bp); bp.connect(g); g.connect(MAST); src.start(t); src.stop(t+sd*1.6); return; }
+  if(kind==='choirstatic'){ const f0=hz(semi),g=AC.createGain(),VOW=[[730,1090,2440],[270,2290,3010]];
+    for(const dt of [0,0.006,-0.005]){ const o=AC.createOscillator(); o.type='sawtooth'; o.frequency.value=f0*(1+dt);
+      const vg=AC.createGain(); vg.gain.value=0.26; o.connect(vg);
+      for(let fi=0;fi<3;fi++){ const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=11;
+        bp.frequency.setValueAtTime(VOW[0][fi],t); bp.frequency.setValueAtTime(VOW[1][fi],t+sd*1.1);   /* hard cut, no ramp -- the glitch */
+        const bg=AC.createGain(); bg.gain.value=fi===0?0.5:fi===1?0.34:0.16;
+        vg.connect(bp); bp.connect(bg); bg.connect(g); }
+      o.start(t); o.stop(t+sd*2.4); }
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.34,t+0.05);
+    g.gain.setValueAtTime(g0*0.3,t+sd*1.05); g.gain.setValueAtTime(g0*0.04,t+sd*1.11); g.gain.linearRampToValueAtTime(g0*0.3,t+sd*1.18);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+sd*2.3); g.connect(MAST); return; }
+  if(kind==='emberdrone'){ const f0=hz(semi),g=AC.createGain();
+    for(const cfg of [[1,0.15],[1.003,0.22]]){ const o=AC.createOscillator(),og=AC.createGain();
+      o.type='triangle'; o.frequency.value=f0*cfg[0]; og.gain.value=0.24;
+      const lfo=AC.createOscillator(),lg=AC.createGain(); lfo.type='sine'; lfo.frequency.value=cfg[1]; lg.gain.value=f0*0.006;
+      lfo.connect(lg); lg.connect(o.frequency);
+      o.connect(og); og.connect(g); lfo.start(t); lfo.stop(t+sd*3.2); o.start(t); o.stop(t+sd*3.2); }
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(g0*0.4,t+sd*0.8);
+    g.gain.setValueAtTime(g0*0.36,t+sd*2.2); g.gain.exponentialRampToValueAtTime(0.0001,t+sd*3.1);
+    g.connect(MAST); return; }
   /* === NEW VOICES LAW BATCH 9 (7/17/26, FIRST COOK OF THE REPO ERA): FF10
      HYMNAL HORROR KIT. MUSIC VARIETY LAW: four topologies the catalog has
      never used: vowel-TRAJECTORY formants (formantvox holds one vowel still,
@@ -7975,7 +8045,17 @@ const MLOOPS=[
  /* === BATCH 17 (7/20/26): answers the verdict-four slot. Silence becomes
     material; two more retired voices return in new fashions (phasedist as the
     BASS, reversebloom as the A-motif). Screech-safe. === */
- {n:'THE GAPS IN THE HYMNAL',acc:'#6a5a5a',root:44,scale:[0,2,5,8,11],wave:'sine',kick:[0,8,14],bass:[0,7,5,8],hat:[4,12],inst:{b:'phasedist',l:'holdbreath'},am:'reversebloom',kit:{k:'thud',h:'wood'},mel:'longs',swing:0,feel:'half',klay:'melody',ff:true,nu:true,bt:17}
+ {n:'THE GAPS IN THE HYMNAL',acc:'#6a5a5a',root:44,scale:[0,2,5,8,11],wave:'sine',kick:[0,8,14],bass:[0,7,5,8],hat:[4,12],inst:{b:'phasedist',l:'holdbreath'},am:'reversebloom',kit:{k:'thud',h:'wood'},mel:'longs',swing:0,feel:'half',klay:'melody',ff:true,nu:true,bt:17},
+ /* === BATCH 18 (7/25/26, character/sound session, Paolo: "take big swings"):
+    FIVE fresh songs, five fresh leads (cracklewire/scrapchime/paperlung/
+    choirstatic/emberdrone), five distinct scales (phrygian dominant/locrian/
+    harmonic-minor/whole-tone/octatonic) so the tuples can't collide. Bass/am
+    reuse the canon dread bank per the established pattern. Screech-safe. === */
+ {n:'WHAT THE SLOT MACHINE REMEMBERS',acc:'#c85a3a',root:44,scale:[0,1,4,5,7,8,10],wave:'sawtooth',kick:[0,6,8,14],bass:[0,4,8,11],hat:[2,6,10,14],inst:{b:'undertowbass',l:'cracklewire'},am:'deadsat',kit:{k:'knock',h:'rim'},mel:'seed8',swing:0.15,feel:'normal',klay:'melody',ff:true,bt:18},
+ {n:'THE EMBER NEVER COOLS',acc:'#8a3a3a',root:41,scale:[0,1,3,5,6,8,10],wave:'sine',kick:[0,8],bass:[0,6,10],hat:[4,12],inst:{b:'abyssbass',l:'scrapchime'},am:'gravechoir',kit:{k:'boom',h:'wood'},mel:'longs',swing:0,feel:'half',klay:'drums',ff:true,bt:18},
+ {n:'A GASP IN THE VAULT',acc:'#5a6a7a',root:46,scale:[0,2,3,5,7,8,11],wave:'square',kick:[0,3,8,11,13],bass:[0,5,8,12],hat:[2,6,10,14],inst:{b:'nightpad',l:'paperlung'},am:'chapelbreath',kit:{k:'punchk',h:'sizzle'},mel:'call',swing:0.3,feel:'normal',klay:'stabs',ff:true,bt:18},
+ {n:'THE COUNT NEVER STOPS',acc:'#7a5a8a',root:50,scale:[0,2,4,6,8,10],wave:'triangle',kick:[0,4,8,12],bass:[0,4,8,10,14],hat:[0,2,4,6,8,10,12,14],inst:{b:'dreadbed',l:'choirstatic'},am:'coldpiano',kit:{k:'punchk',h:'clickh'},mel:'drive16',swing:0,feel:'drive',klay:'drive',ff:true,bt:18},
+ {n:'WHAT THE DICE FORGOT',acc:'#d4923a',root:43,scale:[0,1,3,4,6,7,9,10],wave:'triangle',kick:[0,5,8,11],bass:[0,4,7,11],hat:[2,6,10,14],inst:{b:'ashchoir',l:'emberdrone'},am:'undertowbass',kit:{k:'knock',h:'tight'},mel:'longs',swing:0,feel:'half',klay:'melody',ff:true,bt:18}
 ];
 const REMADE_S2=['REDS','BLUES','ANARCHISTS','NETWORK','REMNANTS'];
 /* SONG2_VER (Paolo 7/4/26, definitive): the ONLY remake counter. Each faction's
@@ -7988,7 +8068,7 @@ const SONG2_VER={REDS:14,BLUES:10,ANARCHISTS:16,NETWORK:8,REMNANTS:11,HOMELESS:9
 /* NEW_VIBES = the CURRENT fresh cook (drives the NEW badge). Batch 15 judged
    7/20 verdict three (3 canon, 4 down as SONGS); batch 16 answers under the
    SONG-DEAD-NOT-VOICES law. */
-const NEW_VIBES=['THE GAPS IN THE HYMNAL'];
+const NEW_VIBES=['THE GAPS IN THE HYMNAL','WHAT THE SLOT MACHINE REMEMBERS','THE EMBER NEVER COOLS','A GASP IN THE VAULT','THE COUNT NEVER STOPS','WHAT THE DICE FORGOT'];
 const CANON_DEFAULTS={'CUSTOM#1':2,'CUSTOM#2':2,'REDS#1':2,'REDS#2':2,'BLUES#1':2,'BLUES#2':2,'ANARCHISTS#1':2,'ANARCHISTS#2':2,'COLORFUL#1':2,'COLORFUL#2':2,'CHURCH#1':2,'CHURCH#2':2,'NETWORK#1':2,'NETWORK#2':2,'TRADES#1':2,'TRADES#2':2,'CARAVANS#1':2,'CARAVANS#2':2,'VOLUNTEERS#1':2,'VOLUNTEERS#2':2,'REMNANTS#1':2,'REMNANTS#2':2,'CARTEL#1':2,'CARTEL#2':2,'MOB#1':2,'MOB#2':2,'HOMELESS#1':2,'HOMELESS#2':2,'DUST CRAWL#1':2,'MIDNIGHT ODDS#1':2,'COPPER DUNES#1':2,'IRON CHOIR#1':2,'RATTLESNAKE#1':2,'PALE RIDER#1':2,'GHOST ARCADE#1':2,'HOLLOW MASS#1':2,'DEVILS HAND#1':2,'DEAD MANS SLIDE#1':2,'LULLABY FOR NOBODY#1':2,'SERVER FARM#1':2,'FLUORESCENT DAWN#1':2,'SIX STRING SUNRISE#1':2,'BLUE VACANCY#1':2,'CAMPFIRE CONFESSION#1':2,'HANDPAN HOLLOW#1':2,'SILK ROAD GHOST#1':2,'BANKRUPT NEON#1':2,'GUTTER GOLD#1':2,'PROPHET STATIC#1':2,'TENT REVIVAL FIRE#1':2,'PARKING STRUCTURE#1':2,'POWER OUT#1':2,'RAVE IN THE RUINS#1':2,'BAYOU FUNERAL#1':2,'FROZEN AISLE#1':2,'DELTA BLUES#1':2,'PARADE GROUND#1':2,'BORDERTOWN#1':2,'REMNANTS — ASHES OF THE PARADE#1':2,'NETWORK — HYMN OF THE AMALGAM#1':2,'REDS — INTEREST NEVER SLEEPS#1':2,'RUST ANTHEM#1':2,'MENU — DEAD VALLEY DAWN#1':2,'PROCESSION OF ASH#1':2,'COLD TABLE#1':2,'MOB — BOSS WALKS IN#1':2,'THE VAULT#1':2,'RED LEDGER#1':2,'SLOW BLEED#1':2,'GHOST IN THE GRID#1':2,'LAST BROADCAST#1':2,'REPO MAN#1':2,'SATELLITE PRAYER#1':2,'SLOW CREEP#1':2,'NASHVILLE GOLD#1':2,'SKANK CITY#1':2,'HIGHWAY 15 SOUTH#1':2,'CARAVAN DUST#1':2,'THRONE OF STATIC#1':2,'CHOIR FOR THE MACHINE#1':2,'FLOWERS ON THE FREEWAY#1':2,'CRYSTAL IN THE RUBBLE#1':2,'SOMEWHERE A FOUNTAIN STILL RUNS#1':2,'MARCH OF THE UNPAID#1':0,'AIRSHIP GRAVE#1':0,'SOLAR CHURCH#1':0,'SPEAKEASY SWING#1':0,'MENU — PURPLE DAWN#1':0,'MENU — FIRST MORNING#1':0,'MOB — THE HOUSE REMEMBERS#1':0,'ONE CANDLE#1':0,'MOJAVE GHOST#1':0,'LONG WALK HOME#1':0,'TWO COINS FOR THE FERRYMAN#1':2,'THE GARDEN AT WORLDS END#1':2,'MENU — EMBER VIGIL#1':0,'NEON NECROPOLIS#1':0,'HYMN FOR RUNNING WATER#1':2,'PAWNSHOP PSALM#1':2,'SUNRISE OVER THE BONEYARD#1':2,'MENU — LIGHTS ACROSS THE VALLEY#1':0,'THE LAST DEALER FOLDS#1':2,'WHAT THE MIRRORS KEPT#1':2,'THE PIT BOSS IS GONE#1':2,'THE CANCELLED MAN#1':2,'THE WIND LEARNS WORDS#1':2,'MENU — WIND OVER THE MESA#1':2,'CATHEDRAL OF CRANES#1':2,'MOTHS AROUND THE LAST LIGHT#1':2,'A THOUSAND MILES OF COPPER#1':2,'THE CHOIR THAT STAYED#1':2,'MUSIC BOX FOR THE GONE#1':2,'IT WALKS THE STRIP AT 3AM#1':2,'PHANTOM CASINO#1':2,'THE DEBT COLLECTOR AT DAWN#1':2,'A HYMN NOBODY FINISHED#1':2,'SALT ON THE HIGHWAY#1':2,'WHAT GROWS IN THE VAULT#1':2,'THE LAST TABLE STANDING#1':2,'TAPS FOR THE VALLEY#1':2,'WHAT THE DAM HELD BACK#1':2,'THE SENDING#1':2,'PYREFLIES RISE#1':2,'NO SENDING LEFT#1':2,'THE ORGAN IN THE DROWNED CHAPEL#1':2,'WHAT SHATTERED IN THE VAULT DOOR#1':2,'THE SWELL BENEATH THE FLOOR#1':2,'THE CHOIR UNDER THE RESERVOIR#1':2,'BONE RELIQUARY#1':2,'THE TURBINE STILL TURNS#1':2,'WHERE THE PROCESSION DROWNED#1':2,'THE HYMN THE STATIC ATE#1':2,'THE BELL THAT COOLS TO SALT#1':2,'SOMETHING SINGS THROUGH THE PIPES#1':2,'THE SHAPE THE WATER TAKES#1':2,'TWO LIGHTS OVER THE FLOOD#1':2,'THE STAIRS UNDER THE LAKEBED#1':2,'THE LIGHT THAT WONT DECIDE#1':2,'EVERYTHING FALLS TO PITCH#1':2,'THREE NOTES IN THE DUST#1':2,'THE TEETH THE SONG LOST#1':2,'A HARP OF SALVAGED WIRE#1':2,'A HAND THAT WONT STOP COUNTING#1':2};
 /* UNJUDGED LAW (7/19 fix, caught on the real surface): fresh cooks get NO
    CANON_DEFAULTS entry -- a baked 2 silently stamped new batches CANON, hid the
