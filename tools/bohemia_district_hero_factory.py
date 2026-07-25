@@ -537,6 +537,138 @@ LABEL = {
     'firestation': 'Fire station — matched: quarters + a bay block with RED apparatus doors + a HOSE TOWER + a red fire engine + staff car.',
 }
 
+# PARTS — DOSSIER-OR-DON'T (Paolo 7/24, LOCKED): every part of every hero building
+# is written up here. If a part exists in the bake, it is named here (and vice
+# versa). Each line: PART — what it is + which walkable-district landmark it mirrors.
+# hero_dossier_gate.py fails the build if a bank hero has no PARTS entry.
+PARTS = {
+    'cityhall': [
+        'admin block — the mayor/council/clerk mass (walkable code 2 "building (city hall)"), windows w/ boarded dead panes',
+        'clock tower — the stopped clock tower over the entrance (code 6 "clock tower"), with a pale clock face',
+        'ground entrance — doors at grade on the block front + a flat awning (the chained public doors, code 2 face)',
+        'forecourt plaza — the public plaza pavers before the block (code 7 "plaza")',
+        'dry fountain — the dead reflecting fountain, round basin + inner pedestal (code 8 "dry fountain")',
+        'flagpoles x2 — the halyard poles flanking the fountain (code 12 "flagpole")',
+        'civic-seal monument — the toppled seal block (code 10 "civic seal / monument")',
+        'plaza pole lights x2 — dead plaza lights (code 9)',
+        'sidewalk pad — the paved pad under the block (code 11 "sidewalk"); visitor lot + driveway (code 1)',
+    ],
+    'battery': [
+        'control building — the monitoring/switchgear building (code 2), windows + a door + a hazard apron band (code 11)',
+        'battery-container rows x3 — Megapack-style enclosures with module seams (code 6 "battery container")',
+        'HVAC units x3 — the thermal unit at each row end (code 7 "HVAC / thermal unit")',
+        'inverter/transformer rack — the grid-tie rack w/ three bushings + a hazard band (code 8 "inverter/transformer rack")',
+        'perimeter fence posts x4 — the double security fence (code 10 "perimeter fence")',
+        'pole lights x2 — dead yard lights (code 9); gravel yard (code 4) + access-road drive (code 1)',
+    ],
+    'terminal': [
+        'waiting hall — the terminal building mass (code 2), windows',
+        'schedule-board clock — the stopped clock/board tower over the doors (code 12) w/ a clock face',
+        'ground entrance — glass doors at grade + awning on the hall front',
+        'boarding canopy — the gray overhead canopy on 4 posts (code 6 "boarding canopy")',
+        'dead buses x4 (canon BUS) — nose-in at the bays w/ bay-line stripes (code 10 bus, code 11 marking)',
+        'pole lights x2 (code 9) + a platform bench cluster (code 8); concrete platform (code 7) + kiss-and-ride drive (code 1)',
+    ],
+    'downtown': [
+        'podium base — the block-filling retail/parking podium (code 2 "podium / mid-rise"), storefront windows',
+        'slender towers x2 — the towers rising from the podium (code 6 "tower") w/ rooftop mech boxes (code 10)',
+        'skybridge — the bridge between the towers (code 12 "skybridge", overhead)',
+        'ground entrance — doors + awning on the podium front; plaza (code 7) + street/lot (code 1)',
+    ],
+    'industrial': [
+        'distribution warehouse — the one big box (code 2 "warehouse"), a clerestory window band',
+        'dock doors x5 — the loading-dock door row on the front (code 4 "dock door")',
+        'parked trailers x4 (canon TRAILER) — trailers in the truck court (code 9 "parked trailer")',
+        'front office — the office block (code 6) + a guard shack at the gate (code 11); truck court drive (code 1)',
+    ],
+    'medical': [
+        'hospital block — the hospital + ER mass (code 2), windows',
+        'red cross — the + on the front face so it reads as a hospital (code 9 accent)',
+        'entrance drop-off canopy — the canopy over the doors (code 7 "canopy") + ground doors (code 4)',
+        'parking garage — the decked garage, horizontal deck bands (code 8 "parking garage")',
+        'parked cars x3 (canon CAR) — visitor/ambulance vehicles (code 11); visitor lot drive (code 1)',
+    ],
+    'mall': [
+        'concourse — the long enclosed spine (code 2 "concourse"), a clerestory band',
+        'anchor stores x2 — the big-box anchor at each end of the dumbbell (code 6 "anchor store")',
+        'food-court bump — the food-court bump-out (code 7 "food court")',
+        'ground entrance — a mall vestibule door on the concourse front',
+        'abandoned cars x5 (canon CAR) — in the parking field (code 10); parking lot + drive (codes 4/1)',
+    ],
+    'park': [
+        'shelter/restroom — the only building, on a PAVED pad (code 2), window + door',
+        'winding path — the trail bands crossing the turf (code 4 "path")',
+        'dead shade tree — a bare dead trunk (dead-world)',
+        'benches x2 (code 8) + a car at the edge lot (canon CAR, code 11)',
+        'open dead turf — the park ground itself (code 6 turf); a small edge lot (code 1)',
+    ],
+    'warehouse': [
+        'flex/tenant unit rows x3 — long low bays wall-to-wall w/ roll-up door seams (code 2 "tenant unit")',
+        'burned unit row — one scorched/dark row, act-1 (code 8 "burned unit")',
+        'leasing office — the office bay at the corner (code 7 "office bay"), windows',
+        'fortress fence posts x4 (code 12 "fence") + abandoned cars x3 (canon CAR, code 10); drive aisle (code 1)',
+    ],
+    'commercial': [
+        'store L — stores on the back + side property lines w/ glass storefronts (code 2 "store", code 12 storefront glass)',
+        'sign band — the storefront sign band (code 7 store-door tone)',
+        'ground entrance — a storefront door on the front (code 7 "store door")',
+        'gas-station canopy — the flat fuel canopy on 4 posts in the corner (code 10 "gas canopy", overhead)',
+        'fuel pumps x2 (code 11) + cars x3 (canon CAR, code 6 tone); parking lot fronting + drive (codes 4/1)',
+    ],
+    'school': [
+        'E-building — the classroom spine + three wings (code 2 "building (school/gym)"), windows',
+        'gym block — the taller gymnasium mass (code 7 tone)',
+        'court — a paved sport court (code 8)',
+        'ground entrance — doors on the spine front',
+        'school bus (canon BUS) — a dead bus at the drop-off (code 12 tone); bus/car lot + drive (code 1)',
+    ],
+    'courthouse': [
+        'podium — the raised civic base/steps mass (code 6 "grand steps")',
+        'civic block — the stately building on the podium (code 2), windows',
+        'column portico x6 — the front colonnade + a lintel (code 8 "portico columns")',
+        'grand steps — the tiered steps down to grade (code 6)',
+        'dome/cupola — the dome on the roof center (code 10 "dome / cupola"); plaza (code 7) + lot/drive (code 1)',
+    ],
+    'library': [
+        'low podium — the civic base (code 6 "entrance steps")',
+        'reading-room block — the long main block (code 2 "building (library)"), windows',
+        'stacks tower — the taller stacks mass behind (code 11 "stacks / reading detail")',
+        'front colonnade x5 — the colonnade + lintel (code 8 "colonnade columns")',
+        'steps + ground entrance doors; plaza (code 7) + lot/drive (code 1)',
+    ],
+    'farm': [
+        'red barn — the barn w/ a peaked roof cap (code 14 "barn")',
+        'silo — the tall grain silo cylinder + dome cap (code 6 "silo")',
+        'farmhouse — the farmhouse/shed (code 2), windows',
+        'dead tractor (canon CAR) — a dead tractor in the yard (code 10 "tractor")',
+        'crop-row fields — dead crop rows on dirt, NOT grass (code 13 field) + a fence line (code 11)',
+    ],
+    'firestation': [
+        'station quarters — the crew-quarters block (code 2 "building (station quarters)"), windows',
+        'apparatus bay doors x3 — RED roll-up bay doors on the front (code 6 "apparatus bay door")',
+        'hose/drying tower — the tall hose tower landmark (code 7 "hose / drying tower")',
+        'fire engine (canon BUS) — a RED rig pulled onto the apron (code 8 "fire engine")',
+        'staff car (canon CAR) — an abandoned staff car (code 10); the paved apron/drive (code 1)',
+    ],
+}
+
+
+def _write_dossier(heroes):
+    lines = ['# BOHEMIA DISTRICT HERO DOSSIER (generated — do not hand-edit)',
+             '',
+             'DOSSIER-OR-DON\'T (Paolo 7/24, LOCKED): every part of every hero building is',
+             'named here. Regenerated by tools/bohemia_district_hero_factory.py; enforced by',
+             'gates/hero_dossier_gate.py (every bank hero must have a parts list here).', '']
+    for h in heroes:
+        d = h['district']
+        lines.append('## %s  (%dx%d, anchor %d,%d)' % (d.upper(), h['w'], h['h'], h['bx'], h['by']))
+        lines.append('_%s_' % LABEL[d])
+        lines.append('')
+        for part in PARTS.get(d, []):
+            lines.append('- %s' % part)
+        lines.append('')
+    open('records/BOHEMIA_DISTRICT_HERO_DOSSIER.md', 'w', encoding='utf8').write('\n'.join(lines))
+
 
 def main():
     P = _load_pal()
@@ -560,7 +692,9 @@ def main():
                               'w': int(w), 'h': int(h), 'bx': bx, 'by': by,
                               'b64': base64.b64encode(buf.getvalue()).decode()})
     json.dump(out, open(OUT, 'w'))
+    _write_dossier(out['heroes'])   # DOSSIER-OR-DON'T: write up every part of every hero
     print('baked %d district heroes (v7, matched to walkable) -> %s' % (len(out['heroes']), OUT))
+    print('  dossier -> records/BOHEMIA_DISTRICT_HERO_DOSSIER.md')
     for hh in out['heroes']:
         print('  %-9s %dx%d anchor(%d,%d)' % (hh['district'], hh['w'], hh['h'], hh['bx'], hh['by']))
 
