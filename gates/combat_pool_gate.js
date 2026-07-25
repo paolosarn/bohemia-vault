@@ -52,7 +52,9 @@ const mi = src.indexOf('const MLOOPS=[');
 const mj = src.indexOf('\n];', mi);
 const mloops = src.slice(mi, mj);
 
-const hasSynth = (k) => combat.indexOf("kind==='" + k + "'") >= 0;
+// 'osc' is a real sentinel handled directly in playStep (raw oscillator using
+// the song's own f.wave), on both sides of the bus -- never flag it as missing.
+const hasSynth = (k) => k === 'osc' || combat.indexOf("kind==='" + k + "'") >= 0;
 const hasDrum = (k) => combat.indexOf("kind==='" + k + "'") >= 0 || new RegExp('[{,]' + k + ':\\[').test(combat);
 for (const name in tags) {
   const em = mloops.match(new RegExp("\\{n:'" + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "'[^\\n]*"));

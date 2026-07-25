@@ -45,7 +45,7 @@ function hydrateNodeDos(Q){
 function freshState(Q){
   var s={ stage:null, flags:{}, knows:{}, has:{}, roles:{}, faction:{}, bonds:{},
           posture:{}, gen:1, objectives:{}, locked:{}, log:[], done:false, outcome:null,
-          doneTags:[] };
+          doneTags:[], advanceTerritory:false };
   (Q.roles||[]).forEach(function(r){ s.roles[r.name]=!!r.req; }); /* REQ present, OPT absent */
   return s;
 }
@@ -115,6 +115,11 @@ Runtime.prototype._exec=function(text){
     case 'bond':    if(p[1]) s.bonds[p[1]]=(s.bonds[p[1]]||0)+num(p[2]); break;
     case 'faction': if(p[1]) s.faction[p[1]]=(s.faction[p[1]]||0)+num(p[2]); break;
     case 'faction_posture': if(p[1]) s.posture[p[1]]=(s.posture[p[1]]||0)+num(p[2]); break;
+    /* PACING LAW (Paolo 7/24): the territory AI's advanceRound is never a tick —
+       it fires when "the narrative calls for it — a quest resolves, a story beat
+       lands." This is that lever, opt-in per quest: an author marks the ONE
+       resolution stage that's a real story beat, everyday errands never touch it. */
+    case 'advance_territory': s.advanceTerritory=true; break;
     case 'play': s.log.push('play '+p.slice(1).join(' ')); break;
     default: s.log.push('UNHANDLED_DO: '+text);
   }

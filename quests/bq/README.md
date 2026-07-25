@@ -36,6 +36,16 @@ Every file here must:
   earns ~14x the followers of a quiet one — felt only through engagement, never shown.
 - **Systems ARE the mechanic**, not flavor — the ELECTRICITY/MEDICINE economy and
   faction posture actually shift; the resolution changes the world, not a score.
+  **THE WORLD BRIDGE (7/25):** `@DO faction TRADES +8` is not flavor text — the
+  moment a quest resolves, that delta is applied to the REAL faction standing
+  (`ctx.factions`), spillover to allies and all (case-insensitive: write the
+  faction id however reads best, ALL-CAPS or Title Case, both resolve to the
+  same canon faction). `@DO advance_territory` is the separate, opt-in lever
+  for the territory AI itself — per the PACING LAW (factions are never at war
+  24/7), advanceRound only ever fires from a quest that explicitly marks its
+  own resolution as a real story beat. An ordinary errand's faction bump, no
+  matter how big the number, never shakes the map on its own — only tag a
+  stage `@DO advance_territory` when the quest IS that beat.
 
 ## THE BATCH
 | file | shape | factions | CLOUT endings |

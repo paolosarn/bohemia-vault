@@ -4,7 +4,7 @@
 #   4th field added 7/21 for dress-code-by-rank -- bohemia_dress.js parse()
 #   widened to p.length>=3 the same turn; regenerate any embedded slice
 #   copy (tools/bohemia_life_slice.py) so its stamped parser matches)
-# count: 195
+# count: 221
 RED SHIRT|base|#963c36|
 WHITE TEE|base|#d4d0c8|
 BLACK TANK|base|#2a2a32|
@@ -200,3 +200,29 @@ HOOD-UP ASH HOODIE|base|#46484e|
 HOOD-UP COAL HOODIE|base|#303034|
 HOODED DUST PONCHO|outer|#806e50|
 SCRAP CHEST PLATE|gear|#724830|
+SAND KNEEPADS|gear|#806e50|
+STEEL PAULDRON|gear|#4c5a6a|
+OLIVE CHEST RIG|gear|#4a5036|
+BRICK SUSPENDERS|gear|#703a30|
+STEEL SHIN GUARDS|gear|#4c5a6a|
+OXBLOOD BRACERS|gear|#5c302a|
+RUST THIGH HOLSTER|gear|#724830|
+SOOT TOOL BELT|waist|#363436|
+DUST BROWN BANDOLIER|gear|#624e38|
+SOOT CHEST PLATE|gear|#363436|
+KHAKI ELBOW PADS|gear|#7e6e50|
+OLIVE LEG WRAPS|gear|#4a5036|
+BRICK SHOULDER ROLL|gear|#703a30|
+OLIVE RUCK PACK|back|#4a5036|
+OXBLOOD SATCHEL|back|#5c302a|
+DUST BEDROLL|back|#806e50|
+RUST QUIVER|back|#724830|
+STEEL ROAD CAPE|back|#4c5a6a|
+OLIVE SHOULDER MANTLE|back|#4a5036|
+STORM PONCHO|outer|#46484e|
+RUST GORGET|gear|#724830|
+SOOT GORGET|gear|#363436|
+LEATHER HALF APRON|outer|#5c422c|
+DUST HALF APRON|outer|#806e50|
+DENIM SHORTALLS|base|#40506e|
+FIELD SHORTALLS|base|#3c4230|

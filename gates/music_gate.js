@@ -64,7 +64,9 @@ ok('MLOOPS has 100+ songs after the batch', songs.length>=100);
 const di=code.indexOf('function drumV('); const dj=code.indexOf('function synthV(');
 const drumSrc=(di>=0&&dj>di)?code.slice(di,dj):'';
 ok('drumV dispatcher found', di>=0);
-const voiceExists=v=>code.indexOf("kind==='"+v+"'")>=0;
+// 'osc' is a real sentinel handled directly in playStep (raw oscillator using
+// the song's own f.wave), not a synthV kind -- never flag it as missing.
+const voiceExists=v=>v==='osc'||code.indexOf("kind==='"+v+"'")>=0;
 const drumExists=v=>drumSrc.indexOf("'"+v+"'")>=0||drumSrc.indexOf(v+':')>=0||voiceExists(v); /* hats are unquoted table keys */
 const missing=new Set();
 for(const s of songs){ for(const v of [s.b,s.l,s.am]) if(v&&!voiceExists(v)) missing.add(s.n+':'+v);

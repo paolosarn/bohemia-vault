@@ -64,25 +64,24 @@ ok('the valley reads right: ' + sand + ' desert plots, ' + road + ' arterial cel
 // 3. determinism
 ok('no wall-clock or random in the page script', !/Math\.random|Date\.now/.test(page));
 
-// 4. THE CITY TAB = THE TOP-DOWN BUILDER (Paolo 7/25 "top down only", laws/
-// BOHEMIA_ADDENDUM_CITYBUILDER_TOP_DOWN_ONLY_7_25_26.md). This SUPERSEDES the
-// 7/19 HIJACK LOCK: back then Paolo wanted the isometric streaming city
-// (CITY_B64) and a stray STATIC cityFrame made the flat map load instead - a
-// bug, so the flat map was locked out. Newest-date-wins: Paolo has since ruled
-// the citybuilder is top-down, and "still can't destroy and place buildings"
-// (7/25) - so the flat top-down builder (BOHEMIA_CITY_CURRENT.html) is now
-// exactly what the CITY tab MUST load. The anti-hijack lesson still holds in
-// spirit: the boot stays DYNAMIC (the loader guard must survive, no pre-planted
-// static iframe), so a fresh tab-open always builds the frame itself.
+// 4. THE CITY TAB = THE ONE ISOMETRIC 45 VIEW (Paolo 7/25: one view, a zoom
+// continuum - walk your character zoomed in, zoom OUT and it becomes the
+// city-builder, zoom out further = the world; NOT separate flat maps). laws/
+// BOHEMIA_ADDENDUM_CITYBUILDER_TOP_DOWN_ONLY_7_25_26.md. The build/demolish
+// verbs live at the zoomed-out city level of THIS iso view; the standalone
+// flat builder page (BOHEMIA_CITY_CURRENT.html) stays dormant, wired nowhere,
+// its cityedit ENGINE reused inside the iso view. The 7/19 anti-hijack lesson
+// still holds: the boot stays DYNAMIC (loader guard intact, no static iframe).
 const alpha = fs.readFileSync('slices/BOHEMIA_ALPHA_0_9.html', 'utf8');
-ok('the CITY tab loads the TOP-DOWN builder (Paolo 7/25 top-down-only)',
-  alpha.indexOf("fr.src='BOHEMIA_CITY_CURRENT.html'") >= 0);
+ok('the real iso city lives: CITY_B64 payload present in the alpha', alpha.indexOf('CITY_B64') >= 0);
 ok('the dynamic city boot is intact (loader guard untouched)',
   alpha.indexOf("t.dataset.p==='city'&&!document.getElementById('cityFrame')") >= 0);
+ok('the CITY tab boots the iso view (CITY_B64 srcdoc, not a separate flat map)',
+  alpha.indexOf('fr.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(CITY_B64)') >= 0);
 ok('NO static cityFrame hijack (the guard must find the panel empty, boot stays dynamic)',
   !/<iframe[^>]*id="cityFrame"/.test(alpha));
-ok('the isometric roam app (CITY_B64) is kept in-file, not deleted (retrievable, not graveyarded)',
-  alpha.indexOf('CITY_B64') >= 0);
+ok('the standalone flat builder page is wired NOWHERE in the alpha (its engine is reused, not the page)',
+  alpha.indexOf('BOHEMIA_CITY_CURRENT.html') < 0);
 
 // 5. THE MARRIAGE LOCK (7/20): the embedded city builder must carry the CANON
 // overmap body, byte-for-byte. Before 7/20 it carried a stale 7/5-era fork
