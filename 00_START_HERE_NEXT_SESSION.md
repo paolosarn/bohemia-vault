@@ -8,6 +8,36 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## FLEE/SURRENDER-RUN SHIPPED — ROUND 3 CLOSED OUT (7/24, character/sound
+## session, Paolo's exact pasted prompt in records/BOHEMIA_COMBAT_ANIM_
+## REQUESTS_2_7_20_26.txt)
+V35's fleeing mechanic (a broken-nerve enemy who isn't the last man breaks
+and runs, e.fleeing) already ran on main with zero visual -- enemyFrame
+fell back to the plain walk cycle, reading as an ordinary patrol instead
+of a man giving up. Two clips built to spec: flee-sprint (both hands
+thrown high the WHOLE cycle, forced-forward pitch harder than the base
+run gait, full running legs) and flee-scramble (hands stay HALF up, a
+real periodic backward glance-over-the-shoulder torso/head snap while the
+legs keep driving forward, lighter/uneven stride). A variant rolls once
+per break (e._fleeVar) and stays stable for the whole flee.
+Baked as L.look.flee = [sprintFrames, scrambleFrames], same array-of-
+arrays shape as L.look.death per the ask, 4 evenly-spaced phases each.
+Receiver unpacks to L.flee112 with the same nested-map death already
+uses. enemyFrame's fleeing branch now plays the baked variant, falling
+back to the plain walk only if the clip somehow never baked.
+VERIFIED VISUALLY before shipping (headless Playwright, real ANIM tab,
+all 8 facings + full phase sweep for both clips -- learned this the hard
+way on crawl-dying earlier the same session, did it right this time from
+the start) plus a live end-to-end check in the real combat iframe: L.
+flee112 exists with two 4-frame variants, enemyFrame returns real frames
+for both e._fleeVar values, zero console/window errors.
+Gate: combat_anim_gate.js grew 103->118 (new section 7). combat_lab_
+gate.js's own V35 FLEEING check (owned by the combat session) needed a
+one-line update -- it regex-matched the literal old walk112-only
+enemyFrame string, which this change legitimately replaced; updated to
+match the new consumption line instead of the mechanism it was built to
+verify.
+Full gate suite green. Stamp: BUILD 7/24p.
 ## A REAL, UNDRIVEABLE STREET BUG — FOUND, ROOT-CAUSED, FIXED (7/24, same
 ## session, "keep doin what ur spose to do and know what comes next")
 Went back to re-audit the landlocked_gate.js residual I'd left alone since

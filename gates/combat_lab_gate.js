@@ -427,7 +427,7 @@ ok('the BEAT TACTICS LAB is retired from the alpha (Paolo 7/20 verdict)',
   ok('V35 FLEEING: excluded from every combat pool, runs away every turn, distinct pose + chip label',
     demo.split('e.fleeing').length >= 10 &&
     demo.includes("e.fleeing?'FLEEING'") &&
-    demo.includes('if(e.fleeing){ if(L.walk112'));
+    /if\(e\.fleeing\)\{ const fv=L\.flee112&&L\.flee112\[e\._fleeVar\|\|0\]/.test(demo));   /* FLEE/SURRENDER-RUN (round 3): the baked flee clip is now the primary read, walk112 stays as the fallback if the clip never landed */
   // v36: follow-up on v35 (accuracy definition + killed the living-portrait effect)
   ok('V36 FIRE-BUTTON FACE KILLED: JUICE.AU (dying-face swap / red wash / red border on HP loss) is off',
     demo.includes('AS:true,AT:true,AU:false,AV:true'));

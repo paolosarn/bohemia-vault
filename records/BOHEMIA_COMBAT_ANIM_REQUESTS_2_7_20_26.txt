@@ -117,3 +117,70 @@ the floor-rise reference, the reaching arm still visibly cycles reach ->
 plant -> pull -> tuck. Gate grew 102->103 (swapped the wrong ">0.3
 compressed" assertion for a "<0.15, matches floor-rise's real numbers"
 one, so this exact regression can't ship silently again).
+
+==============================================================================
+ROUND 3 (7/24, Paolo's prompt, pasted verbatim):
+==============================================================================
+FLEE / SURRENDER-RUN clip for enemies (COMBAT needs this).
+Bake a run-away cycle: the enemy is sprinting directly AWAY from the
+player with hands up, and it must read instantly as "I give up, I'm
+running," not a normal walk. Two variants:
+- Variant A — panic sprint: both hands thrown high, full-tilt run, body
+  pitched forward.
+- Variant B — stumbling scramble: hands half-up, off-balance,
+  looking-back-over-shoulder scramble.
+Requirements (the laws): all 8 facings like every other enemy clip; the
+world's 45-degree three-quarter view (never flat side-on); same 112
+sprite rig and tint pipeline as the existing enemy looks; LEAF-PIXEL law
+(only the leaf moves, structure stays frozen); baked, not live. ~4 frames
+per variant, a clean loop. Match the crawl-dying bake exactly (round 2B,
+commit c492da0) for structure.
+Expose it on the alpha enemy bake as dirs[d].flee = an array of the 2
+variant cycles (same array-of-arrays shape as dirs[d].death), so the
+loader maps it to L.flee112.
+
+==============================================================================
+WHAT SHIPPED (same day): both variants, built and wired
+==============================================================================
+V35's fleeing mechanic (a broken-nerve enemy who isn't the last man runs
+instead of surrendering, e.fleeing) already ran on main with zero visual
+-- enemyFrame fell back to the plain walk cycle, which read as an ordinary
+patrol, not a man giving up. Two clips landed in CANDIDATE_SRC (~4 beats,
+matching the ask):
+- flee-sprint: both hands thrown high the entire cycle (magnitude >2 every
+  facing/phase, so "surrender-while-running" reads instantly, never
+  ambiguous with a normal run), full run-gait legs (amplitude bumped past
+  the base 'run' clip's), spine pitched forward harder than 'run' (0.16
+  vs 0.10) for the full-tilt read.
+- flee-scramble: hands stay HALF up (visibly lower magnitude than the
+  sprint, off-balance rather than a clean surrender), a real periodic
+  backward glance-over-the-shoulder snap (spine/head swing NEGATIVE
+  against the forward pitch once per loop -- verified visually, the torso
+  visibly whips back while the legs keep running forward), lighter/uneven
+  leg amplitude for the stumble read.
+Baked as L.look.flee = [sprintFrames, scrambleFrames] at the alpha's
+enemy-bake site, same array-of-arrays shape as L.look.death, 4 phases
+each ([0,0.25,0.5,0.75], a clean evenly-spaced loop vs death's dramatic
+knockback timing). Receiver unpacks it into L.flee112 with the identical
+nested-map pattern death already uses.
+WIRING: a variant is rolled ONCE per break (e._fleeVar=0 or 1, set
+alongside e.fleeing=true so it's stable for the whole flee, not re-rolled
+every frame) and enemyFrame's fleeing branch now plays L.flee112[variant]
+stepped every 150ms, falling back to the plain walk if the clip somehow
+never baked (never a hard crash on a missing bake).
+VERIFIED VISUALLY before shipping (headless Playwright against the real
+ANIM tab, all 8 facings + full phase sweep for both clips, per the
+crawl-dying lesson from earlier the same day) -- sprint reads as a
+running figure with both arms thrown up, scramble shows a clear backward
+head/torso snap mid-loop while the legs keep driving forward. Also
+verified live end-to-end in the real combat iframe (not just the pose
+functions in isolation): L.flee112 exists with two 4-frame variants,
+enemyFrame returns a real baked frame for both e._fleeVar values, zero
+console/window errors.
+Gate: gates/combat_anim_gate.js grew 103->118 (new section 7: both
+variants' arm-height contract, the sprint's forced-forward pitch, the
+scramble's real backward snap, the two variants staying mechanically
+distinct, bake + receiver + variant-roll + enemyFrame wiring, and the
+walk-cycle fallback surviving). gates/combat_lab_gate.js's own V35
+FLEEING check updated to match the new enemyFrame line (it had regex-
+matched the literal old walk112-only string).
