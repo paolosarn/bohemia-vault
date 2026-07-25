@@ -514,11 +514,128 @@ def build_firestation(P):
     return s, 6.6
 
 
+# ---------------------------------------------------------------- POLICE STATION
+def build_policestation(P):
+    STN, SALLY, PATROL, IMPOUND, ANT, FENCE = P[2], P[6], P[7], P[8], P[10], P[12]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), drive=(-3, 7, 15, 12), groundc=(96, 96, 100), lotc=(56, 56, 64))
+    s.box((-2, -1, 0), (9, 6, 6.0), {'top': _dark(STN, 0.9), 'px': _win(STN, 6, 4, 4),
+          'py': _win(STN, 4, 4, 8), 'nx': _dark(STN), 'ny': _dark(STN)})               # station
+    s.box((7.2, -0.5, 0), (3.6, 4.2, 4.4), {'top': _dark(SALLY, 0.9), 'px': _dark(SALLY, 1.0),
+          'py': _dark(SALLY, 0.85), 'nx': _dark(SALLY), 'ny': _dark(SALLY)})            # sally port
+    _door(s, 7.0, 1.0, 3.0, 2.6, doorc=_dark(STN, 0.4)['c'], framec=tuple(min(255, int(c * 1.2)) for c in STN))
+    s.box((-0.5, -0.8, 6.0), (0.16, 0.16, 2.6), {'c': ANT})                             # roof antenna mast
+    s.prism(-0.42, -0.72, 8.6, 0.6, 0.18, 10, {'c': ANT})                               # dish
+    for cx in (0.5, 3.0, 5.5):
+        _vehicle(s, cx, 8.5, CAR, PATROL, along='x')                                    # patrol fleet
+    _vehicle(s, 8.5, 8.5, CAR, IMPOUND, along='x')                                      # impound wreck
+    for (fx, fy) in [(-2.5, -2.5), (13.5, -2.5), (13.5, 6.5), (-2.5, 6.5)]:
+        s.box((fx - 0.1, fy - 0.1, 0), (0.2, 0.2, 2.0), {'c': FENCE})
+    return s, 6.6
+
+
+# ---------------------------------------------------------------- SOLAR
+def build_solar(P):
+    CTRL, INV, SWG, PANEL = P[2], P[4], P[6], P[7]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), drive=(-3, -1.5, 1.5, 0.5), groundc=(108, 100, 84), lotc=(72, 66, 54))
+    PVMAT = {'t': 'win', 'wall': PANEL, 'glass': _dark(PANEL, 0.8)['c'], 'frame': (120, 126, 136), 'cols': 6, 'rows': 2}
+    for ry in (1.0, 3.6, 6.2, 8.8, 11.4):                                               # a FIELD of tilted PV rows
+        for cx in (3.0, 6.5, 10.0, 13.2):
+            s.box((cx - 0.05, ry + 0.7, 0), (0.1, 0.1, 1.2), {'c': (92, 90, 86)})       # post
+            s.quad((cx - 1.4, ry - 0.5, 1.9), (cx + 1.4, ry - 0.5, 1.4), (cx + 1.4, ry + 0.9, 1.4),
+                   (cx - 1.4, ry + 0.9, 1.9), PVMAT, (0.2, 0, 0.98))                    # tilted panel
+    s.box((-2, -1.6, 0), (3.2, 2.6, 3.4), {'top': _dark(CTRL, 0.9), 'px': _win(CTRL, 3, 2, 4),
+          'py': _dark(CTRL, 0.95), 'nx': _dark(CTRL), 'ny': _dark(CTRL)})               # control building
+    s.box((1.6, -1.6, 0), (1.4, 1.4, 1.6), {'c': INV})                                  # inverter/transformer pad
+    s.box((3.4, -1.6, 0), (1.8, 1.4, 2.2), {'c': SWG})                                  # substation switchgear
+    return s, 6.4
+
+
+# ---------------------------------------------------------------- STADIUM
+def build_stadium(P):
+    FACADE, BOWL, SCORE, LIGHT, FIELD, CARC = P[2], P[6], P[9], P[12], P[4], P[11]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), lot=(-3, 11, 15, 15), groundc=(96, 94, 88), lotc=(52, 52, 60))
+    s.prism(6, 4, 0.02, 5.4, 0.06, 22, {'c': _dark(FIELD, 0.9)['c']})                   # the field oval
+    s.prism(6, 4, 0, 6.9, 6.4, 26, {'c': FACADE}, {'c': _dark(BOWL, 1.05)['c']})        # the bowl (facade wall + seating top)
+    for (lx, ly) in [(0.4, -1.2), (11.6, -1.2), (0.4, 9.2), (11.6, 9.2)]:
+        s.box((lx - 0.12, ly - 0.12, 0), (0.24, 0.24, 9.2), {'c': LIGHT})               # light-tower mast
+        s.box((lx - 0.55, ly - 0.55, 9.2), (1.1, 1.1, 0.6), {'c': tuple(min(255, int(c * 1.12)) for c in LIGHT)})
+    s.box((6.0, -1.8, 0), (2.2, 0.4, 5.2), {'c': SCORE})                                # scoreboard / jumbotron
+    _vehicle(s, 2.0, 12.0, CAR, CARC, along='x')                                        # abandoned car in the lot
+    return s, 6.2
+
+
+# ---------------------------------------------------------------- SELF-STORAGE
+def build_storage(P):
+    UNIT, ROOF, ROLLUP, FENCE, OFFICE, VEH = P[2], P[4], P[6], P[8], P[12], P[10]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), drive=(-3, 9.5, 15, 15), groundc=(84, 80, 72), lotc=(52, 52, 58))
+    for ry in (0.0, 3.4, 6.8):                                                          # unit rows wall-to-wall
+        s.box((-2, ry, 0), (11, 2.6, 3.0), {'top': _dark(UNIT, 0.9), 'px': _dark(UNIT, 1.0),
+              'py': _dark(UNIT, 0.84), 'nx': _dark(UNIT), 'ny': _dark(UNIT)})
+        for ux in range(0, 6):
+            s.box((-2 + ux * 1.9 + 0.5, ry - 0.02, 0.15), (0.9, 0.05, 2.3), {'c': ROLLUP})   # orange roll-up doors
+        s.box((-2, ry + 1.2, 3.0), (11, 0.25, 0.3), {'c': ROOF})                        # roof ridge
+    s.box((9.5, -1.0, 0), (3.4, 3.0, 3.4), {'top': _dark(OFFICE, 0.9), 'px': _win(OFFICE, 3, 2, 6),
+          'py': _win(OFFICE, 2, 2, 9), 'nx': _dark(OFFICE), 'ny': _dark(OFFICE)})       # office
+    for (fx, fy) in [(-2.5, -2.5), (13.5, -2.5), (13.5, 9.5), (-2.5, 9.5)]:
+        s.box((fx - 0.1, fy - 0.1, 0), (0.2, 0.2, 2.2), {'c': FENCE})                   # fortress fence
+    _vehicle(s, 0.0, 11.0, CAR, VEH, along='x')
+    return s, 6.6
+
+
+# ---------------------------------------------------------------- TRUCK STOP
+def build_truckstop(P):
+    STORE, CANOPY, WASH, PYLON, VEH = P[2], P[4], P[7], P[8], P[10]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), drive=(-3, -3, 15, 15), groundc=(60, 60, 66), lotc=(52, 52, 58))   # vehicular venue: paved
+    s.box((-2, -1, 0), (5, 4, 4.6), {'top': _dark(STORE, 0.9), 'px': _win(STORE, 4, 2, 4),
+          'py': _win(STORE, 3, 2, 8), 'nx': _dark(STORE), 'ny': _dark(STORE)})          # store / diner
+    _door(s, 3.0, 0.5, 2.5, 2.4, doorc=_dark(STORE, 0.4)['c'], framec=tuple(min(255, int(c * 1.2)) for c in STORE))
+    for (px, py) in [(5.5, 5.0), (13.5, 5.0), (5.5, 9.0), (13.5, 9.0)]:
+        s.box((px - 0.2, py - 0.2, 0), (0.4, 0.4, 4.0), {'c': (92, 90, 86)})            # canopy posts
+    s.box((5.0, 4.4, 4.0), (9.0, 5.2, 0.5), {'top': {'c': CANOPY}, 'px': _dark(CANOPY, 0.85),
+          'py': _dark(CANOPY, 0.85), 'nx': _dark(CANOPY, 0.85), 'ny': _dark(CANOPY, 0.85)})   # fuel canopy
+    for (mx, my) in [(7.5, 6.5), (11.5, 6.5)]:
+        s.box((mx, my, 0), (0.7, 1.0, 1.4), {'c': _dark(STORE, 0.7)['c']})              # fuel pumps
+    s.box((-2, 5.5, 0), (3.5, 3.0, 3.6), {'top': _dark(WASH, 0.9), 'px': _dark(WASH, 1.0),
+          'py': _dark(WASH, 0.85), 'nx': _dark(WASH), 'ny': _dark(WASH)})               # wash bay
+    s.box((12.5, -2.0, 0), (0.5, 0.5, 8.0), {'c': (92, 90, 86)})
+    s.box((11.6, -2.4, 6.4), (2.2, 0.4, 2.0), {'c': PYLON})                             # pylon price sign
+    _vehicle(s, 5.8, 11.4, TRAILER, VEH, along='x')
+    _vehicle(s, 10.2, 11.4, TRAILER, VEH, along='x')                                    # parked rigs
+    return s, 6.2
+
+
+# ---------------------------------------------------------------- SWAP MEET
+def build_swapmeet(P):
+    HALL, TENT, PYLON, REDTENT, TEALTENT, CARC = P[2], P[4], P[8], P[13], P[14], P[10]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), groundc=(96, 90, 78), lotc=(60, 58, 52))               # gravel market lot
+    s.box((-2, -1, 0), (5, 3.5, 4.4), {'top': _dark(HALL, 0.9), 'px': _win(HALL, 4, 2, 4),
+          'py': _dark(HALL, 0.95), 'nx': _dark(HALL), 'ny': _dark(HALL)})               # food hall / office
+    tents = [TENT, REDTENT, TEALTENT]
+    for r, ry in enumerate((3.6, 6.1, 8.6, 11.1)):                                      # rows of market stall tents
+        for cc, cx in enumerate((-0.8, 2.2, 5.2, 8.2, 11.2)):
+            col = tents[(r + cc) % 3]
+            for (pxo, pyo) in [(-0.9, -0.7), (0.9, -0.7), (-0.9, 0.7), (0.9, 0.7)]:
+                s.box((cx + pxo - 0.06, ry + pyo - 0.06, 0), (0.12, 0.12, 1.8), {'c': (82, 80, 76)})
+            s.box((cx - 1.1, ry - 0.9, 1.8), (2.2, 1.8, 0.3), {'c': col})               # tent canopy
+    s.box((12.5, -2.0, 0), (0.5, 0.5, 6.5), {'c': (92, 90, 86)})
+    s.box((11.6, -2.4, 5.0), (2.2, 0.4, 1.6), {'c': PYLON})                             # market pylon sign
+    _vehicle(s, 7.0, -2.0, CAR, CARC, along='x')
+    return s, 6.2
+
+
 HEROES = {'cityhall': build_cityhall, 'battery': build_battery, 'terminal': build_terminal,
           'downtown': build_downtown, 'industrial': build_industrial, 'medical': build_medical,
           'mall': build_mall, 'park': build_park, 'warehouse': build_warehouse,
           'commercial': build_commercial, 'school': build_school, 'courthouse': build_courthouse,
-          'library': build_library, 'farm': build_farm, 'firestation': build_firestation}
+          'library': build_library, 'farm': build_farm, 'firestation': build_firestation,
+          'policestation': build_policestation, 'solar': build_solar, 'stadium': build_stadium,
+          'storage': build_storage, 'truckstop': build_truckstop, 'swapmeet': build_swapmeet}
 LABEL = {
     'cityhall': 'City Hall — matched to the walkable district: an admin BLOCK + a CLOCK TOWER over the entrance + a forecourt PLAZA with a DRY FOUNTAIN + flagpoles. Same palette as the tile you walk.',
     'battery': 'Battery — matched to the walkable district: a grid BATTERY-STORAGE yard (control building + rows of BATTERY CONTAINERS with HVAC + an INVERTER/TRANSFORMER rack + gravel + fence). Not a smokestack plant.',
@@ -535,6 +652,12 @@ LABEL = {
     'library': 'Library — matched: a reading-room block + a stacks tower + a front COLONNADE + steps.',
     'farm': 'Farm — matched: a red BARN + a tall SILO + a farmhouse + a dead tractor + crop-row fields (dirt, not grass).',
     'firestation': 'Fire station — matched: quarters + a bay block with RED apparatus doors + a HOSE TOWER + a red fire engine + staff car.',
+    'policestation': 'Police station — matched: a station building + a SALLY PORT + a PATROL-CAR fleet + an impound wreck + a roof antenna + a fence.',
+    'solar': 'Solar — matched: a FIELD of tilted PV panel rows + a control building + inverter pads + substation switchgear.',
+    'stadium': 'Stadium — matched: the oval seating BOWL + facade + a field + four LIGHT TOWERS + a scoreboard + a parking field.',
+    'storage': 'Self-storage — matched: unit rows wall-to-wall with ORANGE roll-up doors + a leasing office + a fortress fence.',
+    'truckstop': 'Truck stop — matched: a store/diner + a big FUEL CANOPY over pumps + a wash bay + a tall PYLON sign + parked rigs.',
+    'swapmeet': 'Swap meet — matched: a food hall + rows of colorful STALL TENTS (the market) + a pylon sign + gravel lot.',
 }
 
 # PARTS — DOSSIER-OR-DON'T (Paolo 7/24, LOCKED): every part of every hero building
@@ -649,6 +772,46 @@ PARTS = {
         'hose/drying tower — the tall hose tower landmark (code 7 "hose / drying tower")',
         'fire engine (canon BUS) — a RED rig pulled onto the apron (code 8 "fire engine")',
         'staff car (canon CAR) — an abandoned staff car (code 10); the paved apron/drive (code 1)',
+    ],
+    'policestation': [
+        'station building — the main station mass (code 2 "building (station)"), windows + a door',
+        'sally port — the secure vehicle-bay block (code 6 "sally port")',
+        'roof antenna/dish — the comms mast + dish on the roof (code 10 "roof antenna / dish")',
+        'patrol-car fleet x3 (canon CAR) — white cruisers (code 7 "patrol car (fleet)")',
+        'impound wreck (canon CAR) — a towed wreck (code 8 "impound wreck")',
+        'perimeter fence posts x4 (code 12 "fence / wall"); paved lot + drive (code 1)',
+    ],
+    'solar': [
+        'PV panel field — rows of tilted photovoltaic panels on posts (code 7 "panel"), the hero mass',
+        'control building — the monitoring building (code 2 "control building"), windows',
+        'inverter/transformer pad — the inverter pad (code 4 "inverter / transformer pad")',
+        'substation switchgear — the grid-tie switchgear (code 6 "substation switchgear"); desert/gravel pad (code 1)',
+    ],
+    'stadium': [
+        'seating bowl — the oval bowl (facade wall + seating top) (code 2 facade + code 6 "seating / stands")',
+        'field — the oval playing field in the center (code 4)',
+        'light towers x4 — the floodlight masts with light banks (code 12 "light tower / floodlight mast")',
+        'scoreboard — the jumbotron/scoreboard mast (code 9 "scoreboard / jumbotron")',
+        'abandoned car (canon CAR) — a car in the lot (code 11); parking field (codes 1)',
+    ],
+    'storage': [
+        'unit rows x3 — self-storage bays wall-to-wall (code 2 "storage-unit building") w/ a roof ridge (code 4)',
+        'roll-up doors — ORANGE closed roll-up doors along each row (code 6 "roll-up door (closed)")',
+        'office — the leasing office (code 12 "office"), windows',
+        'fortress fence posts x4 (code 8 "perimeter fence") + an abandoned vehicle (canon CAR, code 10); drive (code 1)',
+    ],
+    'truckstop': [
+        'store/diner — the store + diner building (code 2), windows + a door',
+        'fuel canopy — the big overhead fuel canopy on posts (code 4 "fuel canopy roof") over pumps',
+        'wash bay — the car/truck wash bay (code 7 "wash bay")',
+        'pylon sign — the tall price pylon (code 8 "pylon / price sign")',
+        'parked rigs x2 (canon TRAILER) — dead rigs (code 10); the paved apron (vehicular venue, code 1)',
+    ],
+    'swapmeet': [
+        'food hall/office — the permanent building (code 2 "building (food hall / office)"), windows',
+        'stall tents — rows of market stall canopies in three colors (code 4 tan + code 13 red + code 14 teal, overhead)',
+        'market pylon sign — the market sign (code 8 "market pylon sign")',
+        'abandoned car (canon CAR) — a car by the entrance (code 10); the gravel market lot (code 1)',
     ],
 }
 
