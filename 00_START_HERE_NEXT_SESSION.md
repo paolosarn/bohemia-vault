@@ -3572,3 +3572,14 @@ OWN slices/BOHEMIA_ALPHA_0_9.html. It has never merged to main and cannot be
 fast/clean-merged as-is. Real overlap: both that lane and main's world-model
 work edited engine/bohemia_loop.js on divergent lines. Reported to Paolo; NOT
 touched. No code changed by this check-in.
+
+## [COORDINATOR ARCHITECTURE PASS 7/25/26 — read-only, appended]
+Coordinator ran a full six-pass read-only sweep of the whole machine (engine
+spine, the base64 embed/sync plumbing, the gate system, the tools/factory
+pipeline, the alpha runtime + message bus, plus outside RPG-architecture
+research) and wrote it up as laws/BOHEMIA_COORDINATOR_ARCHITECTURE_MAP.md — the
+reference every future coordinator lane-prompt is drafted against so prompts
+carry the exact resync tools + gates and can't ship a silent stale-embed. No
+game code touched. Key standing flags recorded there: RIG_B64/PREFAB_B64 have no
+maintainer tool or byte-lock gate (coverage hole); sync-canon omits PLOTGEN/
+POWERGRID/FLOORPLAN/TRANSITIONS; the quest/lore lane is a separate git history.
