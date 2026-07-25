@@ -4212,6 +4212,89 @@ def patch58(demo):
         "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak */",
         'v58-streak-reset')
 
+def patch59(demo):
+    """v59 THE RUN HANDOFF (Paolo 7/24): the first playable run is about to
+    call combat as a subroutine. Make the enter/exit bulletproof:
+    - BOHEMIA_ENCOUNTER now CLEAN-SLATES every fight (no state leaks between
+      encounters -- a dead player, a live streak, old corpses, a stale
+      over-flag, none of it carries). Optional playerHP lets a quest start
+      you wounded. Repeatable back-to-back, no reload.
+    - BOHEMIA_COMBAT_END now reports the OUTCOME per the mercy mechanics:
+      result win/loss plus dead / spared (surrendered or left dying) / fled
+      counts and a per-enemy fates list. Fires exactly ONCE per encounter
+      (G._endSent guard)."""
+    if 'V59 RUN HANDOFF' in demo:
+        print('v59 already applied, skipping')
+        return demo
+
+    # --- clean-slate the ENCOUNTER enter path ---
+    demo = sub1(demo,
+        """  const d=ev&&ev.data;if(!d||d.type!=='BOHEMIA_ENCOUNTER')return;
+  if(d.packageId!=null){const p=Math.max(0,Math.min(4,d.packageId|0));G.userPkg=p;G.pkgDiff=p;
+    try{if(typeof syncPkgUI==='function')syncPkgUI();}catch(_e){}}
+  /* ENGINE-OWNED ROSTER (7/3/26): the game decides who you fight. Each entry
+     {name, hp, arch} overrides the local board; positions/beat stagger stay
+     the dial's job (presentation). */
+  if(Array.isArray(d.roster)&&d.roster.length){
+    G.numEnemies=Math.max(1,Math.min(8,d.roster.length));
+    setupEnemies();
+    d.roster.forEach((r,i)=>{const e=G.e[i];if(!e||!r)return;
+      if(r.name)e.n=r.name;
+      if(r.hp){e.hp=r.hp;e.max=r.hp;}
+      if(r.eid!=null)e.eid=r.eid;});
+    G.enemiesLeft=aliveEnemies().length;renderBoard();updReadout();
+  }
+});""",
+        """  const d=ev&&ev.data;if(!d||d.type!=='BOHEMIA_ENCOUNTER')return;
+  /* V59 RUN HANDOFF: a fresh encounter is a CLEAN SLATE -- nothing leaks from the last fight */
+  try{
+    try{if(typeof camHome==='function')camHome();}catch(_e){}
+    G.over=false; G.win=false; G.phase='cover'; G.inFU=false; G.execWindow=false; G.ks=null; G.frozen=false;
+    G.killStreak=0; G.popTarget=-1; G.fireTarget=-1; G._oneStreak=0; G.dashArm=false; G.handPeek=false; G._endSent=false;
+    G.stam=(typeof STAM_MAX!=='undefined')?STAM_MAX:3;
+    G.e=[]; G.corpses=[]; G.bloodSpots=[]; G.litter=[]; G.coverHoles=[]; G._walkout=null; G.inc=null;   /* V59: clear the dead too, so no bodies harvest into the next quest encounter */
+    G.wager='none'; G.wagerLocked=false; G.wagerFail=false;
+    G.pMax=G.pMax||100; G.pHP=(typeof d.playerHP==='number')?Math.max(1,Math.min(G.pMax,d.playerHP)):G.pMax;
+    try{resetBeat();}catch(_e){}
+    if(d.packageId!=null){const p=Math.max(0,Math.min(4,d.packageId|0));G.userPkg=p;G.pkgDiff=p; try{if(typeof syncPkgUI==='function')syncPkgUI();}catch(_e){}}
+    if(G.factionShuffle){ try{pickRandomFaction();}catch(_e){} try{pickDayPhase();}catch(_e){} }
+    G.numEnemies=(Array.isArray(d.roster)&&d.roster.length)?Math.max(1,Math.min(8,d.roster.length)):(G.numEnemies||3);
+    setupEnemies();
+    if(Array.isArray(d.roster)&&d.roster.length){   /* ENGINE-OWNED ROSTER: the game decides who you fight */
+      d.roster.forEach((r,i)=>{const e=G.e[i];if(!e||!r)return;
+        if(r.name)e.n=r.name; if(r.hp){e.hp=r.hp;e.max=r.hp;} if(r.eid!=null)e.eid=r.eid;}); }
+    try{updateGeomCover();}catch(_e){}
+    buildBoard(); updPlayer(); G.enemiesLeft=aliveEnemies().length;
+    G.rc={shots:0,hits:0,kills:0,greedCashed:0,greedWasted:0,best:999,peak:0};
+    G.phase='cover'; setPhaseUI(); renderBoard();
+    try{updGap();}catch(_e){} try{if(typeof updReadout==='function')updReadout();}catch(_e){} try{if(typeof updStam==='function')updStam();}catch(_e){}
+    try{if(typeof startFactionLoop==='function'&&!G._musMuted)startFactionLoop();}catch(_e){}
+  }catch(_e){ try{parent.postMessage({type:'BOHEMIA_COMBAT_ERROR',phase:'encounter',msg:String((_e&&_e.message)||_e)},'*');}catch(__e){} }
+});""",
+        'v59-encounter-cleanslate')
+
+    # --- outcome helper + guarded win send ---
+    demo = sub1(demo,
+        "function winGame(){ camHome(); G.over=true; G.win=true; G.phase='over'; sndWin(); setRead('AREA CLEAR','every gun down','#8fe89a'); setPhaseUI();\n  try{parent.postMessage({type:'BOHEMIA_COMBAT_END',victory:true,kills:G.killStreak,playerHP:G.pHP},'*');}catch(_e){}",
+        "function encounterOutcome(){ const fates=(G.e||[]).map(e=>({eid:(e.eid!=null?e.eid:e.i),name:e.n,\n    fate: e.dead?'dead':(e.fleeing?'fled':((e.broken||e.downed)?'spared':'alive')) }));\n  return { dead:fates.filter(f=>f.fate==='dead').length, spared:fates.filter(f=>f.fate==='spared').length, fled:fates.filter(f=>f.fate==='fled').length, fates }; }   /* V59 RUN HANDOFF: dead/spared/fled per the mercy mechanics */\nfunction sendCombatEnd(win){ if(G._endSent)return; G._endSent=true; const o=encounterOutcome();\n  try{parent.postMessage({type:'BOHEMIA_COMBAT_END',victory:!!win,result:win?'win':'loss',kills:o.dead,dead:o.dead,spared:o.spared,fled:o.fled,fates:o.fates,playerHP:Math.max(0,G.pHP|0)},'*');}catch(_e){} }\nfunction winGame(){ camHome(); G.over=true; G.win=true; G.phase='over'; sndWin(); setRead('AREA CLEAR','every gun down','#8fe89a'); setPhaseUI();\n  sendCombatEnd(true);   /* V59 RUN HANDOFF: one clean outcome */",
+        'v59-win-outcome')
+
+    # --- guarded loss send ---
+    demo = sub1(demo,
+        "  try{parent.postMessage({type:'BOHEMIA_COMBAT_END',victory:false,kills:G.killStreak,playerHP:0},'*');}catch(_e){}\n }",
+        "  sendCombatEnd(false);   /* V59 RUN HANDOFF: one clean outcome */\n }",
+        'v59-loss-outcome')
+
+    # --- _endSent also fresh on the demo's own reset paths ---
+    demo = sub1(demo,
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak */",
+        "  G.stam=STAM_MAX; G.handPeek=false; G.dashArm=false; G._oneStreak=0; G._endSent=false; updStam();   /* V54 MOBILITY TOOLKIT: full stamina, full body, fresh fight. V56: never carry an armed dash. V58: fresh on-beat streak. V59: fresh end-guard */",
+        'v59-endsent-setup')
+    demo = sub1(demo,
+        "function newEncounter(){ audio();\n  if(G.factionShuffle) pickRandomFaction();",
+        "function newEncounter(){ audio(); G._endSent=false;   /* V59 */\n  if(G.factionShuffle) pickRandomFaction();",
+        'v59-endsent-newenc')
+
     return demo
 
 
@@ -4221,7 +4304,7 @@ def main():
     if not m:
         sys.exit('FAIL: COMBAT_B64 not found')
     demo = base64.b64decode(m.group(1)).decode('utf-8')
-    patched = patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    patched = patch59(patch58(patch57(patch56(patch55(patch54(patch53(patch52(patch51(patch50(patch49(patch48(patch47(patch46(patch45(patch44(patch43(patch42(patch41(patch40(patch39(patch38(patch37(patch36(patch35(patch34(patch33(patch32d(patch32c(patch32b(patch32(patch31(patch30b(patch30(patch29(patch28(patch27(patch26(patch25(patch24(patch23(patch22(patch21(patch20(patch19(patch18(patch17(patch16(patch15(patch14(patch13(patch12(patch11(patch10(patch9(patch8(patch7(patch6(patch5(patch4(patch3(patch2(patch(demo)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     if patched == demo:
         return
     b64 = base64.b64encode(patched.encode('utf-8')).decode('ascii')
