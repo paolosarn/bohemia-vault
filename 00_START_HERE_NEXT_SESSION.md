@@ -447,6 +447,27 @@ a hub" on the real valley) — Paolo's call if he wants those back.
   chips into one wrapping flex row and drops the hint bottom-left clear of the
   pad. Chrome only. Verified on the real surface (headless: chip rects never
   overlap). Full suite green.
+- ZOOM-BUILD SHIPPED (stamp 7/25u, gate ZOOM BUILD 24 checks): the city builder
+  is now a ZOOM LEVEL of the ONE iso 45 view, per Paolo's real vision ("as you
+  zoom out on your character it organically becomes the city builder"). At the
+  zoomed-out CITY zoom, tap any plot -> DEMOLISH TO DESERT / BUILD / BUILD BIG
+  2x2. tools/bohemia_city_zoombuild_patch.py (idempotent, marker ZOOM-BUILD)
+  patches CITY_B64: inlines engine/bohemia_cityedit.js VERBATIM (canon verbs
+  reused, skeleton sacred), wraps om.at - THE ONE SEAM every consumer reads
+  (city overview AND tileMeta -> the fine-grain walked streets) so an edit is
+  true at EVERY zoom, clears meta/chunk caches so the walked streets regenerate,
+  re-installs the seam on every om rebuild, exact iso-inverse tap picking
+  (a drag/pinch is never a tap), device-local persistence, reroll resets.
+  VERIFIED ON THE REAL SURFACE with real pointer taps: tap picked the intended
+  plot exactly, strip->desert, desert->commercial, and a demolished pocket of
+  resort/suburb VISIBLY cleared to bare desert in the rendered pixels.
+  WATCH OUT (bit me twice): a parallel session's merge re-introduced the old
+  fr.src='BOHEMIA_CITY_CURRENT.html' flat-builder wiring into the alpha's CITY
+  tab. city_tab_gate now catches it (it REQUIRES the srcdoc CITY_B64 iso boot and
+  FORBIDS the flat page being wired) - if it goes red, restore the iso boot.
+  NEXT (mine): the THIRD zoom band - keep zooming out past the builder to see the
+  rest of the world. That touches the MAP surface (another lane): coordinate,
+  do not jam. Also open: dressing the build panel, and landmark zoom.
 - RULING LOCKED - CITYBUILDER IS TOP-DOWN ONLY (Paolo 7/25, laws/BOHEMIA_
   ADDENDUM_CITYBUILDER_TOP_DOWN_ONLY_7_25_26.md, canon index regenerated): build/
   demolish/BUILD BIG happen looking straight DOWN at the plots; the isometric
