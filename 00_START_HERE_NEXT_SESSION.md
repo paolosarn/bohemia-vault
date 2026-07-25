@@ -3583,3 +3583,16 @@ carry the exact resync tools + gates and can't ship a silent stale-embed. No
 game code touched. Key standing flags recorded there: RIG_B64/PREFAB_B64 have no
 maintainer tool or byte-lock gate (coverage hole); sync-canon omits PLOTGEN/
 POWERGRID/FLOORPLAN/TRANSITIONS; the quest/lore lane is a separate git history.
+
+## [COORDINATOR DEEP PASS 7/25/26 — read-only, appended]
+While Paolo was away: (1) ran the FULL gate suite against main — entirely GREEN
+across every lane (the only 4 initial fails were this container missing PIL/numpy,
+re-ran green after install; no game files touched). (2) Verified the biggest
+structural risk in detail and wrote laws/BOHEMIA_COORDINATOR_FINDINGS_7_25_26.md:
+the ENTIRE playable-quest + lore system is stranded on the separate-history quest
+lane — main has zero playable quests and no quest runtime. That stranded system is
+already the "quests-as-validated-data" architecture the RPG research endorses.
+Findings doc holds a full RECONCILE PLAN (a plan, not executed) + a dispatch-ready
+next-prompt menu per lane (drafts for Paolo, nothing sent). Also caught: both
+histories independently wired factions/economy into loop.js — a real
+one-system-two-sessions collision only visible from the coordinator seat.
