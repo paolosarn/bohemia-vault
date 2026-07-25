@@ -93,6 +93,47 @@ if (BAKED && FEMALE) {
     return Math.min(Math.abs(shL - mn), Math.abs(shL - mx)) <= 3 && Math.min(Math.abs(shR - mn), Math.abs(shR - mx)) <= 3;
   });
   ok('the shoulder joints reattach AT the reshaped torso edge -- no seam/gap where the arms hang', seamOk);
+
+  // ---- the three defects Paolo reported on the live build 7/25, machine-locked ----
+  // "the leg looks like it's chopping off from the rest of the body": the ANATOMY
+  // border rule outlines any body pixel with empty space above it, so if the thighs
+  // splay wider than the torso above them the exposed leg tops get the dark border
+  // and a hard line is drawn across the hip. The pelvis must always cover the thighs.
+  ok('PELVIS COVER: the torso base spans the thigh row beneath it in every direction (no hip cut-line)', DIRS.every(d => {
+    const trows = [...new Set(FEMALE.layers[d]['4'].map(i => (i / CW) | 0))].sort((a, b) => a - b);
+    const tb = trows[trows.length - 1];
+    const legs = (FEMALE.layers[d]['9'] || []).concat(FEMALE.layers[d]['10'] || [])
+      .filter(i => ((i / CW) | 0) === tb + 1).map(i => i % CW);
+    if (!legs.length) return true;
+    const torso = FEMALE.layers[d]['4'].filter(i => ((i / CW) | 0) === tb).map(i => i % CW);
+    if (!torso.length) return false;
+    return Math.min(...torso) <= Math.min(...legs) && Math.max(...torso) >= Math.max(...legs);
+  }));
+  // "stray pixels flying off next to the butt on some of the cardinal directions":
+  // the resample can strand a pixel when a stretched row's edge lands off its
+  // neighbours. Torso and legs are solid blobs -- ZERO nubs is the correct bar.
+  ok('NO STRAYS: zero orphan/nub pixels in the torso or either leg, all 8 directions', DIRS.every(d =>
+    ['4', '9', '10'].every(p => {
+      const S = new Set(FEMALE.layers[d][p] || []);
+      for (const idx of S) {
+        const x = idx % CW, y = (idx / CW) | 0; let n = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && nx < CW && ny >= 0 && ny < CW && S.has(ny * CW + nx)) n++;
+        }
+        if (n <= 1) return false;
+      }
+      return true;
+    })));
+  // "definitely want to fix where the nipples are": every skeleton-anchored detail in
+  // the render path must read the rig being drawn, not BAKED (the male) directly.
+  ok('skeleton-anchored render details read the ACTIVE rig (rigSkel), not BAKED directly',
+    /function rigSkel\(d\)/.test(src) &&
+    !/const RSK=BAKED\.skeleton\[d\]/.test(src) &&
+    !/const RS=BAKED\.skeleton\[d\]/.test(src) &&
+    !/garmentContactLaw\(slot,restCol,REST_GRID\[d\],BAKED\.skeleton\[d\]/.test(src));
+  ok('nipple placement is MEASURED off the real chest row, not a hardcoded male offset',
+    src.indexOf('PLACEMENT IS MEASURED, NOT HARDCODED') >= 0 && !/put\(cx-3,nipY\);put\(cx\+3,nipY\)/.test(src));
 }
 
 // every canon garment renders on her without throwing (body-shape-agnostic generators, part-id-grid only)

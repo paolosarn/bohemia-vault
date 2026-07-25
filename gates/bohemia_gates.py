@@ -208,6 +208,8 @@ GATES = [
      'the CITY tab: embedded modules byte-locked to canon, skeleton-as-itself', False),
     ('CITY EDIT',      ['node', 'gates/cityedit_gate.js'],
      'city-builder verbs: skeleton sacred, demolish-to-desert, canon builds only', False),
+    ('ZOOM BUILD',     ['python3', 'gates/zoombuild_gate.py'],
+     'the builder IS a zoom of the one iso view: tap a plot, canon verbs, edits true at every zoom', False),
     ('MAP TAB',        ['node', 'gates/map_tab_gate.js'],
      'the MAP tab: THE VALLEY AERIAL live + reachable, every generator module byte-locked to canon', False),
     ('HOUSE ART',      ['python3', 'gates/houseart_gate.py'],

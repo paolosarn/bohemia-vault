@@ -27,7 +27,29 @@ iso 45 view, three zoom bands of the same camera.
    the iso view (the zoomed-out "city" mode the iso app already has:
    MODE 'human' <-> 'city' via DROP IN / WHOLE MAP).
 
-## THE STANDING BUILD (mechanism, in progress)
+## BUILT 7/25: THE BUILDER IS NOW A ZOOM OF THE ISO VIEW
+tools/bohemia_city_zoombuild_patch.py wires it into the ONE iso app (CITY_B64):
+at the zoomed-out CITY zoom you tap any plot and get DEMOLISH TO DESERT / BUILD
+/ BUILD BIG 2x2, right there in the diamond 45 view. No second map.
+- VERBS: engine/bohemia_cityedit.js inlined VERBATIM (the canon delta engine
+  already used by the rest of the build) - skeleton stays sacred, only canon
+  districts placeable, 4-lot big buildings demolish as one mass.
+- THE ONE SEAM: om.at(x,y) is what EVERY consumer reads (the city overview AND
+  tileMeta -> realizeCell -> the fine-grain walked streets), so wrapping it means
+  an edit is true at EVERY zoom, with no second copy of the world. The tile/chunk
+  caches clear on an edit so the walked streets regenerate from the edited plot.
+- TAP PICKING is the exact inverse of the iso projection; a drag or a pinch is
+  never mistaken for a tap. Edits persist device-local; a REROLL (new valley)
+  resets them.
+- VERIFIED ON THE REAL SURFACE (headless, real pointer taps): the tap picked the
+  intended plot exactly, DEMOLISH took a strip plot to desert, BUILD placed
+  commercial, and a demolished pocket of resort/suburb buildings VISIBLY cleared
+  to bare desert in the rendered pixels (before/after diff isolated to that
+  block). Gate: gates/zoombuild_gate.py (24 checks), registered as ZOOM BUILD.
+STILL TO COME: the third zoom band (keep zooming out to see the rest of the
+world) - that touches the MAP surface (another lane), so coordinate, don't jam.
+
+## THE ORIGINAL STANDING BUILD (superseded by the section above)
 The iso view (CITY_B64, the alpha's CITY tab) already has the character<->city
 zoom (MODE 'human' vs 'city', grid-based cells drawn as 45 tiles, pan + pinch
 zoom). WHAT IS MISSING and must be built INTO its zoomed-out city mode:

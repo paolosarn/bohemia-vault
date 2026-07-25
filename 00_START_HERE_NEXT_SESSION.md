@@ -8,25 +8,6 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
-## [FLAG FOR THE LIFE+CITY LANE] CITY TAB GATE IS RED ON MAIN, NOT MINE (7/25)
-Noticed while shipping the casting bridge: `node gates/city_tab_gate.js` fails
-2 checks on a PRISTINE origin/main worktree, with zero changes from any other
-lane — proven by checking out origin/main clean and running it there. The CITY
-lane's 7/25 pivot (Paolo: one iso 45 view, a zoom continuum, NOT separate flat
-maps) landed as a GATE change expecting
-  fr.srcdoc=...atob(CITY_B64)...
-but the alpha still boots the flat builder with
-  fr.src='BOHEMIA_CITY_CURRENT.html'
-so the gate and the alpha now disagree. Failing checks:
-  - "the CITY tab boots the iso view (CITY_B64 srcdoc, not a separate flat map)"
-  - "the standalone flat builder page is wired NOWHERE in the alpha"
-NOT TOUCHED, on purpose: the CITY tab is the LIFE+CITY lane's system (ONE
-SYSTEM ONE SESSION) and which view the tab boots is a live canon-level pivot,
-not a mechanical typo — the wrong lane "fixing" it would be exactly the
-boundary crossing the parallel-sessions law warns about. Whoever owns that
-pivot: finish it by pointing the alpha's city boot at the iso view, or roll the
-gate back to match the alpha. Everything else in the suite is green.
-
 ## THE CASTING BRIDGE + THE 9 REAL QUESTS ARE LIVE IN THE PHONE (7/25,
 ## world-model session, Paolo: "you gotta take big swings... take a long-term
 ## [view]... if you create new assets or something for me to judge thumbs up
@@ -89,6 +70,52 @@ call, one line on the right stage). Also: the phone lists quests but you still
 cannot WALK to one — the walk surface (LIFE+CITY lane) and these real quest
 placements have not been introduced to each other yet.
 
+
+## WOMAN RIG v4 -- PAOLO'S BUG LIST FIXED + THE RESEARCH CHANGED THE DESIGN
+## (7/25: "the leg looks like it's chopping off... stray pixels flying off next
+## to the butt... fix where the nipples are... we're getting closer though")
+THREE REAL BUGS, root-caused:
+1. LEG CHOPPING = a SHADING bug with a geometry cause. The ANATOMY border rule
+   outlines any body pixel with empty space above it; v3's thighs splayed wider
+   than the torso above them, so the exposed leg tops took the dark border and
+   drew a hard line across the hip. Failing on exactly the cardinal facings he
+   named. FIX: PELVIS COVER -- torso base always spans the thigh row beneath it.
+2. STRAYS = the resample stranding pixels at stretched row edges (found at row
+   31 hip on NE/NW/SW, row 20 shoulder). FIX: cull of <=1-neighbour pixels, and
+   three sub-bugs it surfaced -- row preservation (a cull may never empty a row;
+   it ate the profile torso apex), a minimum-width clamp (the shoulder scale
+   squeezed a male 2px row to 1px, which IS the stray shape), and scoping the
+   cull to SOLID parts only (it was eating the neck, which is thin art). Now
+   ZERO strays on all 8 facings -- cleaner than the male baseline.
+3. NIPPLES = the render path read BAKED.skeleton directly, so every skeleton-
+   anchored detail measured MALE landmarks on the female body. FIX: a rigSkel(d)
+   accessor wired into all three hardcoded sites -- nipples, the shoulder blend,
+   and the GARMENT CONTACT LAW (that one was silently wrong for every garment on
+   her). Nipple placement is now MEASURED off the real chest row, not a fixed
+   male +-3 offset.
+THE RESEARCH HE ASKED FOR CHANGED THE DESIGN. Two findings:
+ (a) NOBODY derives a female by transforming a male -- studios author a separate
+     body on a shared skeleton, or cross-fade hand-sculpted morphs (verified in
+     MakeHuman's own source). Pure squash/stretch is explicitly rejected because
+     affine scale PRESERVES ratios and dimorphism IS ratios. Hard evidence for
+     the ceiling flagged in v2; still [PENDING Paolo] whether to lift the
+     addendum's derive-by-transform clause.
+ (b) The signal is the SHOULDER-TO-HIP RATIO (male 1.43-1.48 -> female
+     1.27-1.33), NOT hip mass. Shoulder 0.86x, ribcage 0.86x, hips only
+     1.00-1.05x. Verbatim: "prefer narrowing the shoulders over widening the
+     hips; widening hips is what produces the thick failure mode" -- exactly the
+     BBL. v4 retuned to the sourced numbers: ribcage 1.00 -> 0.88 (v3 sat at FULL
+     male width, the real miss), shoulders 0.86, waist 0.72, hip 1.02, thigh
+     splay halved, bust trimmed (a late detail, never the signal). NEW: the neck
+     is reshaped 0.86x.
+NEXT / HONEST LIMITS: HEIGHT is the strongest unused cue -- sourced at 0.92x body
+with a 0.96x head (she should be 3-4px shorter, head nearly unchanged). NOT done
+because it moves foot placement and the ground/occupancy contract; do it
+deliberately, not blind. The neck's 0.86 rounds to the same integer at 3-4px so
+it does not show yet. Bust SHADING conventions at small scale: research found no
+rigorous source, so no convention was invented.
+Gate: woman_rig_gate.js 19/19 (4 new checks lock all three bug classes).
+Stamp: BUILD 7/25t.
 
 ## WOMAN RIG v3 -- CURVE KEPT, MASS TONED (7/25, Paolo: "definitely looking
 ## like a woman, but like a super thick fucking woman... this bitch has a BBL")
@@ -529,6 +556,27 @@ a hub" on the real valley) — Paolo's call if he wants those back.
   chips into one wrapping flex row and drops the hint bottom-left clear of the
   pad. Chrome only. Verified on the real surface (headless: chip rects never
   overlap). Full suite green.
+- ZOOM-BUILD SHIPPED (stamp 7/25u, gate ZOOM BUILD 24 checks): the city builder
+  is now a ZOOM LEVEL of the ONE iso 45 view, per Paolo's real vision ("as you
+  zoom out on your character it organically becomes the city builder"). At the
+  zoomed-out CITY zoom, tap any plot -> DEMOLISH TO DESERT / BUILD / BUILD BIG
+  2x2. tools/bohemia_city_zoombuild_patch.py (idempotent, marker ZOOM-BUILD)
+  patches CITY_B64: inlines engine/bohemia_cityedit.js VERBATIM (canon verbs
+  reused, skeleton sacred), wraps om.at - THE ONE SEAM every consumer reads
+  (city overview AND tileMeta -> the fine-grain walked streets) so an edit is
+  true at EVERY zoom, clears meta/chunk caches so the walked streets regenerate,
+  re-installs the seam on every om rebuild, exact iso-inverse tap picking
+  (a drag/pinch is never a tap), device-local persistence, reroll resets.
+  VERIFIED ON THE REAL SURFACE with real pointer taps: tap picked the intended
+  plot exactly, strip->desert, desert->commercial, and a demolished pocket of
+  resort/suburb VISIBLY cleared to bare desert in the rendered pixels.
+  WATCH OUT (bit me twice): a parallel session's merge re-introduced the old
+  fr.src='BOHEMIA_CITY_CURRENT.html' flat-builder wiring into the alpha's CITY
+  tab. city_tab_gate now catches it (it REQUIRES the srcdoc CITY_B64 iso boot and
+  FORBIDS the flat page being wired) - if it goes red, restore the iso boot.
+  NEXT (mine): the THIRD zoom band - keep zooming out past the builder to see the
+  rest of the world. That touches the MAP surface (another lane): coordinate,
+  do not jam. Also open: dressing the build panel, and landmark zoom.
 - RULING LOCKED - CITYBUILDER IS TOP-DOWN ONLY (Paolo 7/25, laws/BOHEMIA_
   ADDENDUM_CITYBUILDER_TOP_DOWN_ONLY_7_25_26.md, canon index regenerated): build/
   demolish/BUILD BIG happen looking straight DOWN at the plots; the isometric
