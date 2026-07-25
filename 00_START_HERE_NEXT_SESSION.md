@@ -3558,3 +3558,17 @@ Graduating cul-de-sacs surfaced two rulings that rebuilt the home + block:
 2. DRIVEWAY = A CAR APRON, not a runway. 3 tiles long x 4 wide (2 cars). The GARAGE is the FRONT CORNER of the house; the house is the bulk. (Was: long driveway+garage+body strip, driveway bigger than the house — Paolo: 'what is wrong with you.') Fixed in engine/bohemia_suburb.js home().
 engine/bohemia_suburb.js is the candidate generator (BohemiaSuburb.generate(seed,style,cw,ch), styles culs/double/court, real 0.75 m/tile, cluster-aware, ~18-23 homes/96 m block). Old tools/bohemia_suburb_gen.js RETIRED (loop/garden gone). Judge tool remade at 1x1 (Paolo: 'start with one grid'), SLICE current='suburb'. Gate #22 gates/suburb_modular_gate.js updated: connected + homed + garaged at 1x1/1x2/2x1/2x2, footprints house-sized (6-30 tiles), deterministic.
 PRIOR VERDICT still stands (cul-de-sacs approved); these are the corrected designs for a fresh thumb. On pick: graduate into plotgen, homes exist, LIFE. [PENDING Paolo: re-verdict the remade designs].
+
+## [COORDINATOR CHECK-IN 7/25/26 ~03:2x — read-only, appended, nothing above touched]
+Master-coordinator session ran a full cross-lane check-in. Live build: BUILD
+7/24aa (15 district heroes on the map + combat time-of-day shuffle). Active
+lanes reconstructed from git: COMBAT (in sync), LIFE/CITY district-heroes (its
+tip IS main tip), repo/infra (added this coordinator role), CHARACTER/SOUND
+hero-beat (quiet since 7/24 16:34, merged), and the LORE/QUEST lane.
+BIG FLAG: the LORE/QUEST lane (branch claude/bohemia-quest-log-access) has NO
+common git ancestor with main — a fully separate history (169 commits it owns,
+215 on main it's never seen), including its OWN engine/bohemia_loop.js and its
+OWN slices/BOHEMIA_ALPHA_0_9.html. It has never merged to main and cannot be
+fast/clean-merged as-is. Real overlap: both that lane and main's world-model
+work edited engine/bohemia_loop.js on divergent lines. Reported to Paolo; NOT
+touched. No code changed by this check-in.
