@@ -13,7 +13,20 @@
 var fs = require('fs');
 var SRC = 'slices/BOHEMIA_SOCIAL_PHONE_DEMO_7_20_26.html';
 var OUT = 'slices/BOHEMIA_CURRENT_SLICE.html';
-var MODS = ['bohemia_engine','bohemia_scheduler','bohemia_bq','bohemia_quest_runtime','bohemia_loop'];
+// world-model modules (district_kit..crypt, then world.js last — it references
+// every generator as a global) match tools/bohemia_map_tab.py's MODULES list:
+// the same real world model, one canonical embed order, everywhere it's inlined.
+var MODS = ['bohemia_engine','bohemia_scheduler','bohemia_bq','bohemia_quest_runtime',
+  'bohemia_district_kit','bohemia_suburb','bohemia_commercial','bohemia_industrial',
+  'bohemia_medical','bohemia_solar','bohemia_park','bohemia_wash','bohemia_cemetery',
+  'bohemia_drivein','bohemia_golf','bohemia_stadium','bohemia_truckstop','bohemia_school',
+  'bohemia_firestation','bohemia_swapmeet','bohemia_storage','bohemia_watertreat',
+  'bohemia_boneyard','bohemia_policestation','bohemia_library','bohemia_landfill',
+  'bohemia_railyard','bohemia_substation','bohemia_chapel','bohemia_courthouse',
+  'bohemia_jail','bohemia_farm','bohemia_downtown','bohemia_trailer','bohemia_apartment',
+  'bohemia_warehouse','bohemia_waterpark','bohemia_mall','bohemia_cityhall','bohemia_battery',
+  'bohemia_terminal','bohemia_overmap','bohemia_overmap_bridge','bohemia_blockgen',
+  'bohemia_floorplan','bohemia_garage','bohemia_crypt','bohemia_world','bohemia_loop'];
 
 var html = fs.readFileSync(SRC, 'utf8');
 MODS.forEach(function(m){

@@ -9,6 +9,50 @@
 <script src="../engine/bohemia_scheduler.js"></script>
 <script src="../engine/bohemia_bq.js"></script>
 <script src="../engine/bohemia_quest_runtime.js"></script>
+<script src="../engine/bohemia_district_kit.js"></script>
+<script src="../engine/bohemia_suburb.js"></script>
+<script src="../engine/bohemia_commercial.js"></script>
+<script src="../engine/bohemia_industrial.js"></script>
+<script src="../engine/bohemia_medical.js"></script>
+<script src="../engine/bohemia_solar.js"></script>
+<script src="../engine/bohemia_park.js"></script>
+<script src="../engine/bohemia_wash.js"></script>
+<script src="../engine/bohemia_cemetery.js"></script>
+<script src="../engine/bohemia_drivein.js"></script>
+<script src="../engine/bohemia_golf.js"></script>
+<script src="../engine/bohemia_stadium.js"></script>
+<script src="../engine/bohemia_truckstop.js"></script>
+<script src="../engine/bohemia_school.js"></script>
+<script src="../engine/bohemia_firestation.js"></script>
+<script src="../engine/bohemia_swapmeet.js"></script>
+<script src="../engine/bohemia_storage.js"></script>
+<script src="../engine/bohemia_watertreat.js"></script>
+<script src="../engine/bohemia_boneyard.js"></script>
+<script src="../engine/bohemia_policestation.js"></script>
+<script src="../engine/bohemia_library.js"></script>
+<script src="../engine/bohemia_landfill.js"></script>
+<script src="../engine/bohemia_railyard.js"></script>
+<script src="../engine/bohemia_substation.js"></script>
+<script src="../engine/bohemia_chapel.js"></script>
+<script src="../engine/bohemia_courthouse.js"></script>
+<script src="../engine/bohemia_jail.js"></script>
+<script src="../engine/bohemia_farm.js"></script>
+<script src="../engine/bohemia_downtown.js"></script>
+<script src="../engine/bohemia_trailer.js"></script>
+<script src="../engine/bohemia_apartment.js"></script>
+<script src="../engine/bohemia_warehouse.js"></script>
+<script src="../engine/bohemia_waterpark.js"></script>
+<script src="../engine/bohemia_mall.js"></script>
+<script src="../engine/bohemia_cityhall.js"></script>
+<script src="../engine/bohemia_battery.js"></script>
+<script src="../engine/bohemia_terminal.js"></script>
+<script src="../engine/bohemia_overmap.js"></script>
+<script src="../engine/bohemia_overmap_bridge.js"></script>
+<script src="../engine/bohemia_blockgen.js"></script>
+<script src="../engine/bohemia_floorplan.js"></script>
+<script src="../engine/bohemia_garage.js"></script>
+<script src="../engine/bohemia_crypt.js"></script>
+<script src="../engine/bohemia_world.js"></script>
 <script src="../engine/bohemia_loop.js"></script>
 <style>
   /* ============================================================================
@@ -853,7 +897,7 @@ function drawMap(cv){
 function renderMap(){
   el('map').innerHTML =
     '<div class="map-hd"><div class="t">Map<small>'+(online?'Network · live position':'NO SIGNAL · last known')+'</small></div>'+
-      '<div class="co">VALLEY 256×256<br>X'+player.tile.x+' Y'+player.tile.y+'</div></div>'+
+      '<div class="co">VALLEY '+(ctx.worldMap.size||256)+'×'+(ctx.worldMap.size||256)+'<br>X'+player.tile.x+' Y'+player.tile.y+'</div></div>'+
     '<div class="map-wrap"><canvas id="mapcv"></canvas><div class="map-scan"></div>'+(online?'<div class="map-sweep"></div>':'')+
       '<div class="map-brk tl"></div><div class="map-brk tr"></div><div class="map-brk bl"></div><div class="map-brk br"></div></div>'+
     '<div class="map-legend"><span><i style="background:#d8a742"></i>Strip</span><span><i style="background:#7a3a2a"></i>apocalypse</span>'+

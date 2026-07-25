@@ -201,6 +201,7 @@
     const seedNum = E.WorldGen.hashSeed(seedText);
     const w = World.world(seedNum);
     const districts = [];
+    const landmarks = scanRealLandmarks(w);
     for (let y = 0; y < w.n; y++) {
       for (let x = 0; x < w.n; x++) {
         const c = w.at(x, y);
@@ -208,7 +209,63 @@
         districts.push({ id: x + ',' + y, pos: [x, y], kind: c.district, zone: World.districtZone(c.district) });
       }
     }
-    return { seed: seedText, size: w.n, real: w, districts: districts };
+    const solarD = districts.find(function (d) { return d.kind === 'solar'; });
+    return { seed: seedText, size: w.n, real: w, districts: districts,
+             mountainBorders: landmarks.mountainBorders, strip: landmarks.strip, dam: landmarks.dam,
+             solar: solarD ? { at: solarD.pos } : null };
+  }
+
+  /* Real landmarks the MAP UI wants (mountain valley walls, the Strip corridor,
+     the dam), plumbed straight from cells the overmap ALREADY generated — none
+     of MOUNTAIN/STRIP/DAM carry a DISTGEN entry (they are terrain/road-network
+     cells, not buildable auto-districts), so districtsOfType can't see them and
+     this reads w.at() directly instead. MAP LAW: plumbing only, nothing here
+     invents a layout — mountainBorders is just which grid edges the generator
+     already lined with mountain cells, strip/dam are just where the generator
+     already put those cells. A seed with no strip cells still returns a valid
+     (degenerate, center-point) strip so a consumer's .from/.to never crashes. */
+  function scanRealLandmarks(w) {
+    const N = w.n;
+    const BAND = Math.max(2, Math.floor(N * 0.06));
+    const edge = { N: false, S: false, E: false, W: false };
+    const stripCells = [];
+    let damAt = null;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const c = w.at(x, y);
+        if (!c) continue;
+        if (c.district === 'mountain') {
+          if (x < BAND) edge.W = true;
+          if (x >= N - BAND) edge.E = true;
+          if (y < BAND) edge.N = true;
+          if (y >= N - BAND) edge.S = true;
+        } else if (c.district === 'strip') {
+          stripCells.push([x, y]);
+        } else if (c.district === 'dam' && !damAt) {
+          damAt = [x, y];
+        }
+      }
+    }
+    const mountainBorders = ['N', 'S', 'E', 'W'].filter(function (k) { return edge[k]; });
+    let strip;
+    if (stripCells.length) {
+      // endpoints = the two strip cells farthest apart (a real corridor runs roughly straight)
+      let a = stripCells[0], b = stripCells[0], best = -1;
+      stripCells.forEach(function (p) {
+        const d = (p[0] - a[0]) * (p[0] - a[0]) + (p[1] - a[1]) * (p[1] - a[1]);
+        if (d > best) { best = d; b = p; }
+      });
+      best = -1;
+      stripCells.forEach(function (p) {
+        const d = (p[0] - b[0]) * (p[0] - b[0]) + (p[1] - b[1]) * (p[1] - b[1]);
+        if (d > best) { best = d; a = p; }
+      });
+      strip = { from: a, to: b };
+    } else {
+      const mid = [Math.floor(N / 2), Math.floor(N / 2)];
+      strip = { from: mid, to: mid };
+    }
+    return { mountainBorders: mountainBorders, strip: strip, dam: damAt ? { at: damAt } : null };
   }
 
   // Real 4-way grid adjacency between district cells — the injected

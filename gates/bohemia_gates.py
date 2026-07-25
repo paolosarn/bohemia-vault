@@ -180,6 +180,8 @@ GATES = [
      'the nine islands boot into one driven engine: factions canon-wired, economy+spawner poured', False),
     ('CANON QUESTS',   ['node', 'gates/bohemia_canon_quests_gate.js'],
      'every canon .bq quest parses/round-trips/validates clean and plays to COMPLETE through the live loop', False),
+    ('CURRENT SLICE',  ['node', 'gates/current_slice_gate.js'],
+     'the live phone (SLICE tab) never drifts from the real loop/world model — regen is a no-op', False),
     ('CITY TAB',       ['node', 'gates/city_tab_gate.js'],
      'the CITY tab: embedded modules byte-locked to canon, skeleton-as-itself', False),
     ('CITY EDIT',      ['node', 'gates/cityedit_gate.js'],

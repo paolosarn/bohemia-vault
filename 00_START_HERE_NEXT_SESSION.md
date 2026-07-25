@@ -8,6 +8,69 @@ READ ORDER: CLAUDE.md -> this file -> BOHEMIA_ARCHITECTURE_MAP.md ->
 BOHEMIA_CANON_INDEX.md -> laws/BOHEMIA_STATE_OF_PLAY_7_17_26.md (the full
 account of repo day one lives THERE; this file stays the pointer, not a pile).
 
+## THE LIVE PHONE WAS RUNNING A FAKE WORLD — NOW RUNS THE REAL ONE (7/25,
+## world-model session, "World model things. Do what you have to do next and
+## know what comes after")
+Chasing the quest-rescue's own NEXT-SESSION note (below) turned up something
+bigger: slices/BOHEMIA_CURRENT_SLICE.html — the file the alpha's SLICE tab
+actually loads — carried its own INLINED copy of bohemia_loop.js that was the
+OLD pre-real-world-model, pre-territory-AI body (from before the quest lane
+forked). It was invisible to the ENGINE SYNC gate because bohemia_loop.js is a
+UMD module, not the `const BOH_X=(function(){...})();` IIFE pattern the gate's
+detection regex scans for — a real "law without a gate" hole. The live phone's
+MAP app was drawing a totally fake abstract valley (E.WorldGen.generateWorld,
+invented mountainBorders/strip/hubs/dam/solar fields that don't exist on the
+real world model) instead of the real generated Vegas valley this session
+spent the whole day building.
+FIXED, not just diagnosed:
+- Extended buildRealWorldMap (engine/bohemia_loop.js) with scanRealLandmarks:
+  mountainBorders/strip/dam plumbed by scanning the real overmap directly for
+  mountain/strip/dam cells (none carry a DISTGEN entry so districtsOfType
+  can't see them), solar taken from the real districts list. MAP LAW-clean —
+  every value is read off cells the generator ALREADY placed, nothing
+  invented; a seed with zero strip cells gets a degenerate center-point strip
+  so a consumer's .from/.to never crashes.
+- Root-caused why the phone slice never had the real world model at all: the
+  real one lives in engine/bohemia_world.js, which the phone's build tool
+  (tools/build_current_slice.js) had never been told to inline — it only knew
+  about 5 modules (engine/scheduler/bq/quest_runtime/loop), not the ~41 the
+  real world model needs (every district generator + overmap + world.js,
+  same list tools/bohemia_map_tab.py already uses for the MAP tab). Added the
+  matching <script src> tags to the dev source (slices/BOHEMIA_SOCIAL_PHONE_
+  DEMO_7_20_26.html) and the same module list to build_current_slice.js's
+  MODS array, then regenerated slices/BOHEMIA_CURRENT_SLICE.html through the
+  real tool (not a hand-edit — reverted an initial manual splice once the
+  proper generator was found).
+- VERIFIED ON THE REAL SURFACE (Playwright, headless Chromium, the actual
+  file): zero console/page errors on load, ctx boots, setView('map') renders,
+  ctx.worldMap carries real data (96x96 real valley, 3709 real districts,
+  mountainBorders all 4 real edges, real Strip/dam/solar coordinates) instead
+  of the fake stub's invented numbers.
+- Also fixed a small honest bug while in there: renderMap()'s HUD text had
+  "VALLEY 256×256" hardcoded; the real valley is 96x96. Now reads ctx.
+  worldMap.size live.
+- CLOSED THE GATE HOLE for real: bohemia_loop.js's UMD shape means it can't
+  join the generic BOH_ sync-gate convention without a much bigger, riskier
+  retrofit, so built a purpose-built one instead — gates/current_slice_gate.js
+  (registered as CURRENT SLICE in bohemia_gates.py). It checks embedded loop.js/
+  world.js are byte-identical to canon, that buildRealWorldMap/scanRealLandmarks/
+  the 7/24 pacing ruling are actually present (not the old abstract stub), and
+  — the strongest check — that literally re-running tools/build_current_
+  slice.js changes zero bytes of the committed file. That last check also
+  catches drift in the dev source itself, not just the inlined bodies.
+Full gate suite green (including the new CURRENT SLICE gate). Stamp: BUILD
+7/25b.
+NEXT SESSION: the MAP app's `d.texture` color-coding (recovering/modern/
+apocalypse) still doesn't map to anything on real districts (they carry
+.kind/.zone, not .texture) — every district now renders uniform apocalypse-red
+on the map instead of 3 colors. Non-crashing, just flatter than before;
+leaving it alone was a deliberate MAP-LAW-safe choice (inventing a kind/zone
+-> texture mapping would be designing flavor Paolo hasn't ruled on). Also:
+wm.hubs/wm.routes (decorative signal-glow points/lines) were left empty
+(already `||[]`-guarded, non-crashing) rather than invented — if Paolo wants
+those back, they need a real definition of what a "hub" is on the real valley
+first.
+
 ## THE QUEST SYSTEM IS RESCUED ONTO MAIN — 9 PLAYABLE QUESTS LIVE (7/25,
 ## world-model session, Paolo: "You're rescuing the quest system onto main...
 ## Bring it across without breaking anything")
