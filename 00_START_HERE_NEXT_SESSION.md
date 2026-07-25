@@ -40,6 +40,40 @@ beyond a residential/everything-else split later, the legend text needs a
 matching update. wm.hubs/wm.routes are still empty (undefined "what counts as
 a hub" on the real valley) — Paolo's call if he wants those back.
 
+## WALK-THIS-GAME REDIRECT, ALL THREE STEPS NOW SHIPPED (7/25, LIFE+CITY
+## session, branch claude/bohemia-life-session-9fbnyj). Paolo: "I'm about to
+## actually WALK this game, so the street-level experience is the product now."
+## Order was (1) dress the SLICE walk to FINISHED, (2) neighbors homed+scheduled
+## on the block, (3) 4-lot big buildings + landmark zoom.
+- STEP 1 SHIPPED: slices/BOHEMIA_SUBURB_WALK_7_18_26.html (the SLICE tab's
+  `subwalk` current slice) dressed to finished - canon roof/yard/wall tiles,
+  person-scale zoom (~11 cells), real enterable yellow doors (door art canon,
+  interior=exterior), dead cars, yard props/bins, asphalt+lamps. doorart_gate green.
+- STEP 2 SHIPPED (stamp 7/25d): engine/bohemia_agents.js wired into the walk -
+  agentsForBlock homes neighbors to houses, makeSim runs the day, warm-stepped
+  to ~07:30, ONE step per player move (I-move-you-move), SIM.playerAt feeds
+  occupancy. Neighbors render as upright people (shadow+torso+head), distinct
+  from dead bushes. Verified headless: 14 homed, 7 out at 08:30, occupancy held.
+  NO loop.js touched (reconcile session owns it) - reused the agents engine whole.
+- STEP 3a SHIPPED (stamp 7/25e): 4-LOT BIG BUILDINGS on the CITY delta (Paolo's
+  7/18 plan "a big building can span 4 lots"). engine/bohemia_cityedit.js grew
+  buildBig(x,y,w,h,type,DISTRICT,curOf) - up to 2x2=4 lots, every lot must be
+  empty desert (player clears 4 first, then BUILD BIG), skeleton stays sacred,
+  no overlap. Delta now carries edits.spans (keyed by top-left anchor); spanAt/
+  spans() helpers; demolish is span-aware (tap ANY lot -> the WHOLE mass comes
+  down, never a hole). Old pre-spans saves still parse. tools/bohemia_city_tab.py
+  renders a span as ONE mass (shadow+structure+lit roof+outline) not 4 tiles,
+  selection highlights the whole footprint, BUILD BIG 2×2 button + "DEMOLISH THE
+  WHOLE BUILDING". Gate: cityedit_gate.js +9 checks (22 total). Regenerated the
+  embedded tab (city_tab_gate byte-lock) - both green, full suite green. Verified
+  on the real surface: cleared a 2x2, planted a casino, one mass rendered.
+  NEXT (step 3b, mine, NOT yet done): LANDMARK ZOOM - tap a built plot / big
+  building on the CITY map and drop into its walkable street bake (bridge the
+  CITY tab to the walk surface). Then LIFE census layered on the map. STILL OUT
+  of engine/bohemia_loop.js (reconcile/world-model session owns it); surface is
+  slice/city/life tabs + district engines; sync = re-run the city patch + gate
+  on any embedded-engine edit.
+
 ## THE LIVE PHONE WAS RUNNING A FAKE WORLD — NOW RUNS THE REAL ONE (7/25,
 ## world-model session, "World model things. Do what you have to do next and
 ## know what comes after")
