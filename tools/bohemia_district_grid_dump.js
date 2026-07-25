@@ -20,14 +20,18 @@ const MODULES = ['apartment', 'battery', 'boneyard', 'cemetery', 'chapel', 'city
   'industrial', 'jail', 'landfill', 'library', 'mall', 'medical', 'park', 'policestation',
   'railyard', 'school', 'solar', 'stadium', 'storage', 'swapmeet', 'terminal', 'trailer',
   'truckstop', 'warehouse', 'wash', 'waterpark', 'watertreat'];
-for (const m of MODULES) { try { require(path.join(REPO, 'engine/bohemia_' + m + '.js')); } catch (e) {} }
+// require = self-register into K for most modules; a few (e.g. commercial) only
+// register when a GLOBAL K exists (browser), so also keep each module's exported
+// API as a fallback source of generate/palette/legend.
+const EXPORTS = {};
+for (const m of MODULES) { try { EXPORTS[m] = require(path.join(REPO, 'engine/bohemia_' + m + '.js')); } catch (e) {} }
 
 const OUT = process.argv[2] || '/tmp/claude-0/-home-user-bohemia/96a4de31-15c3-52d6-95f6-8087b9cb9964/scratchpad/district_grids.json';
 const SEED = 0x5eed;                       // fixed seed (deterministic; no Date/random)
 
 const out = {};
 for (const d of MODULES) {
-  const reg = K.get(d);
+  const reg = K.get(d) || EXPORTS[d];
   if (!reg || !reg.generate) continue;
   let res;
   try { res = reg.generate(SEED, { streets: ['S'] }); } catch (e) { continue; }

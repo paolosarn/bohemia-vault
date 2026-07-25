@@ -147,6 +147,7 @@ TRAILER = (3.9, 1.0, 1.05)
 def _vehicle(s, x, y, size, color, along='x'):
     """A consistent dead vehicle: a body box + a slightly-inset lighter roof so it
     reads as a car/bus, never a plain block. Same helper for every hero."""
+    assert size in (CAR, BUS, TRAILER), 'vehicle must use a CANON size (CAR/BUS/TRAILER), got %r' % (size,)
     L, W, H = size
     dx, dy = (L, W) if along == 'x' else (W, L)
     s.box((x, y, 0), (dx, dy, H * 0.6), {'top': _dark(color, 1.06), 'px': _dark(color, 1.0),
@@ -381,9 +382,143 @@ def build_warehouse(P):
     return s, 6.6
 
 
+# ---------------------------------------------------------------- COMMERCIAL
+def build_commercial(P):
+    STORE, GLASS, GASC, DOOR, SERV, PUMP = P[2], P[12], P[10], P[7], P[9], P[11]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), lot=(-3, 6.5, 15, 15), drive=(4, 6.5, 8, 15), groundc=(104, 102, 96), lotc=(52, 52, 60))
+    # an L of STORES on the back property lines, glass storefronts facing the lot
+    s.box((-2, -1, 0), (13, 3.6, 4.8), {'top': _dark(STORE, 0.9), 'px': _win(STORE, 11, 2, 4, 0.14, GLASS),
+          'py': _dark(STORE, 0.95), 'nx': _dark(STORE), 'ny': _dark(STORE)})
+    s.box((-2, -1, 0), (3.4, 6.0, 4.8), {'top': _dark(STORE, 0.9), 'px': _dark(STORE, 0.96),
+          'py': _win(STORE, 4, 2, 9, 0.14, GLASS), 'nx': _dark(STORE), 'ny': _dark(STORE)})
+    s.box((-2, 2.6, 4.8), (13, 0.3, 0.7), {'c': DOOR})                          # sign band
+    _door(s, 11, 3.0, 4.6, 2.4, doorc=_dark(GLASS, 0.7)['c'], framec=tuple(min(255, int(c * 1.2)) for c in STORE))
+    # a GAS STATION in the front corner: a flat canopy on posts + pumps
+    for (px, py) in [(9.5, 9.0), (13.5, 9.0), (9.5, 12.5), (13.5, 12.5)]:
+        s.box((px - 0.16, py - 0.16, 0), (0.32, 0.32, 3.0), {'c': _dark(GASC, 0.8)['c']})
+    s.box((9.2, 8.6, 3.0), (4.6, 4.4, 0.4), {'top': {'c': GASC}, 'px': _dark(GASC, 0.8), 'py': _dark(GASC, 0.8),
+          'nx': _dark(GASC, 0.8), 'ny': _dark(GASC, 0.8)})
+    for (mx, my) in [(11.0, 10.0), (11.0, 11.5)]:
+        s.box((mx, my, 0), (0.6, 0.9, 1.3), {'c': PUMP})                        # fuel pumps
+    for cx in (0.5, 3.0, 5.5):
+        _vehicle(s, cx, 8.5, CAR, P[6], along='x')                             # cars in the lot
+    return s, 6.6
+
+
+# ---------------------------------------------------------------- SCHOOL
+def build_school(P):
+    BLD, GYM, COURT, FIELD, BUSC, DRIVE = P[2], P[7], P[8], P[6], P[12], P[1]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), patches=[(7.5, -2.5, 14.5, 4.0, COURT)], lot=(-3, 10, 9, 15),
+            drive=(2, 10, 6, 15), groundc=(102, 100, 94), lotc=(52, 52, 60))
+    # the E-shaped school building (a spine + wings) + a taller gym block
+    s.box((-2, -1, 0), (9, 2.8, 4.6), {'top': _dark(BLD, 0.9), 'px': _win(BLD, 7, 2, 4),
+          'py': _win(BLD, 6, 2, 8), 'nx': _dark(BLD), 'ny': _dark(BLD)})        # spine
+    for wy in (-1.0, 2.6, 6.2):                                                 # three wings
+        s.box((-2, wy, 0), (2.6, 3.0, 4.2), {'top': _dark(BLD, 0.9), 'px': _win(BLD, 2, 2, int(wy) + 5),
+              'py': _dark(BLD, 0.95), 'nx': _dark(BLD), 'ny': _dark(BLD)})
+    s.box((5.5, 5.0, 0), (4.5, 4.5, 6.2), {'top': _dark(GYM, 0.9), 'px': _dark(GYM, 1.0),
+          'py': _dark(GYM, 0.85), 'nx': _dark(GYM), 'ny': _dark(GYM)})          # gym
+    _door(s, 7.0, 0.5, 2.3, 2.4, doorc=_dark(BLD, 0.4)['c'], framec=tuple(min(255, int(c * 1.2)) for c in BLD))
+    _vehicle(s, 8.5, -2.0, BUS, BUSC, along='x')                               # a school bus
+    return s, 6.6
+
+
+# ---------------------------------------------------------------- COURTHOUSE
+def build_courthouse(P):
+    BLD, STEPS, COL, DOME, PLAZA, DRIVE = P[2], P[6], P[8], P[10], P[7], P[1]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), patches=[(-3, -3, 15, 9.5, PLAZA)], lot=(9.5, 10.5, 15, 15),
+            drive=(11, 10.5, 14, 15), groundc=(114, 112, 106), lotc=(58, 58, 66))
+    # a stately civic block on a raised podium
+    s.box((-1, -1, 0), (11, 8, 1.8), {'c': _dark(STEPS, 1.0)['c']})             # podium
+    s.box((0, 0, 1.8), (8.5, 6.5, 8.0), {'top': _dark(BLD, 0.9), 'px': _win(BLD, 6, 4, 4),
+          'py': _win(BLD, 4, 4, 8), 'nx': _dark(BLD), 'ny': _dark(BLD)})
+    # a PORTICO of columns across the front (+x) + a lintel
+    for cy in (0.4, 1.6, 2.8, 4.0, 5.2, 6.4):
+        s.box((8.5, cy, 1.8), (0.55, 0.55, 6.4), {'c': COL})
+    s.box((8.5, 0.2, 8.2), (0.8, 6.6, 0.7), {'c': tuple(min(255, int(c * 1.05)) for c in COL)})
+    # grand STEPS down to grade
+    for i, sz in enumerate((1.6, 1.1, 0.6)):
+        s.box((9.2 + i * 0.55, 1.5, 0), (0.55, 4.0, sz), {'c': STEPS})
+    # a DOME / cupola on the roof center
+    s.prism(4.2, 3.2, 9.8, 1.7, 1.3, 14, {'c': DOME}, {'c': tuple(min(255, int(c * 1.1)) for c in DOME)})
+    return s, 6.4
+
+
+# ---------------------------------------------------------------- LIBRARY
+def build_library(P):
+    BLD, STEPS, COL, STACKS, PLAZA, DRIVE = P[2], P[6], P[8], P[11], P[7], P[1]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), patches=[(-3, -3, 15, 9.5, PLAZA)], lot=(9.5, 10.5, 15, 15),
+            drive=(11, 10.5, 14, 15), groundc=(114, 112, 106), lotc=(58, 58, 66))
+    s.box((-1, -1, 0), (11, 8, 1.4), {'c': _dark(STEPS, 1.0)['c']})             # low podium
+    # a long reading-room block + a taller stacks tower behind
+    s.box((0, 0, 1.4), (9, 6.5, 6.4), {'top': _dark(BLD, 0.9), 'px': _win(BLD, 7, 3, 4),
+          'py': _win(BLD, 5, 3, 8), 'nx': _dark(BLD), 'ny': _dark(BLD)})
+    s.box((1.5, 0.5, 1.4), (4.5, 5.5, 9.5), {'top': _dark(STACKS, 0.9), 'px': _win(STACKS, 3, 6, 6, 0.1),
+          'py': _win(STACKS, 3, 6, 11, 0.1), 'nx': _dark(STACKS), 'ny': _dark(STACKS)})   # stacks tower
+    # a COLONNADE across the front + steps
+    for cy in (0.5, 2.0, 3.5, 5.0, 6.4):
+        s.box((9.0, cy, 1.4), (0.5, 0.5, 5.2), {'c': COL})
+    s.box((9.0, 0.3, 6.6), (0.7, 6.4, 0.6), {'c': tuple(min(255, int(c * 1.05)) for c in COL)})
+    for i, sz in enumerate((1.2, 0.7)):
+        s.box((9.6 + i * 0.5, 1.6, 0), (0.5, 3.8, sz), {'c': STEPS})
+    _door(s, 9.05, 3.0, 4.4, 2.4, doorc=_dark(BLD, 0.4)['c'], framec=tuple(min(255, int(c * 1.2)) for c in BLD))
+    return s, 6.4
+
+
+# ---------------------------------------------------------------- FARM
+def build_farm(P):
+    HOUSE, SILO, TRACTOR, FENCE, BARN, FIELD = P[2], P[6], P[10], P[11], P[14], P[13]
+    s = Scene()
+    # a farm is DIRT + dead crop rows, not grass or pavement (agricultural)
+    DIRT = (92, 82, 64)
+    _ground(s, (-3, -3, 15, 15), patches=[(4.0, 4.0, 14.5, 14.5, _dark(FIELD, 0.9)['c'])],
+            drive=(-3, -1, 4, 1.5), groundc=DIRT, lotc=(70, 62, 48))
+    # dead crop rows in the field
+    for fy in range(0, 10, 2):
+        s.box((4.5, 5.0 + fy, 0.02), (9.5, 0.5, 0.12), {'c': _dark(FIELD, 1.1)['c']})
+    # the red BARN (gable approximated by a darker peaked cap) + a tall SILO beside it
+    s.box((-2, -1, 0), (5.5, 4.5, 4.4), {'top': _dark(BARN, 0.7), 'px': _dark(BARN, 1.0),
+          'py': _dark(BARN, 0.82), 'nx': _dark(BARN), 'ny': _dark(BARN)})
+    s.box((-1.4, -0.4, 4.4), (4.3, 3.3, 1.4), {'c': _dark(BARN, 0.78)['c']})    # peaked roof cap
+    s.prism(4.3, 0.6, 0, 1.5, 7.2, 14, {'c': SILO}, {'c': tuple(min(255, int(c * 1.05)) for c in SILO)})
+    s.prism(4.3, 0.6, 7.2, 1.5, 0.9, 14, {'c': _dark(SILO, 0.8)['c']})          # silo dome cap
+    # the farmhouse + a tractor + a fence line
+    s.box((-2, 5.5, 0), (3.4, 3.0, 3.6), {'top': _dark(HOUSE, 0.9), 'px': _win(HOUSE, 3, 2, 4),
+          'py': _win(HOUSE, 2, 2, 9), 'nx': _dark(HOUSE), 'ny': _dark(HOUSE)})
+    _vehicle(s, 7.5, 1.0, CAR, TRACTOR, along='x')                             # a dead tractor
+    for fx in range(0, 8):
+        s.box((-2.5 + fx * 2.0, 9.5, 0), (0.12, 0.12, 1.1), {'c': FENCE})
+    return s, 6.6
+
+
+# ---------------------------------------------------------------- FIRE STATION
+def build_firestation(P):
+    QUART, BAYDOOR, TOWER, ENGINE, STAFF, DRIVE = P[2], P[6], P[7], P[8], P[10], P[1]
+    s = Scene()
+    _ground(s, (-3, -3, 15, 15), drive=(-3, 6.5, 15, 12), groundc=(100, 98, 92), lotc=(56, 56, 62))
+    # the station: quarters + the apparatus-bay block with RED roll-up doors on the front
+    s.box((-2, -1, 0), (11, 5.5, 5.6), {'top': _dark(QUART, 0.9), 'px': _dark(QUART, 1.0),
+          'py': _win(QUART, 8, 3, 8), 'nx': _dark(QUART), 'ny': _dark(QUART)})
+    for by in (0.2, 2.2, 4.2):                                                  # red apparatus bay doors
+        s.box((9.0, by, 0), (0.18, 1.6, 3.2), {'c': BAYDOOR})
+    # the HOSE / drying tower (the tall landmark)
+    s.box((-1.5, -1.2, 0), (2.0, 2.0, 10.5), {'top': _dark(TOWER, 0.9), 'px': _win(TOWER, 1, 6, 4, 0.08),
+          'py': _win(TOWER, 1, 6, 8, 0.08), 'nx': _dark(TOWER), 'ny': _dark(TOWER)})
+    # a red FIRE ENGINE pulled out onto the apron + a staff car
+    _vehicle(s, 9.8, 0.4, BUS, ENGINE, along='y')
+    _vehicle(s, 9.8, 4.8, CAR, STAFF, along='y')
+    return s, 6.6
+
+
 HEROES = {'cityhall': build_cityhall, 'battery': build_battery, 'terminal': build_terminal,
           'downtown': build_downtown, 'industrial': build_industrial, 'medical': build_medical,
-          'mall': build_mall, 'park': build_park, 'warehouse': build_warehouse}
+          'mall': build_mall, 'park': build_park, 'warehouse': build_warehouse,
+          'commercial': build_commercial, 'school': build_school, 'courthouse': build_courthouse,
+          'library': build_library, 'farm': build_farm, 'firestation': build_firestation}
 LABEL = {
     'cityhall': 'City Hall — matched to the walkable district: an admin BLOCK + a CLOCK TOWER over the entrance + a forecourt PLAZA with a DRY FOUNTAIN + flagpoles. Same palette as the tile you walk.',
     'battery': 'Battery — matched to the walkable district: a grid BATTERY-STORAGE yard (control building + rows of BATTERY CONTAINERS with HVAC + an INVERTER/TRANSFORMER rack + gravel + fence). Not a smokestack plant.',
@@ -394,6 +529,12 @@ LABEL = {
     'mall': 'Mall — matched: the DUMBBELL — a long concourse with a big-box ANCHOR at each end + a food-court bump + a parking field.',
     'park': 'Park — matched: open dead TURF + a winding PATH + a small SHELTER/restroom + a dead shade tree + benches.',
     'warehouse': 'Warehouse — matched: rows of flex/tenant UNITS (one burned) with roll-up doors + a leasing office + a fortress fence.',
+    'commercial': 'Commercial — matched: an L of STORES with glass storefronts + a parking lot + a GAS-STATION canopy & pumps in the corner.',
+    'school': 'School — matched: an E-shaped school building + a taller GYM block + a court + a school bus.',
+    'courthouse': 'Courthouse — matched: a stately civic block on a podium + a COLUMN PORTICO + grand STEPS + a DOME.',
+    'library': 'Library — matched: a reading-room block + a stacks tower + a front COLONNADE + steps.',
+    'farm': 'Farm — matched: a red BARN + a tall SILO + a farmhouse + a dead tractor + crop-row fields (dirt, not grass).',
+    'firestation': 'Fire station — matched: quarters + a bay block with RED apparatus doors + a HOSE TOWER + a red fire engine + staff car.',
 }
 
 
